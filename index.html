@@ -45,53 +45,45 @@
       background-color: var(--bg-os);
       color: var(--ink-main);
       overscroll-behavior-y: contain;
-      padding-bottom: 84px;
+      padding-bottom: 88px;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .os-card {
-      background: var(--bg-card);
-      border: 1px solid var(--line-soft);
-    }
-
-    .os-soft {
-      background: var(--bg-soft);
-      border: 1px solid var(--line-soft);
-    }
-
+    .os-card { background: var(--bg-card); border: 1px solid var(--line-soft); }
+    .os-soft { background: var(--bg-soft); border: 1px solid var(--line-soft); }
     .os-input {
       background-color: var(--bg-input) !important;
       color: var(--ink-main) !important;
       border: 1.5px solid var(--line-soft) !important;
     }
-
-    .os-input:focus {
-      border-color: var(--accent-col) !important;
-      outline: none;
-    }
-
+    .os-input:focus { border-color: var(--accent-col) !important; outline: none; }
     .sub-ink { color: var(--ink-sub); }
     .accent-ink { color: var(--accent-col); }
-
     .os-btn {
       background: linear-gradient(135deg, var(--accent-col) 0%, color-mix(in oklch, var(--accent-col) 74%, #ffffff) 100%);
       color: var(--accent-ink) !important;
     }
-
     .os-btn:hover { filter: brightness(1.05); }
-
     .color-bar {
       background: linear-gradient(90deg, #ff3b30, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55);
     }
+    .booked-lock-card { border: 2px solid var(--accent-col) !important; }
 
-    .booked-lock-card {
-      border: 2px solid var(--accent-col) !important;
+    /* Bottom Sliding Notification Bar */
+    .slide-notif-bar {
+      transform: translateY(140%);
+      opacity: 0;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .slide-notif-bar.show {
+      transform: translateY(0);
+      opacity: 1;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP OS BAR: LIVE DATE & TIME + MULTI-COLOR ADJUST -->
+  <!-- TOP OS BAR -->
   <header class="os-card border-b sticky top-0 z-50">
     <div class="max-w-3xl mx-auto px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-bold">
       <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl os-soft">
@@ -109,7 +101,7 @@
     <div class="h-1 w-full color-bar opacity-85"></div>
   </header>
 
-  <!-- AUTH GATE: PAIRED MOBILE + 4-DIGIT PIN LOGIN (4 WRONG = 1 DAY BLOCK) & REGISTER -->
+  <!-- AUTH GATE -->
   <div id="authGate" class="flex-1 flex items-center justify-center p-4">
     <div class="os-card rounded-3xl max-w-md w-full p-6 shadow-xl">
       <div class="text-center mb-4">
@@ -170,17 +162,24 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Country *</label>
+            <select id="regCountry" onchange="onRegCountryChange()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
+          </div>
           <div>
             <label class="block font-bold mb-1">State *</label>
             <select id="regState" onchange="cascadeRegDistricts()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold mb-1">District *</label>
             <select id="regDistrict" onchange="cascadeRegTowns()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
           <div>
-            <label class="block font-bold mb-1">Town *</label>
+            <label class="block font-bold mb-1">Town / Mandal / Gramam *</label>
             <select id="regTown" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
         </div>
@@ -202,7 +201,7 @@
       </div>
     </section>
 
-    <!-- 2. POST (STATE / DISTRICT / TOWN DROPDOWNS + CALENDAR DATE + MORNING/EVENING + POST SETTINGS) -->
+    <!-- 2. POST (ALL DROPDOWN OPTIONS + MANUAL CAMERA MODEL & SERVICE TITLE + MORNING/EVENING/FULL DAY) -->
     <section id="tabPost" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">Create Post</h2>
@@ -222,6 +221,7 @@
           <select id="postCfgDefaultShift" onchange="syncShiftWithConfig()" class="os-input rounded-lg px-2.5 py-1 font-bold">
             <option value="Morning Event">Morning Event</option>
             <option value="Evening Event">Evening Event</option>
+            <option value="Full Day Event">Full Day Event</option>
           </select>
         </label>
       </div>
@@ -246,28 +246,33 @@
           </div>
         </div>
 
+        <!-- Only Camera Model & Service Title is Manual Typing -->
         <div>
-          <label class="block font-bold mb-1">Camera Model / Service Title (Type Manually) *</label>
-          <input id="postModelManual" required type="text" autocomplete="off" placeholder="Type model or service manually..." class="w-full os-input rounded-xl px-3.5 py-2.5 font-semibold">
+          <label class="block font-bold mb-1">Camera Model & Service Title (Type Manually) *</label>
+          <input id="postModelManual" required type="text" autocomplete="off" placeholder="Type camera model or service title manually..." class="w-full os-input rounded-xl px-3.5 py-2.5 font-semibold">
         </div>
 
-        <!-- State, District, Town Options (Dropdowns, Not Manual Typing) -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <!-- Country, State, District, Town/Mandal/Gramam Dropdown Options -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Country *</label>
+            <select id="postCountry" onchange="onPostCountryChange()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
+          </div>
           <div>
             <label class="block font-bold mb-1">State *</label>
-            <select id="postState" onchange="cascadePostDistricts()" class="os-input w-full rounded-xl px-2.5 py-2 font-bold"></select>
+            <select id="postState" onchange="cascadePostDistricts()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
           <div>
             <label class="block font-bold mb-1">District *</label>
-            <select id="postDistrict" onchange="cascadePostTowns()" class="os-input w-full rounded-xl px-2.5 py-2 font-bold"></select>
+            <select id="postDistrict" onchange="cascadePostTowns()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
           <div>
-            <label class="block font-bold mb-1">Town *</label>
-            <select id="postTown" class="os-input w-full rounded-xl px-2.5 py-2 font-bold"></select>
+            <label class="block font-bold mb-1">Town / Mandal *</label>
+            <select id="postTown" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
         </div>
 
-        <!-- Date (Calendar Picker) + Morning Event / Evening Event -->
+        <!-- Calendar Date + 3 Event Shift Dropdown Options -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold mb-1">Date (Calendar) *</label>
@@ -278,6 +283,7 @@
             <select id="postEventShift" class="w-full os-input rounded-xl px-3 py-2 font-extrabold">
               <option value="Morning Event">Morning Event (మార్నింగ్ ఈవెంట్)</option>
               <option value="Evening Event">Evening Event (ఈవెనింగ్ ఈవెంట్)</option>
+              <option value="Full Day Event">Full Day Event (ఫుల్ డే ఈవెంట్)</option>
             </select>
           </div>
         </div>
@@ -288,29 +294,32 @@
       </form>
     </section>
 
-    <!-- 3. REQUESTS (ACCEPT MOVES TO MY BOOKINGS; REVEALS INSTAGRAM LINK WHEN ACCEPTED) -->
+    <!-- 3. REQUESTS (HOLDS UNTIL BOTH PARTIES CONFIRM; DELETE & CLEAR OPTIONS) -->
     <section id="tabRequests" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
-      <h2 class="text-base font-black">Requests</h2>
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-black">Requests</h2>
+        <button type="button" onclick="clearAllRequests()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Clear All</button>
+      </div>
+      <p class="text-[11px] sub-ink">Order moves to <strong>My Bookings</strong> only after <strong>both parties confirm (2/2 Confirmed)</strong>.</p>
       <div id="requestsCardsList" class="space-y-2.5 text-xs"></div>
     </section>
 
-    <!-- 4. MY BOOKINGS (ACCEPTED ITEMS APPEAR HERE; LOCKED UNTIL EVENT ENDS) -->
+    <!-- 4. MY BOOKINGS (ONLY APPEARS AFTER BOTH CONFIRM; LOCKED UNTIL EVENT ENDS) -->
     <section id="tabBookings" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-black">My Bookings</h2>
+        <h2 class="text-base font-black">My Bookings (Both Confirmed)</h2>
         <span class="text-[10px] sub-ink font-bold">Locked Until Event Ends</span>
       </div>
       <div id="myBookingsCardsList" class="space-y-2.5 text-xs"></div>
     </section>
 
-    <!-- 5. PROFILE (PHOTO/LOGO + NAME + EMAIL + MOBILE + WHATSAPP + CAMERA + STATE/DISTRICT/TOWN DROPDOWNS + INSTAGRAM HIDE/SHOW + PROFILE SETTINGS) -->
+    <!-- 5. PROFILE (COUNTRY / STATE / DISTRICT / TOWN DROPDOWNS + HIDDEN INSTAGRAM LINK + SOUND & AUTO NIGHT SETTINGS) -->
     <section id="tabProfile" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">Profile</h2>
         <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Logout</button>
       </div>
 
-      <!-- Photo / Logo Upload + Availability Dot -->
       <div class="os-card rounded-3xl p-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <label class="relative cursor-pointer shrink-0" title="Change Photo / Logo">
@@ -327,7 +336,6 @@
         <button type="button" onclick="toggleProfileAvail()" id="profAvailBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold shrink-0">🟢 Available</button>
       </div>
 
-      <!-- Profile Form with State / District / Town Dropdowns + Instagram Link & Hide Toggle -->
       <form onsubmit="saveProfileForm(event)" class="os-card rounded-3xl p-4 space-y-2.5 text-xs">
         <div class="font-extrabold accent-ink">Profile Details</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -336,7 +344,7 @@
             <input id="pName" required type="text" class="os-input w-full rounded-xl px-3 py-2">
           </div>
           <div>
-            <label class="block font-bold mb-1">Email *</label>
+            <label class="block font-bold mb-1">Email</label>
             <input id="pEmail" type="email" class="os-input w-full rounded-xl px-3 py-2">
           </div>
         </div>
@@ -357,29 +365,33 @@
           <input id="pCamera" type="text" class="os-input w-full rounded-xl px-3 py-2">
         </div>
 
-        <!-- State, District, Town Options -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <!-- Country, State, District, Town/Mandal/Gramam All Options -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Country *</label>
+            <select id="pCountry" onchange="onProfCountryChange()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
+          </div>
           <div>
             <label class="block font-bold mb-1">State *</label>
-            <select id="pState" onchange="cascadeProfDistricts()" class="os-input w-full rounded-xl px-2.5 py-2 font-bold"></select>
+            <select id="pState" onchange="cascadeProfDistricts()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
           <div>
             <label class="block font-bold mb-1">District *</label>
-            <select id="pDistrict" onchange="cascadeProfTowns()" class="os-input w-full rounded-xl px-2.5 py-2 font-bold"></select>
+            <select id="pDistrict" onchange="cascadeProfTowns()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
           <div>
-            <label class="block font-bold mb-1">Town *</label>
-            <select id="pTown" class="os-input w-full rounded-xl px-2.5 py-2 font-bold"></select>
+            <label class="block font-bold mb-1">Town / Mandal *</label>
+            <select id="pTown" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
         </div>
 
-        <!-- Instagram Link + Hide Toggle -->
+        <!-- Instagram Link Hidden Until Accepted -->
         <div class="p-3 rounded-2xl os-soft space-y-2">
           <div class="flex items-center justify-between">
-            <label class="font-bold">Instagram Link</label>
+            <label class="font-bold">Instagram Link (Hidden Until Accepted)</label>
             <label class="flex items-center gap-1.5 font-bold cursor-pointer">
               <input id="pInstaHide" type="checkbox" checked class="w-4 h-4 accent-sky-400">
-              <span>Hide Link (Reveal on Accept)</span>
+              <span>Hide Link</span>
             </label>
           </div>
           <input id="pInstaLink" type="url" placeholder="https://instagram.com/yourhandle" class="os-input w-full rounded-xl px-3 py-2">
@@ -388,12 +400,12 @@
         <button type="submit" class="w-full py-2.5 rounded-2xl os-btn font-extrabold">Save Profile</button>
       </form>
 
-      <!-- Profile Settings & Sound Settings -->
+      <!-- Auto Night Mode & Sound Settings -->
       <div class="os-card rounded-3xl p-4 space-y-3 text-xs">
-        <div class="font-extrabold accent-ink">Profile Settings & Sound Settings</div>
+        <div class="font-extrabold accent-ink">Auto Night Mode & Notification Sound</div>
 
         <div class="flex items-center justify-between">
-          <span class="font-bold">Day / Night Mode</span>
+          <span class="font-bold">Auto Night / Day Mode</span>
           <button type="button" onclick="toggleDayNightOs()" id="btnDayNightOs" class="px-3 py-1 rounded-xl os-soft font-extrabold">Auto</button>
         </div>
 
@@ -408,7 +420,7 @@
             <option value="bell">Bell Tone</option>
             <option value="pulse">Pulse Tone</option>
           </select>
-          <button type="button" onclick="playToneNow()" class="px-3 py-2 rounded-xl os-btn font-extrabold">Test</button>
+          <button type="button" onclick="playToneNow()" class="px-3 py-2 rounded-xl os-btn font-extrabold">Test Sound</button>
         </div>
 
         <div>
@@ -417,6 +429,14 @@
         </div>
       </div>
     </section>
+
+    <!-- BOTTOM SLIDING NOTIFICATION BAR -->
+    <div id="bottomSlideNotif" onclick="openOsTab('tabRequests')" class="slide-notif-bar fixed bottom-16 inset-x-3 z-50 max-w-3xl mx-auto cursor-pointer">
+      <div class="os-btn rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold">
+        <span id="bottomSlideNotifMsg"><i class="fa-solid fa-bell mr-1.5"></i>New Notification</span>
+        <span class="underline">View →</span>
+      </div>
+    </div>
 
     <!-- BOTTOM NAV: 5 COLUMNS -->
     <nav class="fixed bottom-0 inset-x-0 z-40 os-card border-t px-1.5 py-2">
@@ -440,130 +460,101 @@
     </nav>
   </div>
 
-  <!-- Toast -->
-  <div id="osToast" class="fixed bottom-20 right-4 z-50 hidden os-btn px-4 py-2 rounded-xl shadow-xl text-xs font-extrabold">
-    <span id="osToastText">Done</span>
-  </div>
-
-  <!-- STATE -> DISTRICT -> TOWN OPTIONS + OPTION 2 (TELUGU + ENGLISH) + CLOCK + COLOR + SOUND -->
+  <!-- INDIA ALL 28 STATES + 8 UTs -> DISTRICTS -> TOWNS/MANDALS/GRAMALU + GLOBAL COUNTRIES -->
   <script>
-    const STATE_DISTRICT_TOWN_OPTIONS = {
+    const INDIA_ALL_STATES_DISTRICTS_TOWNS = {
       "Andhra Pradesh": {
-        "Alluri Sitharama Raju": ["Paderu Town", "Araku Valley", "Chintapalli", "Rampachodavaram"],
-        "Anakapalli": ["Anakapalli Town", "Narsipatnam", "Yelamanchili"],
-        "Ananthapuramu": ["Ananthapuramu City", "Guntakal", "Tadipatri"],
-        "Annamayya": ["Rayachoti", "Madanapalle", "Rajampet"],
-        "Bapatla": ["Bapatla", "Chirala", "Repalle", "Addanki"],
-        "Chittoor": ["Chittoor City", "Palamaner", "Nagari", "Kuppam"],
-        "Dr. B.R. Ambedkar Konaseema": ["Amalapuram", "Razole", "Kothapeta", "Mandapeta"],
-        "East Godavari": ["Rajahmundry City", "Kovvur", "Nidadavole"],
-        "Eluru": ["Eluru City", "Nuzvid", "Jangareddygudem"],
-        "Guntur": ["Tenali", "Guntur City", "Mangalagiri", "Ponnur"],
-        "Kakinada": ["Kakinada City", "Peddapuram", "Tuni", "Pithapuram"],
-        "Krishna": ["Machilipatnam", "Gudivada", "Penamaluru", "Avanigadda"],
-        "Kurnool": ["Kurnool City", "Adoni", "Yemmiganur"],
-        "Nandyal": ["Nandyal", "Allagadda", "Dhone"],
-        "NTR": ["Vijayawada City", "Nandigama", "Jaggayyapeta", "Mylavaram"],
-        "Palnadu": ["Narasaraopet", "Gurazala", "Macherla", "Vinukonda"],
-        "Parvathipuram Manyam": ["Parvathipuram", "Palakonda", "Salur"],
-        "Prakasam": ["Ongole City", "Markapur", "Kandukur"],
-        "Sri Potti Sriramulu Nellore": ["Nellore City", "Kavali", "Gudur"],
-        "Sri Sathya Sai": ["Puttaparthi", "Hindupur", "Dharmavaram", "Kadiri"],
-        "Srikakulam": ["Srikakulam City", "Palasa", "Tekkali"],
-        "Tirupati": ["Tirupati City", "Srikalahasti", "Sullurpeta"],
-        "Visakhapatnam": ["Visakhapatnam City", "Gajuwaka", "Bheemili"],
-        "Vizianagaram": ["Vizianagaram City", "Bobbili", "Cheepurupalli"],
-        "West Godavari": ["Bhimavaram", "Tadepalligudem", "Palakollu"],
-        "YSR Kadapa": ["Kadapa City", "Proddatur", "Jammalamadugu"]
+        "Alluri Sitharama Raju": ["Paderu Town", "Araku Valley Mandal", "Chintapalli Gramam", "Rampachodavaram", "Hukumpeta"],
+        "Anakapalli": ["Anakapalli Town", "Narsipatnam", "Yelamanchili Mandal", "Payakaraopeta"],
+        "Ananthapuramu": ["Ananthapuramu City", "Guntakal", "Tadipatri", "Rayadurg", "Kalyandurg"],
+        "Annamayya": ["Rayachoti Town", "Madanapalle", "Rajampet", "Tamballapalle"],
+        "Bapatla": ["Bapatla Town", "Chirala", "Repalle Mandal", "Addanki", "Parchur"],
+        "Chittoor": ["Chittoor City", "Palamaner", "Nagari", "Kuppam", "Punganur"],
+        "Dr. B.R. Ambedkar Konaseema": ["Amalapuram Town", "Razole Mandal", "Kothapeta", "Mandapeta", "Mummidivaram"],
+        "East Godavari": ["Rajahmundry City", "Kovvur", "Nidadavole", "Gokavaram"],
+        "Eluru": ["Eluru City", "Nuzvid", "Jangareddygudem", "Kaikalur", "Chintalapudi"],
+        "Guntur": ["Tenali Town", "Guntur City", "Mangalagiri Mandal", "Ponnur", "Angalakuduru Gramam", "Duggirala"],
+        "Kakinada": ["Kakinada City", "Peddapuram", "Tuni", "Pithapuram", "Samalkot"],
+        "Krishna": ["Machilipatnam Town", "Gudivada", "Penamaluru Mandal", "Chodavaram Gramam", "Avanigadda", "Vuyyuru"],
+        "Kurnool": ["Kurnool City", "Adoni", "Yemmiganur", "Pattikonda", "Mantralayam"],
+        "Nandyal": ["Nandyal Town", "Allagadda", "Dhone", "Atmakur", "Nandikotkur"],
+        "NTR": ["Vijayawada City", "Nandigama", "Jaggayyapeta", "Mylavaram", "Tiruvuru"],
+        "Palnadu": ["Narasaraopet Town", "Gurazala", "Macherla", "Vinukonda", "Sattenapalle", "Piduguralla"],
+        "Parvathipuram Manyam": ["Parvathipuram Town", "Palakonda", "Salur", "Kurupam"],
+        "Prakasam": ["Ongole City", "Markapur", "Kandukur", "Giddalur", "Kanigiri"],
+        "Sri Potti Sriramulu Nellore": ["Nellore City", "Kavali", "Gudur", "Atmakur", "Udayagiri"],
+        "Sri Sathya Sai": ["Puttaparthi Town", "Hindupur", "Dharmavaram", "Kadiri", "Penukonda"],
+        "Srikakulam": ["Srikakulam City", "Palasa", "Tekkali Mandal", "Amadalavalasa", "Ichchapuram"],
+        "Tirupati": ["Tirupati City", "Srikalahasti", "Sullurpeta", "Venkatagiri", "Gudur"],
+        "Visakhapatnam": ["Visakhapatnam City", "Gajuwaka", "Bheemili Mandal", "Anandapuram"],
+        "Vizianagaram": ["Vizianagaram City", "Bobbili", "Cheepurupalli", "Gajapathinagaram", "Srungavarapukota"],
+        "West Godavari": ["Bhimavaram Town", "Tadepalligudem", "Palakollu", "Narsapuram", "Tanuku"],
+        "YSR Kadapa": ["Kadapa City", "Proddatur", "Jammalamadugu", "Pulivendula", "Badvel"]
       },
+      "Arunachal Pradesh": { "Itanagar Capital Complex": ["Itanagar", "Naharlagun"], "Tawang": ["Tawang Town"], "West Kameng": ["Bomdila"] },
+      "Assam": { "Kamrup Metropolitan": ["Guwahati"], "Dibrugarh": ["Dibrugarh Town"], "Silchar (Cachar)": ["Silchar"] },
+      "Bihar": { "Patna": ["Patna City", "Danapur"], "Gaya": ["Gaya", "Bodh Gaya"], "Muzaffarpur": ["Muzaffarpur"] },
+      "Chhattisgarh": { "Raipur": ["Raipur City"], "Bilaspur": ["Bilaspur"], "Durg": ["Durg", "Bhilai"] },
+      "Goa": { "North Goa": ["Panaji", "Mapusa", "Calangute"], "South Goa": ["Margao", "Vasco da Gama"] },
+      "Gujarat": { "Ahmedabad": ["Ahmedabad City", "Sanand"], "Surat": ["Surat City", "Bardoli"], "Vadodara": ["Vadodara"], "Rajkot": ["Rajkot"] },
+      "Haryana": { "Gurugram": ["Gurugram City", "Sohna"], "Faridabad": ["Faridabad"], "Ambala": ["Ambala"] },
+      "Himachal Pradesh": { "Shimla": ["Shimla Town"], "Kangra": ["Dharamshala"], "Kullu": ["Manali", "Kullu"] },
+      "Jharkhand": { "Ranchi": ["Ranchi City"], "East Singhbhum": ["Jamshedpur"], "Dhanbad": ["Dhanbad"] },
+      "Karnataka": { "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"], "Mysuru": ["Mysuru City", "Nanjangud"], "Dakshina Kannada": ["Mangaluru"], "Hubballi-Dharwad": ["Hubballi", "Dharwad"] },
+      "Kerala": { "Ernakulam": ["Kochi City", "Aluva"], "Thiruvananthapuram": ["Thiruvananthapuram City", "Varkala"], "Kozhikode": ["Kozhikode"] },
+      "Madhya Pradesh": { "Bhopal": ["Bhopal City"], "Indore": ["Indore City"], "Jabalpur": ["Jabalpur"], "Gwalior": ["Gwalior"] },
+      "Maharashtra": { "Mumbai City": ["Mumbai City", "Bandra", "Andheri"], "Pune": ["Pune City", "Baramati"], "Nagpur": ["Nagpur"], "Nashik": ["Nashik"] },
+      "Manipur": { "Imphal West": ["Imphal"], "Thoubal": ["Thoubal"] },
+      "Meghalaya": { "East Khasi Hills": ["Shillong"], "West Garo Hills": ["Tura"] },
+      "Mizoram": { "Aizawl": ["Aizawl City"], "Lunglei": ["Lunglei"] },
+      "Nagaland": { "Kohima": ["Kohima"], "Dimapur": ["Dimapur"] },
+      "Odisha": { "Khordha": ["Bhubaneswar City"], "Cuttack": ["Cuttack"], "Ganjam": ["Brahmapur"] },
+      "Punjab": { "Amritsar": ["Amritsar City"], "Ludhiana": ["Ludhiana"], "Jalandhar": ["Jalandhar"] },
+      "Rajasthan": { "Jaipur": ["Jaipur City", "Amber"], "Jodhpur": ["Jodhpur"], "Udaipur": ["Udaipur"] },
+      "Sikkim": { "Gangtok": ["Gangtok City"], "Namchi": ["Namchi"] },
+      "Tamil Nadu": { "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"], "Coimbatore": ["Coimbatore City", "Pollachi"], "Madurai": ["Madurai City"], "Tiruchirappalli": ["Trichy"] },
       "Telangana": {
         "Hyderabad": ["Hyderabad City", "Secunderabad", "Kukatpally", "Gachibowli"],
-        "Warangal": ["Warangal City", "Hanamkonda", "Kazipet", "Narsampet"],
-        "Karimnagar": ["Karimnagar City", "Huzurabad", "Jammikunta"],
-        "Nizamabad": ["Nizamabad City", "Bodhan", "Armoor"],
-        "Khammam": ["Khammam City", "Sathupalli", "Madhira"]
+        "Rangareddy": ["Shamshabad", "Ibrahimpatnam", "Chevella"],
+        "Medchal-Malkajgiri": ["Uppal", "Alwal", "Kompally"],
+        "Warangal": ["Warangal City", "Narsampet"],
+        "Hanumakonda": ["Hanamkonda", "Kazipet"],
+        "Karimnagar": ["Karimnagar City", "Huzurabad"],
+        "Nizamabad": ["Nizamabad City", "Bodhan"],
+        "Khammam": ["Khammam City", "Sathupalli", "Madhira"],
+        "Nalgonda": ["Nalgonda Town", "Miryalaguda", "Suryapet"]
       },
-      "Karnataka": {
-        "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"],
-        "Mysuru": ["Mysuru City", "Nanjangud"]
-      },
-      "Tamil Nadu": {
-        "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"],
-        "Coimbatore": ["Coimbatore City", "Pollachi"]
-      },
-      "Maharashtra": {
-        "Mumbai City": ["Mumbai City", "Bandra"],
-        "Pune": ["Pune City", "Baramati"]
-      },
-      "Kerala": {
-        "Ernakulam": ["Kochi City", "Aluva"],
-        "Thiruvananthapuram": ["Thiruvananthapuram City"]
-      },
-      "Delhi": {
-        "New Delhi": ["New Delhi", "Dwarka", "Rohini"]
-      }
+      "Tripura": { "West Tripura": ["Agartala"], "Gomati": ["Udaipur"] },
+      "Uttar Pradesh": { "Lucknow": ["Lucknow City"], "Varanasi": ["Varanasi City"], "Gautam Buddha Nagar": ["Noida", "Greater Noida"], "Agra": ["Agra"] },
+      "Uttarakhand": { "Dehradun": ["Dehradun", "Rishikesh", "Mussoorie"], "Haridwar": ["Haridwar"] },
+      "West Bengal": { "Kolkata": ["Kolkata City", "Salt Lake"], "Howrah": ["Howrah"], "Darjeeling": ["Darjeeling", "Siliguri"] },
+      "Andaman and Nicobar Islands": { "South Andaman": ["Port Blair"] },
+      "Chandigarh": { "Chandigarh": ["Chandigarh City"] },
+      "Dadra and Nagar Haveli and Daman and Diu": { "Daman": ["Daman"], "Silvassa": ["Silvassa"] },
+      "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka"], "South Delhi": ["Saket", "Hauz Khas"] },
+      "Jammu and Kashmir": { "Srinagar": ["Srinagar City"], "Jammu": ["Jammu City"] },
+      "Ladakh": { "Leh": ["Leh Town"], "Kargil": ["Kargil"] },
+      "Lakshadweep": { "Lakshadweep": ["Kavaratti"] },
+      "Puducherry": { "Puducherry": ["Puducherry City"], "Karaikal": ["Karaikal"] }
     };
 
-    function bindStateDistrictTown(stId, dtId, twId) {
-      const stEl = document.getElementById(stId);
-      const dtEl = document.getElementById(dtId);
-      const twEl = document.getElementById(twId);
-
-      stEl.innerHTML = Object.keys(STATE_DISTRICT_TOWN_OPTIONS).map(s => `<option value="${s}">${s}</option>`).join('');
-
-      const updateDist = () => {
-        const dMap = STATE_DISTRICT_TOWN_OPTIONS[stEl.value] || {};
-        dtEl.innerHTML = Object.keys(dMap).map(d => `<option value="${d}">${d}</option>`).join('');
-        updateTown();
-      };
-
-      const updateTown = () => {
-        const dMap = STATE_DISTRICT_TOWN_OPTIONS[stEl.value] || {};
-        const towns = dMap[dtEl.value] || [];
-        twEl.innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
-      };
-
-      updateDist();
-      return { updateDist, updateTown };
-    }
-
-    const rGeo = bindStateDistrictTown('regState', 'regDistrict', 'regTown');
-    window.cascadeRegDistricts = rGeo.updateDist;
-    window.cascadeRegTowns = rGeo.updateTown;
-
-    const poGeo = bindStateDistrictTown('postState', 'postDistrict', 'postTown');
-    window.cascadePostDistricts = poGeo.updateDist;
-    window.cascadePostTowns = poGeo.updateTown;
-
-    const prGeo = bindStateDistrictTown('pState', 'pDistrict', 'pTown');
-    window.cascadeProfDistricts = prGeo.updateDist;
-    window.cascadeProfTowns = prGeo.updateTown;
+    const GLOBAL_GEO = {
+      "India": INDIA_ALL_STATES_DISTRICTS_TOWNS,
+      "United States": { "California": { "Los Angeles": ["Los Angeles", "Burbank"] }, "New York": { "New York": ["Manhattan", "Brooklyn"] } },
+      "United Kingdom": { "England": { "Greater London": ["London", "Soho"] } },
+      "United Arab Emirates": { "Dubai": { "Dubai": ["Dubai Marina", "Deira"] } },
+      "Singapore": { "Central Region": { "Singapore": ["Orchard", "Marina Bay"] } },
+      "Australia": { "New South Wales": { "Sydney": ["Sydney CBD", "Parramatta"] } },
+      "Canada": { "Ontario": { "Toronto": ["Toronto", "Mississauga"] } }
+    };
 
     const OPTION_TWO_MAP = {
-      "Camera": [
-        "Give on Rent (రెంట్ కి ఇస్తున్నా)",
-        "Take on Rent (రెంట్ కి తీసుకుంటున్నా)"
-      ],
-      "Helper": [
-        "Go as Helper (హెల్పర్ గా వెళ్తాను)",
-        "Take on Rent / Need Helper (హెల్పర్ కావాలి)"
-      ],
-      "Lights": [
-        "Give on Rent (రెంట్ కి ఇస్తున్నా)",
-        "Take on Rent (రెంట్ కి తీసుకుంటున్నా)"
-      ],
-      "Drone": [
-        "Go with Drone / Give on Rent (రెంట్ కి ఇస్తున్నా)",
-        "Take on Rent (డ్రోన్ రెంట్ కి తీసుకుంటున్నా)"
-      ],
-      "LED Wall": [
-        "Give on Rent (రెంట్ కి ఇస్తున్నా)",
-        "Take on Rent (LED వాల్ రెంట్ కి తీసుకుంటున్నా)"
-      ],
-      "Lenses": [
-        "Give on Rent (రెంట్ కి ఇస్తున్నా)",
-        "Take on Rent (రెంట్ కి తీసుకుంటున్నా)"
-      ]
+      "Camera": ["Give on Rent (రెంట్ కి ఇస్తున్నా)", "Take on Rent (రెంట్ కి తీసుకుంటున్నా)"],
+      "Helper": ["Go as Helper (హెల్పర్ గా వెళ్తాను)", "Need Helper (హెల్పర్ కావాలి)"],
+      "Lights": ["Give on Rent (రెంట్ కి ఇస్తున్నా)", "Take on Rent (రెంట్ కి తీసుకుంటున్నా)"],
+      "Drone": ["Go with Drone / Give on Rent (రెంట్ కి ఇస్తున్నా)", "Take on Rent (డ్రోన్ రెంట్ కి తీసుకుంటున్నా)"],
+      "LED Wall": ["Give on Rent (రెంట్ కి ఇస్తున్నా)", "Take on Rent (LED వాల్ రెంట్ కి తీసుకుంటున్నా)"],
+      "Lenses": ["Give on Rent (రెంట్ కి ఇస్తున్నా)", "Take on Rent (రెంట్ కి తీసుకుంటున్నా)"]
     };
 
     window.syncOptionTwo = function() {
@@ -571,6 +562,51 @@
       const sel = document.getElementById('postOptionTwo');
       sel.innerHTML = (OPTION_TWO_MAP[cat] || []).map(o => `<option value="${o}">${o}</option>`).join('');
     };
+
+    function bindCountryCascade(cId, sId, dId, tId) {
+      const cEl = document.getElementById(cId);
+      const sEl = document.getElementById(sId);
+      const dEl = document.getElementById(dId);
+      const tEl = document.getElementById(tId);
+
+      cEl.innerHTML = Object.keys(GLOBAL_GEO).map(c => `<option value="${c}">${c}</option>`).join('');
+      cEl.value = "India";
+
+      const upStates = () => {
+        const stMap = GLOBAL_GEO[cEl.value] || INDIA_ALL_STATES_DISTRICTS_TOWNS;
+        sEl.innerHTML = Object.keys(stMap).map(s => `<option value="${s}">${s}</option>`).join('');
+        upDistricts();
+      };
+      const upDistricts = () => {
+        const stMap = GLOBAL_GEO[cEl.value] || INDIA_ALL_STATES_DISTRICTS_TOWNS;
+        const dtMap = stMap[sEl.value] || {};
+        dEl.innerHTML = Object.keys(dtMap).map(d => `<option value="${d}">${d}</option>`).join('');
+        upTowns();
+      };
+      const upTowns = () => {
+        const stMap = GLOBAL_GEO[cEl.value] || INDIA_ALL_STATES_DISTRICTS_TOWNS;
+        const towns = (stMap[sEl.value] || {})[dEl.value] || [];
+        tEl.innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
+      };
+
+      upStates();
+      return { upStates, upDistricts, upTowns };
+    }
+
+    const rCas = bindCountryCascade('regCountry', 'regState', 'regDistrict', 'regTown');
+    window.onRegCountryChange = rCas.upStates;
+    window.cascadeRegDistricts = rCas.upDistricts;
+    window.cascadeRegTowns = rCas.upTowns;
+
+    const poCas = bindCountryCascade('postCountry', 'postState', 'postDistrict', 'postTown');
+    window.onPostCountryChange = poCas.upStates;
+    window.cascadePostDistricts = poCas.upDistricts;
+    window.cascadePostTowns = poCas.upTowns;
+
+    const prCas = bindCountryCascade('pCountry', 'pState', 'pDistrict', 'pTown');
+    window.onProfCountryChange = prCas.upStates;
+    window.cascadeProfDistricts = prCas.upDistricts;
+    window.cascadeProfTowns = prCas.upTowns;
 
     window.openCal = function(el) {
       try { if (typeof el.showPicker === 'function') el.showPicker(); } catch (e) {}
@@ -598,7 +634,7 @@
       const hr = new Date().getHours();
       const day = osDn === 'day' || (osDn === 'auto' && hr >= 6 && hr < 18);
       document.body.classList.toggle('day-mode', day);
-      const lbl = osDn === 'auto' ? (day ? 'Auto Day' : 'Auto Night') : (day ? 'Day' : 'Night');
+      const lbl = osDn === 'auto' ? (day ? 'Auto Night / Day' : 'Auto Night') : (day ? 'Day' : 'Night');
       const b = document.getElementById('btnDayNightOs');
       if (b) b.textContent = lbl;
       document.getElementById('metaThemeColor').content = day ? '#f4f7fc' : '#0b0e17';
@@ -629,7 +665,7 @@
     };
   </script>
 
-  <!-- FIREBASE SYNC: POST -> REQUESTS -> ACCEPT -> MY BOOKINGS (LOCKED UNTIL EVENT ENDS) -->
+  <!-- FIREBASE SYNC: MUTUAL 2-PARTY CONFIRMATION BEFORE MOVING TO MY BOOKINGS + SLIDING NOTIFICATION BAR -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -650,10 +686,11 @@
 
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_os_v15_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_os_v16_user')) || null;
     let dbUsers = [];
     let requestsList = [];
     let bookingsList = [];
+    let slideTimer = null;
 
     let soundEnabled = localStorage.getItem('ch_os_snd_on') !== 'false';
     let soundTone = localStorage.getItem('ch_os_snd_tone') || 'chime';
@@ -661,15 +698,16 @@
     let postNotifyOn = localStorage.getItem('ch_post_notif_on') !== 'false';
 
     function cleanDigits(p) { return (p || '').replace(/[^0-9]/g, ''); }
-    function getLocks() { return JSON.parse(localStorage.getItem('ch_os_v15_locks') || '{}'); }
-    function saveLocks(m) { localStorage.setItem('ch_os_v15_locks', JSON.stringify(m)); }
+    function getLocks() { return JSON.parse(localStorage.getItem('ch_os_v16_locks') || '{}'); }
+    function saveLocks(m) { localStorage.setItem('ch_os_v16_locks', JSON.stringify(m)); }
 
-    function showOsToast(msg) {
+    function triggerSlideNotification(msg) {
       if (soundEnabled && postNotifyOn) window.playOsSound(soundTone, soundVol);
-      const t = document.getElementById('osToast');
-      document.getElementById('osToastText').textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2200);
+      const bar = document.getElementById('bottomSlideNotif');
+      document.getElementById('bottomSlideNotifMsg').innerHTML = `<i class="fa-solid fa-bell mr-1.5"></i>${msg}`;
+      bar.classList.add('show');
+      if (slideTimer) clearTimeout(slideTimer);
+      slideTimer = setTimeout(() => bar.classList.remove('show'), 3600);
     }
 
     window.playToneNow = function() {
@@ -681,8 +719,7 @@
     };
 
     window.syncShiftWithConfig = function() {
-      const defSh = document.getElementById('postCfgDefaultShift').value;
-      document.getElementById('postEventShift').value = defSh;
+      document.getElementById('postEventShift').value = document.getElementById('postCfgDefaultShift').value;
       window.savePostAndProfileSettings();
     };
 
@@ -705,14 +742,20 @@
       dbUsers = val ? Object.values(val).reverse() : [];
       if (currentUser && val && val[currentUser.id]) {
         currentUser = val[currentUser.id];
-        localStorage.setItem('ch_os_v15_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_os_v16_user', JSON.stringify(currentUser));
         syncExploreSummary();
       }
     });
 
+    let initialReqLoaded = false;
     onValue(ref(db, 'requests'), (snap) => {
       const val = snap.val();
-      requestsList = val ? Object.values(val).reverse() : [];
+      const nextList = val ? Object.values(val).reverse() : [];
+      if (initialReqLoaded && nextList.length > requestsList.length) {
+        triggerSlideNotification(`New Request: ${nextList[0].title}`);
+      }
+      initialReqLoaded = true;
+      requestsList = nextList;
       if (!document.getElementById('tabRequests').classList.contains('hidden')) renderRequestsList();
     });
 
@@ -788,7 +831,7 @@
       saveLocks(locks);
       errBox.classList.add('hidden');
       currentUser = found;
-      localStorage.setItem('ch_os_v15_user', JSON.stringify(found));
+      localStorage.setItem('ch_os_v16_user', JSON.stringify(found));
       enterMainOs();
     };
 
@@ -811,7 +854,7 @@
         mobile: ph,
         whatsapp: wa,
         camera: document.getElementById('regCamera').value.trim(),
-        country: 'India',
+        country: document.getElementById('regCountry').value,
         state: document.getElementById('regState').value,
         district: document.getElementById('regDistrict').value,
         town: document.getElementById('regTown').value,
@@ -824,10 +867,10 @@
       };
 
       currentUser = userObj;
-      localStorage.setItem('ch_os_v15_user', JSON.stringify(userObj));
+      localStorage.setItem('ch_os_v16_user', JSON.stringify(userObj));
       await set(ref(db, 'users/' + uid), userObj);
       enterMainOs();
-      showOsToast(`Registered ${nm}`);
+      triggerSlideNotification(`Welcome ${nm}`);
     };
 
     function enterMainOs() {
@@ -848,7 +891,7 @@
 
     window.logoutUser = function() {
       currentUser = null;
-      localStorage.removeItem('ch_os_v15_user');
+      localStorage.removeItem('ch_os_v16_user');
       document.getElementById('loginPin').value = '';
       enterMainOs();
     };
@@ -856,7 +899,7 @@
     function syncExploreSummary() {
       if (!currentUser) return;
       document.getElementById('exploreUserStatus').textContent =
-        `${currentUser.name} • ${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''}`;
+        `${currentUser.name} • ${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''} (${currentUser.country || 'India'})`;
     }
 
     const OS_TABS = ['tabExplore', 'tabPost', 'tabRequests', 'tabBookings', 'tabProfile'];
@@ -888,17 +931,22 @@
       if (!document.getElementById('postDate').value) {
         document.getElementById('postDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
       }
-      if (currentUser && currentUser.state && STATE_DISTRICT_TOWN_OPTIONS[currentUser.state]) {
-        document.getElementById('postState').value = currentUser.state;
-        window.cascadePostDistricts();
-        if (currentUser.district && STATE_DISTRICT_TOWN_OPTIONS[currentUser.state][currentUser.district]) {
-          document.getElementById('postDistrict').value = currentUser.district;
-          window.cascadePostTowns();
-          if (currentUser.town) document.getElementById('postTown').value = currentUser.town;
+      if (currentUser && currentUser.country && GLOBAL_GEO[currentUser.country]) {
+        document.getElementById('postCountry').value = currentUser.country;
+        window.onPostCountryChange();
+        if (currentUser.state && GLOBAL_GEO[currentUser.country][currentUser.state]) {
+          document.getElementById('postState').value = currentUser.state;
+          window.cascadePostDistricts();
+          if (currentUser.district && GLOBAL_GEO[currentUser.country][currentUser.state][currentUser.district]) {
+            document.getElementById('postDistrict').value = currentUser.district;
+            window.cascadePostTowns();
+            if (currentUser.town) document.getElementById('postTown').value = currentUser.town;
+          }
         }
       }
     }
 
+    // POST -> GOES TO REQUESTS WITH SLIDING NOTIFICATION & SOUND
     window.createPostItem = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
@@ -906,6 +954,7 @@
       const cat = document.getElementById('postCategory').value;
       const opt2 = document.getElementById('postOptionTwo').value;
       const modelTitle = document.getElementById('postModelManual').value.trim();
+      const countryVal = document.getElementById('postCountry').value;
       const stateVal = document.getElementById('postState').value;
       const distVal = document.getElementById('postDistrict').value;
       const townVal = document.getElementById('postTown').value;
@@ -916,13 +965,17 @@
       await set(ref(db, 'requests/' + rid), {
         id: rid,
         senderName: currentUser.name,
-        senderMobile: currentUser.mobile,
-        senderWa: currentUser.whatsapp || currentUser.mobile,
+        senderMobile: cleanDigits(currentUser.mobile),
+        senderWa: cleanDigits(currentUser.whatsapp || currentUser.mobile),
         senderInsta: currentUser.instaLink || '',
-        senderInstaHidden: currentUser.instaHidden !== false,
+        acceptorName: '',
+        acceptorMobile: '',
+        senderConfirmed: false,
+        acceptorConfirmed: false,
         category: cat,
         optionTwo: opt2,
         title: modelTitle,
+        country: countryVal,
         state: stateVal,
         district: distVal,
         town: townVal,
@@ -932,75 +985,138 @@
       });
 
       document.getElementById('postModelManual').value = '';
-      showOsToast('Posted to Requests!');
+      triggerSlideNotification(`Posted to Requests: ${modelTitle}`);
       openOsTab('tabRequests');
     };
 
+    // REQUESTS: HOLDS UNTIL BOTH PARTIES CONFIRM (2/2 CONFIRMED) -> MOVES TO MY BOOKINGS; DELETE / CLEAR AVAILABLE
     window.renderRequestsList = function() {
       const box = document.getElementById('requestsCardsList');
-      const items = requestsList.filter(r => r.status === 'Pending' || r.status === 'Accepted');
-      if (!items.length) {
+      if (!requestsList.length) {
         box.innerHTML = `<div class="os-card rounded-2xl p-6 text-center sub-ink">No requests yet.</div>`;
         return;
       }
 
-      box.innerHTML = items.map(r => {
-        const isAccepted = r.status === 'Accepted';
-        const showIg = isAccepted && r.senderInsta;
+      const myPh = currentUser ? cleanDigits(currentUser.mobile) : '';
+
+      box.innerHTML = requestsList.map(r => {
+        const isSender = cleanDigits(r.senderMobile) === myPh;
+        const isBothConfirmed = !!(r.senderConfirmed && r.acceptorConfirmed);
+        const isRejected = r.status === 'Rejected';
+        const showIg = isBothConfirmed && r.senderInsta;
+
+        let statusBadge = r.status || 'Pending';
+        if (isBothConfirmed) statusBadge = '2/2 Both Confirmed';
+        else if (r.senderConfirmed || r.acceptorConfirmed) statusBadge = '1/2 Confirmed (Hold)';
+
+        const iAlreadyConfirmed = isSender ? !!r.senderConfirmed : !!r.acceptorConfirmed;
+
         return `
           <div class="os-card rounded-3xl p-4 space-y-2">
             <div class="flex items-center justify-between gap-2">
               <span class="font-extrabold text-sm">${r.title}</span>
-              <span class="px-2.5 py-0.5 rounded-full os-soft accent-ink text-[10px] font-extrabold">${r.category}</span>
+              <span class="px-2.5 py-0.5 rounded-full os-soft accent-ink text-[10px] font-extrabold">${statusBadge}</span>
             </div>
-            <p class="font-bold text-emerald-400">${r.optionTwo}</p>
+
+            <p class="font-bold text-emerald-400">${r.category} • ${r.optionTwo}</p>
             <p class="sub-ink"><strong>By:</strong> ${r.senderName} (${r.senderMobile}) • <strong>Date:</strong> ${r.eventDate} (${r.eventShift})</p>
-            <p class="sub-ink"><strong>Place:</strong> ${r.town}, ${r.district}, ${r.state}</p>
+            <p class="sub-ink"><strong>Location:</strong> ${r.town}, ${r.district}, ${r.state}, ${r.country || 'India'}</p>
+
             ${showIg ? `<p class="text-sky-400 font-bold"><a href="${r.senderInsta}" target="_blank" rel="noopener noreferrer" class="underline"><i class="fa-brands fa-instagram mr-1"></i>${r.senderInsta}</a></p>` : ''}
-            <div class="flex gap-2 pt-1">
-              ${!isAccepted ? `<button type="button" onclick="acceptRequestToBookings('${r.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">Accept</button>` : `<span class="text-emerald-400 font-extrabold">✓ Accepted</span>`}
-              ${!isAccepted ? `<button type="button" onclick="rejectRequestItem('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-red-500 text-white font-extrabold">Reject</button>` : ''}
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${!isBothConfirmed && !isRejected && !iAlreadyConfirmed ? `
+                <button type="button" onclick="confirmPartyRequest('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">
+                  Accept & Confirm
+                </button>
+              ` : ''}
+
+              ${!isBothConfirmed && !isRejected && iAlreadyConfirmed ? `
+                <span class="text-amber-400 font-bold">✓ You Confirmed (Waiting for 2nd party)</span>
+              ` : ''}
+
+              ${!isBothConfirmed && !isRejected ? `
+                <button type="button" onclick="rejectRequestItem('${r.id}')" class="px-3 py-1.5 rounded-xl bg-red-500 text-white font-extrabold">Reject</button>
+              ` : ''}
+
+              <button type="button" onclick="deleteSingleRequest('${r.id}')" class="ml-auto px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 font-bold">Delete</button>
             </div>
           </div>
         `;
       }).join('');
     };
 
-    window.acceptRequestToBookings = async function(rid) {
+    window.confirmPartyRequest = async function(rid) {
+      if (!currentUser) return;
       const r = requestsList.find(x => x.id === rid);
       if (!r) return;
 
-      await update(ref(db, 'requests/' + rid), { status: 'Accepted' });
+      const myPh = cleanDigits(currentUser.mobile);
+      const isSender = cleanDigits(r.senderMobile) === myPh;
 
-      const bid = 'bk_' + Date.now();
-      await set(ref(db, 'bookings/' + bid), {
-        id: bid,
-        title: r.title,
-        category: r.category,
-        optionTwo: r.optionTwo,
-        senderName: r.senderName,
-        senderMobile: r.senderMobile,
-        state: r.state,
-        district: r.district,
-        town: r.town,
-        eventDate: r.eventDate,
-        eventShift: r.eventShift
+      const nextSenderConf = isSender ? true : !!r.senderConfirmed;
+      const nextAcceptorConf = !isSender ? true : !!r.acceptorConfirmed;
+      const accName = !isSender ? currentUser.name : (r.acceptorName || '');
+      const accMobile = !isSender ? myPh : (r.acceptorMobile || '');
+
+      const bothDone = nextSenderConf && nextAcceptorConf;
+
+      await update(ref(db, 'requests/' + rid), {
+        senderConfirmed: nextSenderConf,
+        acceptorConfirmed: nextAcceptorConf,
+        acceptorName: accName,
+        acceptorMobile: accMobile,
+        status: bothDone ? 'Both Confirmed' : '1/2 Confirmed'
       });
 
-      showOsToast('Accepted! Moved to My Bookings');
-      openOsTab('tabBookings');
+      if (bothDone) {
+        const bid = 'bk_' + Date.now();
+        await set(ref(db, 'bookings/' + bid), {
+          id: bid,
+          title: r.title,
+          category: r.category,
+          optionTwo: r.optionTwo,
+          senderName: r.senderName,
+          senderMobile: r.senderMobile,
+          acceptorName: accName,
+          acceptorMobile: accMobile,
+          country: r.country || 'India',
+          state: r.state,
+          district: r.district,
+          town: r.town,
+          eventDate: r.eventDate,
+          eventShift: r.eventShift
+        });
+        triggerSlideNotification('Both Confirmed (2/2)! Moved to My Bookings');
+        openOsTab('tabBookings');
+      } else {
+        triggerSlideNotification('1/2 Confirmed — Held in Requests until 2nd party confirms');
+      }
     };
 
     window.rejectRequestItem = async function(rid) {
-      await remove(ref(db, 'requests/' + rid));
-      showOsToast('Request Rejected');
+      await update(ref(db, 'requests/' + rid), { status: 'Rejected' });
+      triggerSlideNotification('Request Rejected');
     };
 
+    window.deleteSingleRequest = async function(rid) {
+      await remove(ref(db, 'requests/' + rid));
+      triggerSlideNotification('Request Deleted');
+    };
+
+    window.clearAllRequests = async function() {
+      for (const r of requestsList) {
+        await remove(ref(db, 'requests/' + r.id));
+      }
+      triggerSlideNotification('Requests Cleared');
+    };
+
+    // MY BOOKINGS: ONLY BOTH-CONFIRMED ORDERS; LOCKED UNTIL EVENT ENDS
     window.renderBookingsList = function() {
       const box = document.getElementById('myBookingsCardsList');
       const isAdmin = !!(currentUser && currentUser.isAdmin);
       if (!bookingsList.length) {
-        box.innerHTML = `<div class="os-card rounded-2xl p-6 text-center sub-ink">No active bookings.</div>`;
+        box.innerHTML = `<div class="os-card rounded-2xl p-6 text-center sub-ink">No confirmed bookings yet. Both parties must confirm in Requests first.</div>`;
         return;
       }
 
@@ -1010,7 +1126,7 @@
             <div class="font-extrabold text-sm">${b.title} <span class="text-xs accent-ink">(${b.category})</span></div>
             <div class="text-emerald-400 font-bold">${b.optionTwo || ''}</div>
             <div class="sub-ink">Date: ${b.eventDate} • ${b.eventShift || ''} • ${b.town || ''}, ${b.district || ''}, ${b.state || ''}</div>
-            <div class="text-[10px] sub-ink">Booked by: ${b.senderName || ''} (${b.senderMobile || ''}) • App Controlled</div>
+            <div class="text-[10px] sub-ink">${b.senderName || ''} ↔ ${b.acceptorName || ''} • Both Confirmed</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="px-2.5 py-1 rounded-full os-btn text-[10px] font-extrabold">Booked</span>
@@ -1023,7 +1139,7 @@
     window.adminDeleteBooking = async function(bid) {
       if (!currentUser || !currentUser.isAdmin) return;
       await remove(ref(db, 'bookings/' + bid));
-      showOsToast('Deleted by Admin');
+      triggerSlideNotification('Deleted by Admin');
     };
 
     function initProfileForm() {
@@ -1031,7 +1147,7 @@
       document.getElementById('profPhotoImg').src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=38bdf8&color=080b12&bold=true';
       document.getElementById('profCardName').textContent = currentUser.name;
       document.getElementById('profCardCamera').textContent = `Camera: ${currentUser.camera || '-'}`;
-      document.getElementById('profCardLoc').textContent = `${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''}`;
+      document.getElementById('profCardLoc').textContent = `${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''}, ${currentUser.country || 'India'}`;
 
       document.getElementById('pName').value = currentUser.name || '';
       document.getElementById('pEmail').value = currentUser.email || '';
@@ -1041,13 +1157,18 @@
       document.getElementById('pInstaLink').value = currentUser.instaLink || '';
       document.getElementById('pInstaHide').checked = currentUser.instaHidden !== false;
 
-      if (currentUser.state && STATE_DISTRICT_TOWN_OPTIONS[currentUser.state]) {
-        document.getElementById('pState').value = currentUser.state;
-        window.cascadeProfDistricts();
-        if (currentUser.district && STATE_DISTRICT_TOWN_OPTIONS[currentUser.state][currentUser.district]) {
-          document.getElementById('pDistrict').value = currentUser.district;
-          window.cascadeProfTowns();
-          if (currentUser.town) document.getElementById('pTown').value = currentUser.town;
+      const cVal = currentUser.country || 'India';
+      if (GLOBAL_GEO[cVal]) {
+        document.getElementById('pCountry').value = cVal;
+        window.onProfCountryChange();
+        if (currentUser.state && GLOBAL_GEO[cVal][currentUser.state]) {
+          document.getElementById('pState').value = currentUser.state;
+          window.cascadeProfDistricts();
+          if (currentUser.district && GLOBAL_GEO[cVal][currentUser.state][currentUser.district]) {
+            document.getElementById('pDistrict').value = currentUser.district;
+            window.cascadeProfTowns();
+            if (currentUser.town) document.getElementById('pTown').value = currentUser.town;
+          }
         }
       }
 
@@ -1065,10 +1186,10 @@
       rd.onload = async (ev) => {
         if (!currentUser) return;
         currentUser.photoUrl = ev.target.result;
-        localStorage.setItem('ch_os_v15_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_os_v16_user', JSON.stringify(currentUser));
         await update(ref(db, 'users/' + currentUser.id), { photoUrl: currentUser.photoUrl });
         initProfileForm();
-        showOsToast('Photo Updated!');
+        triggerSlideNotification('Photo Updated');
       };
       rd.readAsDataURL(f);
     };
@@ -1076,10 +1197,10 @@
     window.toggleProfileAvail = async function() {
       if (!currentUser) return;
       currentUser.available = currentUser.available === false ? true : false;
-      localStorage.setItem('ch_os_v15_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_os_v16_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), { available: currentUser.available });
       initProfileForm();
-      showOsToast(currentUser.available ? 'Available' : 'Not Available');
+      triggerSlideNotification(currentUser.available ? 'Available' : 'Not Available');
     };
 
     window.saveProfileForm = async function(e) {
@@ -1091,6 +1212,7 @@
         mobile: cleanDigits(document.getElementById('pMobile').value),
         whatsapp: cleanDigits(document.getElementById('pWhatsapp').value),
         camera: document.getElementById('pCamera').value.trim(),
+        country: document.getElementById('pCountry').value,
         state: document.getElementById('pState').value,
         district: document.getElementById('pDistrict').value,
         town: document.getElementById('pTown').value,
@@ -1098,11 +1220,11 @@
         instaHidden: document.getElementById('pInstaHide').checked
       };
       Object.assign(currentUser, patch);
-      localStorage.setItem('ch_os_v15_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_os_v16_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), patch);
       initProfileForm();
       syncExploreSummary();
-      showOsToast('Profile Saved!');
+      triggerSlideNotification('Profile Saved');
     };
 
     window.saveSoundConfig = function() {

@@ -84,7 +84,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP BAR: LIVE DATE & TIME + LANGUAGE + THEME -->
+  <!-- TOP BAR -->
   <div class="app-card border-b px-3 py-2 sticky top-0 z-50">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-500/10 text-[11px] sm:text-xs font-extrabold">
@@ -109,23 +109,16 @@
             <option value="gu">ગુજરાતી (Gujarati)</option>
             <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
             <option value="ur">اردو (Urdu)</option>
-            <option value="ar">العربية (Arabic)</option>
-            <option value="es">Español (Spanish)</option>
-            <option value="fr">Français (French)</option>
-            <option value="de">Deutsch (German)</option>
-            <option value="zh-CN">中文 (Chinese)</option>
-            <option value="ja">日本語 (Japanese)</option>
-            <option value="ko">한국어 (Korean)</option>
           </select>
           <span class="hidden md:inline-block" id="google_translate_element"></span>
         </div>
 
-        <button onclick="cycleDayNightMode()" id="btnDayNight" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1">
+        <button onclick="cycleDayNightMode()" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1">
           <i id="dayNightIcon" class="fa-solid fa-circle-half-stroke accent-text"></i>
           <span id="dayNightLabel">Auto</span>
         </button>
 
-        <button onclick="cycleThemeColor()" id="btnThemeColor" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1">
+        <button onclick="cycleThemeColor()" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1">
           <span class="w-3 h-3 rounded-full inline-block gradient-btn"></span>
           <span id="themeColorLabel" class="hidden sm:inline">Gold</span>
         </button>
@@ -133,94 +126,97 @@
     </div>
   </div>
 
-  <!-- SCREEN 1: WHATSAPP OTP LOGIN / REGISTER / GUEST -->
+  <!-- SCREEN 1: 4-DIGIT PIN LOGIN / REGISTER / GUEST (NO MOBILE / NO OTP) -->
   <div id="entryGateView" class="flex-1 flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-lg w-full p-6 shadow-2xl my-3 border border-slate-500/20">
-      <div class="text-center mb-4">
+    <div class="app-card rounded-3xl max-w-md w-full p-6 shadow-2xl my-3 border border-slate-500/20">
+      <div class="text-center mb-5">
         <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=f59e0b&color=0b0f19&bold=true'" alt="ClickHelper Logo" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 shadow-lg border-2 border-amber-500">
         <h1 class="text-2xl sm:text-3xl font-extrabold">Click<span class="accent-text">Helper</span></h1>
-        <p class="text-xs sub-text mt-1">WhatsApp OTP Login & Registration</p>
+        <p class="text-xs sub-text mt-1">4-Digit PIN Login & Registration</p>
       </div>
 
-      <div class="mb-4 p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] flex items-start gap-2">
-        <i class="fa-brands fa-whatsapp text-emerald-500 text-base mt-0.5"></i>
-        <span><strong>Security Alert:</strong> Enter mobile number, send 6-digit OTP to WhatsApp, copy OTP & verify to enter. Never share your OTP with anyone.</span>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-500/10 mb-4">
-        <button type="button" onclick="switchAuthMode('login')" id="tabAuthLogin" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow">
-          <i class="fa-brands fa-whatsapp mr-1"></i>Login
+      <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-500/10 mb-5">
+        <button type="button" onclick="switchPinMode('login')" id="tabPinLogin" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow">
+          <i class="fa-solid fa-key mr-1"></i>Login
         </button>
-        <button type="button" onclick="switchAuthMode('register')" id="tabAuthRegister" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text">
+        <button type="button" onclick="switchPinMode('register')" id="tabPinRegister" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text">
           <i class="fa-solid fa-user-plus mr-1"></i>Register
         </button>
-        <button type="button" onclick="enterAsGuest()" id="tabAuthGuest" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-500 hover:bg-emerald-500/10">
+        <button type="button" onclick="enterAsGuest()" id="tabPinGuest" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-500 hover:bg-emerald-500/10">
           <i class="fa-solid fa-eye mr-1"></i>Guest
         </button>
       </div>
 
-      <div class="space-y-3 mb-4 p-3.5 rounded-2xl border border-slate-500/20">
-        <div id="regExtraFields" class="hidden space-y-2.5 pb-2 border-b border-slate-500/20">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input id="authName" type="text" autocomplete="off" placeholder="Full Name *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            <input id="authCamera" type="text" autocomplete="off" placeholder="Camera You Use *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <select id="authCountry" onchange="populateAuthStates()" class="app-input rounded-xl px-2 py-2 text-xs font-bold">
-              <option value="India" selected>India</option>
-              <option value="United States">United States</option>
-              <option value="UAE">UAE</option>
-            </select>
-            <select id="authState" onchange="populateAuthDistricts()" class="app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
-            <select id="authDistrict" onchange="populateAuthTowns()" class="app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <select id="authTown" class="app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
-            <select id="authCrewType" class="app-input rounded-xl px-2 py-2 text-xs font-bold">
+      <!-- LOGIN WITH 4-DIGIT PIN ONLY -->
+      <form id="pinLoginForm" onsubmit="handlePinOnlyLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Enter Your 4-Digit PIN *</label>
+          <input id="loginPinOnly" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="• • • •" class="w-full app-input rounded-xl px-4 py-3.5 text-xl font-extrabold tracking-[0.6em] text-center">
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
+          Login with 4-Digit PIN <i class="fa-solid fa-arrow-right ml-1.5"></i>
+        </button>
+      </form>
+
+      <!-- REGISTER WITH 4-DIGIT PIN + PROFILE DETAILS -->
+      <form id="pinRegisterForm" onsubmit="handlePinRegistration(event)" class="hidden space-y-3 max-h-[68vh] overflow-y-auto pr-1">
+        <div>
+          <label class="block text-xs font-bold mb-1">Full Name *</label>
+          <input id="regPinName" required type="text" autocomplete="off" placeholder="Enter your name" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">Set 4-Digit PIN (Required Every Login) *</label>
+          <input id="regPinCode" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Enter 4 digits (e.g. 1234)" class="w-full app-input rounded-xl px-3.5 py-2.5 text-base font-extrabold tracking-[0.5em] text-center">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Role *</label>
+            <select id="regPinRole" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold">
               <option value="Freelancers">Freelancers</option>
               <option value="Light Boys">Light Boys</option>
               <option value="Helpers">Helpers</option>
             </select>
           </div>
-        </div>
-
-        <label class="block text-xs font-bold">Mobile Number (WhatsApp) *</label>
-        <div class="flex gap-2">
-          <input id="authPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="flex-1 app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold">
-          <button type="button" onclick="sendOtpToWhatsApp()" id="btnSendWaOtp" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0">
-            <i class="fa-brands fa-whatsapp mr-1"></i>Send OTP
-          </button>
-        </div>
-
-        <div id="waOtpSentBox" class="hidden p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-emerald-500">OTP Sent to WhatsApp!</span>
-            <span id="waOtpCodeDisplay" class="px-2 py-0.5 rounded bg-slate-900 text-amber-400 font-extrabold select-all">------</span>
-          </div>
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="sub-text">Expires in 5m • Single-use</span>
-            <a id="waOtpDirectLink" href="#" target="_blank" class="underline font-bold text-emerald-400">Open WhatsApp OTP →</a>
+          <div>
+            <label class="block text-xs font-bold mb-1">Camera / Gear</label>
+            <input id="regPinCamera" type="text" autocomplete="off" placeholder="Camera model" class="w-full app-input rounded-xl px-2.5 py-2 text-xs">
           </div>
         </div>
-      </div>
-
-      <form onsubmit="verifyOtpAndProceed(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">State *</label>
+            <select id="regPinState" onchange="populateRegDistricts()" class="w-full app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">District *</label>
+            <select id="regPinDistrict" onchange="populateRegPlaces()" class="w-full app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Mandal / Town / Village *</label>
+            <select id="regPinPlaceSelect" class="w-full app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Village / పల్లెటూరు Name</label>
+            <input id="regPinCustomVillage" type="text" autocomplete="off" placeholder="Enter village / పల్లెటూరు" class="w-full app-input rounded-xl px-2.5 py-2 text-xs">
+          </div>
+        </div>
         <div>
-          <label class="block text-xs font-bold mb-1">Enter 6-Digit OTP Copied from WhatsApp *</label>
-          <input id="authOtpInput" required type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Enter 6-digit OTP" class="w-full app-input rounded-xl px-4 py-3 text-base font-extrabold tracking-[0.4em] text-center">
+          <label class="block text-xs font-bold mb-1">WhatsApp / Contact Number (Optional)</label>
+          <input id="regPinContact" type="tel" autocomplete="off" placeholder="Optional contact number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
-        <button type="submit" id="btnVerifyOtpSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Verify OTP & Enter App <i class="fa-solid fa-check-circle ml-1.5"></i>
+        <button type="submit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
+          Save 4-Digit PIN & Register <i class="fa-solid fa-check-circle ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- SCREEN 2: MAIN APP -->
+  <!-- SCREEN 2: MAIN APP WORKSPACE -->
   <div id="mainAppShell" class="hidden flex-1 flex flex-col">
     <nav class="app-card border-b px-3 py-2.5">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-        <!-- SINGLE AVAILABILITY INDICATOR (GREEN = AVAILABLE, RED = NOT AVAILABLE) -->
         <button onclick="openLeftDrawer()" class="flex items-center gap-2.5 app-card rounded-2xl pr-3 pl-1.5 py-1 shadow-sm">
           <div class="relative">
             <img id="navUserPhoto" src="" class="w-10 h-10 rounded-full object-cover border-2 border-amber-500">
@@ -238,80 +234,66 @@
           <span class="text-lg sm:text-xl font-extrabold">Click<span class="accent-text">Helper</span></span>
         </button>
 
-        <div class="flex items-center gap-2">
-          <button id="btnHomeBack" onclick="goHome()" class="hidden px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
-            <i class="fa-solid fa-house"></i>
-          </button>
-          <button onclick="guardedOpenBookings()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
-            <i class="fa-solid fa-calendar-check text-emerald-500"></i>
-            <span class="hidden sm:inline">Requests</span>
-            <span id="reqBadgeCount" class="px-1.5 py-0.5 text-[10px] rounded-full gradient-btn font-extrabold">0</span>
-          </button>
-        </div>
+        <button id="btnHomeBack" onclick="goHome()" class="hidden px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
+          <i class="fa-solid fa-house"></i>
+        </button>
       </div>
     </nav>
 
-    <div id="guestPreviewBanner" class="hidden max-w-5xl w-full mx-auto px-4 pt-3">
-      <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-bold text-emerald-500"><i class="fa-solid fa-eye mr-1.5"></i>Guest View Only — Verify WhatsApp OTP to send requests.</span>
-        <button onclick="logoutSession()" class="px-3 py-1 rounded-xl gradient-btn font-extrabold">Login / Register</button>
-      </div>
-    </div>
-
-    <!-- HOME VIEW: OPTION 1 (FREELANCERS, LIGHT BOYS, HELPERS) -->
+    <!-- HOME: FIRST OPTION = INDIA STATES -> DISTRICTS -> MANDALS / TOWNS / VILLAGES (పల్లెటూర్లు) -->
     <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
       <div class="text-center max-w-xl mx-auto mb-6">
         <h1 id="welcomeGreeting" class="text-2xl sm:text-3xl font-extrabold mb-1">Welcome!</h1>
-        <p class="text-xs sm:text-sm sub-text">Tap Option 1 for Freelancers, Light Boys & Helpers</p>
+        <p class="text-xs sm:text-sm sub-text">Tap Option 1 to browse India States, Districts, Mandals, Towns & Villages</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
-        <button onclick="openOptionOneRolePicker('Freelancers')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-amber-500/40 hover:border-amber-500 transition shadow-xl">
+        <button onclick="openIndiaLocationExplorer('Freelancers')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-amber-500/40 hover:border-amber-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-amber-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-users text-3xl text-amber-500"></i>
+            <i class="fa-solid fa-map-location-dot text-3xl text-amber-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">1. Freelancers, Light Boys & Helpers</h2>
-            <p class="text-xs sub-text mt-0.5">Select Country, State, District, Town & Date</p>
+            <h2 class="text-base sm:text-lg font-extrabold">1. India States, Districts & Villages</h2>
+            <p class="text-xs sub-text mt-0.5">States → Districts → Mandals, Towns & పల్లెటూర్లు</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[11px] font-bold">
-              <span id="countAvailableCrew">0</span> Available →
+              <span id="countAvailUsers">0</span> Available →
             </span>
           </div>
         </button>
 
-        <button onclick="openOptionOneRolePicker('Freelancers')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-emerald-500 transition shadow-xl">
+        <button onclick="openIndiaLocationExplorer('Freelancers')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-emerald-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-camera text-3xl text-emerald-500"></i>
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">Freelancers</h2>
-            <p class="text-xs sub-text mt-0.5">Available freelancers in your Town & District</p>
+            <p class="text-xs sub-text mt-0.5">Find available freelancers by State, District & Village</p>
           </div>
         </button>
 
-        <button onclick="openOptionOneRolePicker('Light Boys')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-sky-500 transition shadow-xl">
+        <button onclick="openIndiaLocationExplorer('Light Boys')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-sky-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-sky-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-lightbulb text-3xl text-sky-500"></i>
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">Light Boys</h2>
-            <p class="text-xs sub-text mt-0.5">Available light boys by State, District & Town</p>
+            <p class="text-xs sub-text mt-0.5">Find available light boys across towns & villages</p>
           </div>
         </button>
 
-        <button onclick="openOptionOneRolePicker('Helpers')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-purple-500 transition shadow-xl">
+        <button onclick="openIndiaLocationExplorer('Helpers')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-purple-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-purple-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-hands-helping text-3xl text-purple-500"></i>
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">Helpers</h2>
-            <p class="text-xs sub-text mt-0.5">Available helpers by Date, District & Town</p>
+            <p class="text-xs sub-text mt-0.5">Find available helpers by district, mandal & village</p>
           </div>
         </button>
       </div>
     </section>
 
-    <!-- AVAILABLE LIST & PROFILE REVEAL VIEW -->
+    <!-- AVAILABLE LIST VIEW -->
     <section id="resultsWorkspaceView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
@@ -319,10 +301,10 @@
             <i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Home
           </button>
           <h2 id="resultsTitle" class="text-xl font-extrabold"></h2>
-          <p id="resultsFilterSummary" class="text-xs sub-text"></p>
+          <p id="resultsSummary" class="text-xs sub-text"></p>
         </div>
-        <button onclick="openOptionOneRolePicker(activeSearchFilter.role)" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
-          Change Selection
+        <button onclick="openIndiaLocationExplorer(activeFilter.role)" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
+          Change State / District / Village
         </button>
       </div>
 
@@ -334,68 +316,64 @@
     </footer>
   </div>
 
-  <!-- MODAL: CATEGORY + DEFAULT COUNTRY + ADJUSTABLE STATE/DISTRICT/TOWN + CALENDAR DATE (NO TIME) -->
-  <div id="modalOptionOneFilter" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+  <!-- MODAL: INDIA STATE -> DISTRICT -> MANDAL / TOWN / VILLAGE (పల్లెటూరు) -->
+  <div id="modalIndiaExplorer" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold">Select Crew, Location & Date</h3>
-        <button onclick="closeModal('modalOptionOneFilter')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <h3 class="text-base font-extrabold">India Location Explorer</h3>
+        <button onclick="closeModal('modalIndiaExplorer')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
-      <form onsubmit="applyOptionOneFilters(event)" class="space-y-3">
+      <form onsubmit="submitIndiaLocationSearch(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold mb-1">1. Choose Category *</label>
-          <select id="fltRole" required class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold">
+          <label class="block text-xs font-bold mb-1">1. Category *</label>
+          <select id="expRole" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold">
             <option value="Freelancers">Freelancers</option>
             <option value="Light Boys">Light Boys</option>
             <option value="Helpers">Helpers</option>
           </select>
         </div>
 
-        <!-- Country defaults to user's registered country, while State/District/Town are freely adjustable -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold mb-1">2. Country (Default from Profile)</label>
-            <input id="fltCountry" type="text" readonly class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold opacity-85">
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">3. State *</label>
-            <select id="fltState" required onchange="onFilterStateChange()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold"></select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold mb-1">4. District *</label>
-            <select id="fltDistrict" required onchange="onFilterDistrictChange()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">5. Town *</label>
-            <select id="fltTown" required class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold"></select>
-          </div>
-        </div>
-
-        <!-- 6th: Date only (No Time required; tapping/clicking opens calendar immediately) -->
         <div>
-          <label class="block text-xs font-bold mb-1">6. Select Date (Calendar)</label>
-          <input id="fltDate" required type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer">
+          <label class="block text-xs font-bold mb-1">2. State in India *</label>
+          <select id="expState" onchange="onExpStateChange()" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-bold"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">3. District *</label>
+          <select id="expDistrict" onchange="onExpDistrictChange()" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-bold"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">4. Mandal / Town / Village (పల్లెటూరు) *</label>
+          <select id="expPlace" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-bold"></select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">5. Specific Village / ఊరు / పల్లెటూరు (Optional)</label>
+          <input id="expVillageInput" type="text" autocomplete="off" placeholder="Type any village / ఊరు / పల్లెటూరు name" class="w-full app-input rounded-xl px-3.5 py-2 text-xs">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">6. Date *</label>
+          <input id="expDate" required type="date" onclick="openCal(this)" onfocus="openCal(this)" class="w-full app-input rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer">
         </div>
 
         <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Show Available List <i class="fa-solid fa-check ml-1.5"></i>
+          Show Available List <i class="fa-solid fa-magnifying-glass ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: REVEALED PROFILE & WHATSAPP REQUEST -->
-  <div id="modalRevealedProfile" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+  <!-- MODAL: PROFILE REVEAL -->
+  <div id="modalProfileReveal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold text-emerald-500"><i class="fa-solid fa-circle-check mr-1.5"></i>Available Profile Details</h3>
-        <button onclick="closeModal('modalRevealedProfile')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <h3 class="text-base font-extrabold text-emerald-500">Available Profile</h3>
+        <button onclick="closeModal('modalProfileReveal')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <div id="revealedProfileCardBody" class="space-y-3 text-xs"></div>
+      <div id="profileRevealBody" class="space-y-3 text-xs"></div>
     </div>
   </div>
 
@@ -414,22 +392,22 @@
             <span id="drawerSingleDot" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-slate-950"></span>
           </div>
           <h3 id="drawerName" class="text-base font-extrabold mt-2">User</h3>
-          <p id="drawerPhoneText" class="text-xs sub-text"></p>
+          <p id="drawerLocText" class="text-xs sub-text"></p>
         </div>
 
         <div id="drawerStatusToggleBox" class="p-3 rounded-2xl border border-slate-500/20 mb-4">
           <span class="block text-[11px] sub-text font-semibold mb-2">Availability:</span>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="updateMyAvailability(true)" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-500 text-emerald-500 text-xs font-extrabold">Available</button>
-            <button type="button" onclick="updateMyAvailability(false)" class="py-2 rounded-xl bg-red-500/20 border border-red-500 text-red-500 text-xs font-extrabold">Not Available</button>
+            <button type="button" onclick="setMyStatus(true)" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-500 text-emerald-500 text-xs font-extrabold">Available</button>
+            <button type="button" onclick="setMyStatus(false)" class="py-2 rounded-xl bg-red-500/20 border border-red-500 text-red-500 text-xs font-extrabold">Not Available</button>
           </div>
         </div>
 
-        <div id="drawerInfoLines" class="space-y-1.5 text-xs p-3 rounded-2xl border border-slate-500/20"></div>
+        <div id="drawerExtraInfo" class="space-y-1.5 text-xs p-3 rounded-2xl border border-slate-500/20"></div>
       </div>
 
-      <button onclick="logoutSession()" class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-xs font-extrabold">
-        Logout
+      <button onclick="logoutToPinScreen()" class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-xs font-extrabold">
+        Logout (Requires 4-Digit PIN Next Login)
       </button>
     </div>
     <div onclick="closeLeftDrawer()" class="flex-1"></div>
@@ -455,95 +433,198 @@
   </script>
   <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
-  <!-- ALL 26 ANDHRA PRADESH DISTRICTS & TOWNS + STATES + CALENDAR PICKER -->
+  <!-- INDIA STATES, DISTRICTS, MANDALS, TOWNS & VILLAGES (పల్లెటూర్లు) -->
   <script>
-    const STATE_DISTRICT_TOWN_DATA = {
+    const INDIA_GEO_DATA = {
       "Andhra Pradesh": {
-        "Alluri Sitharama Raju": ["Paderu", "Chintapalli", "Rampachodavaram", "Addateegala"],
-        "Anakapalli": ["Anakapalli", "Narsipatnam", "Yelamanchili", "Payakaraopeta"],
-        "Ananthapuramu": ["Ananthapuramu", "Guntakal", "Tadipatri", "Rayadurg", "Kalyandurg"],
-        "Annamayya": ["Rayachoti", "Madanapalle", "Rajampet", "Tamballapalle"],
-        "Bapatla": ["Bapatla", "Chirala", "Repalle", "Addanki", "Vetapalem"],
-        "Chittoor": ["Chittoor", "Palamaner", "Nagari", "Kuppam", "Punganur"],
-        "Dr. B.R. Ambedkar Konaseema": ["Amalapuram", "Razole", "Kothapeta", "Mummidivaram", "Mandapeta"],
-        "East Godavari": ["Kakinada", "Rajahmundry", "Samalkot", "Pithapuram", "Nidadavole", "Kovvur"],
-        "Eluru": ["Eluru", "Nuzvid", "Jangareddygudem", "Kaikalur", "Chintalapudi"],
-        "Guntur": ["Guntur", "Tenali", "Mangalagiri", "Ponnur", "Tadikonda"],
-        "Kakinada": ["Kakinada", "Peddapuram", "Tuni", "Gollaprolu", "Prathipadu"],
-        "Krishna": ["Machilipatnam", "Gudivada", "Pedana", "Avanigadda", "Vuyyuru"],
-        "Kurnool": ["Kurnool", "Adoni", "Yemmiganur", "Pattikonda", "Kodumur"],
-        "Nandyal": ["Nandyal", "Allagadda", "Dhone", "Atmakur", "Banganapalle"],
-        "NTR": ["Vijayawada", "Jaggayyapeta", "Nandigama", "Tiruvuru", "Mylavaram"],
-        "Palnadu": ["Narasaraopet", "Gurazala", "Macherla", "Vinukonda", "Sattenapalle"],
-        "Parvathipuram Manyam": ["Parvathipuram", "Palakonda", "Salur", "Kurupam"],
-        "Prakasam": ["Ongole", "Markapur", "Kandukur", "Giddalur", "Kanigiri", "Podili"],
-        "Sri Potti Sriramulu Nellore": ["Nellore", "Kavali", "Gudur", "Atmakur", "Udayagiri"],
-        "Sri Sathya Sai": ["Puttaparthi", "Hindupur", "Dharmavaram", "Kadiri", "Penukonda"],
-        "Srikakulam": ["Srikakulam", "Palasa", "Tekkali", "Amadalavalasa", "Ichchapuram"],
-        "Tirupati": ["Tirupati", "Srikalahasti", "Sullurpeta", "Venkatagiri", "Naidupeta"],
-        "Visakhapatnam": ["Visakhapatnam", "Gajuwaka", "Bheemili", "Madhurawada"],
-        "Vizianagaram": ["Vizianagaram", "Bobbili", "Cheepurupalli", "Gajapathinagaram"],
-        "West Godavari": ["Bhimavaram", "Tadepalligudem", "Palakollu", "Narsapuram", "Akividu"],
-        "YSR Kadapa": ["Kadapa", "Proddatur", "Jammalamadugu", "Badvel", "Pulivendula", "Mydukur"]
+        "Guntur": [
+          "Tenali Mandal", "Tenali Town", "Angalakuduru (పల్లెటూరు)", "Kollipara Mandal", "Kollipara Village",
+          "Guntur Mandal", "Guntur City", "Etukuru Village", "Pedapalakaluru (పల్లెటూరు)",
+          "Mangalagiri Mandal", "Mangalagiri Town", "Atmakuru Village", "Ponnur Mandal", "Ponnur Town"
+        ],
+        "Krishna": [
+          "Machilipatnam Mandal", "Machilipatnam Town", "Gudivada Mandal", "Gudivada Town",
+          "Penamaluru Mandal", "Chodavaram (పల్లెటూరు)", "Poranki Village", "Avanigadda Mandal", "Vuyyuru Town"
+        ],
+        "NTR": [
+          "Vijayawada Central", "Vijayawada West", "Vijayawada East", "Nandigama Mandal", "Nandigama Town",
+          "Jaggayyapeta Mandal", "Jaggayyapeta Town", "Mylavaram Mandal", "Tiruvuru Mandal"
+        ],
+        "Bapatla": [
+          "Bapatla Mandal", "Bapatla Town", "Chirala Mandal", "Chirala Town", "Ramapuram Beach Village",
+          "Repalle Mandal", "Repalle Town", "Addanki Mandal", "Vetapalem"
+        ],
+        "Palnadu": [
+          "Narasaraopet Mandal", "Narasaraopet Town", "Gurazala Mandal", "Gurazala Town",
+          "Macherla Mandal", "Macherla Town", "Vinukonda Mandal", "Sattenapalle Town"
+        ],
+        "Prakasam": [
+          "Ongole Mandal", "Ongole City", "Markapur Mandal", "Markapur Town",
+          "Kandukur Mandal", "Kandukur Town", "Giddalur Mandal", "Kanigiri Mandal"
+        ],
+        "Sri Potti Sriramulu Nellore": [
+          "Nellore City", "Nellore Rural", "Kavali Mandal", "Kavali Town",
+          "Gudur Mandal", "Gudur Town", "Atmakur Mandal", "Udayagiri Mandal"
+        ],
+        "Tirupati": [
+          "Tirupati Urban", "Tirupati Rural", "Srikalahasti Mandal", "Srikalahasti Town",
+          "Sullurpeta Mandal", "Venkatagiri Town", "Naidupeta Mandal"
+        ],
+        "Chittoor": [
+          "Chittoor Mandal", "Chittoor Town", "Palamaner Mandal", "Palamaner Town",
+          "Nagari Mandal", "Kuppam Mandal", "Kuppam Town", "Punganur Mandal"
+        ],
+        "Annamayya": [
+          "Rayachoti Mandal", "Rayachoti Town", "Madanapalle Mandal", "Madanapalle Town",
+          "Rajampet Mandal", "Rajampet Town", "Tamballapalle Mandal"
+        ],
+        "YSR Kadapa": [
+          "Kadapa Mandal", "Kadapa City", "Proddatur Mandal", "Proddatur Town",
+          "Jammalamadugu Mandal", "Badvel Mandal", "Pulivendula Town", "Mydukur Mandal"
+        ],
+        "Ananthapuramu": [
+          "Ananthapuramu Mandal", "Ananthapuramu City", "Guntakal Mandal", "Guntakal Town",
+          "Tadipatri Mandal", "Tadipatri Town", "Rayadurg Mandal", "Kalyandurg Mandal"
+        ],
+        "Sri Sathya Sai": [
+          "Puttaparthi Mandal", "Puttaparthi Town", "Hindupur Mandal", "Hindupur Town",
+          "Dharmavaram Mandal", "Dharmavaram Town", "Kadiri Mandal", "Penukonda Mandal"
+        ],
+        "Kurnool": [
+          "Kurnool Urban", "Kurnool Rural", "Adoni Mandal", "Adoni Town",
+          "Yemmiganur Mandal", "Yemmiganur Town", "Pattikonda Mandal", "Kodumur Mandal"
+        ],
+        "Nandyal": [
+          "Nandyal Mandal", "Nandyal Town", "Allagadda Mandal", "Allagadda Town",
+          "Dhone Mandal", "Dhone Town", "Atmakur Mandal", "Banganapalle Mandal"
+        ],
+        "East Godavari": [
+          "Rajahmundry Urban", "Rajahmundry Rural", "Kovvur Mandal", "Kovvur Town",
+          "Nidadavole Mandal", "Nidadavole Town", "Gokavaram Mandal"
+        ],
+        "Kakinada": [
+          "Kakinada Urban", "Kakinada Rural", "Peddapuram Mandal", "Peddapuram Town",
+          "Tuni Mandal", "Tuni Town", "Pithapuram Mandal", "Gollaprolu Mandal"
+        ],
+        "Dr. B.R. Ambedkar Konaseema": [
+          "Amalapuram Mandal", "Amalapuram Town", "Razole Mandal", "Razole Town",
+          "Kothapeta Mandal", "Kothapeta Town", "Mummidivaram Mandal", "Mandapeta Town"
+        ],
+        "West Godavari": [
+          "Bhimavaram Mandal", "Bhimavaram Town", "Tadepalligudem Mandal", "Tadepalligudem Town",
+          "Palakollu Mandal", "Palakollu Town", "Narsapuram Mandal", "Akividu Mandal"
+        ],
+        "Eluru": [
+          "Eluru Mandal", "Eluru City", "Nuzvid Mandal", "Nuzvid Town",
+          "Jangareddygudem Mandal", "Kaikalur Mandal", "Chintalapudi Mandal"
+        ],
+        "Visakhapatnam": [
+          "Visakhapatnam Urban", "Gajuwaka Mandal", "Bheemili Mandal", "Bheemili Town",
+          "Anandapuram Mandal", "Padmanabham Village"
+        ],
+        "Anakapalli": [
+          "Anakapalli Mandal", "Anakapalli Town", "Narsipatnam Mandal", "Narsipatnam Town",
+          "Yelamanchili Mandal", "Payakaraopeta Mandal"
+        ],
+        "Alluri Sitharama Raju": [
+          "Paderu Mandal", "Paderu Town", "Chintapalli Mandal", "Rampachodavaram Mandal",
+          "Araku Valley Mandal", "Araku Village (పల్లెటూరు)", "Dumbriguda Village"
+        ],
+        "Vizianagaram": [
+          "Vizianagaram Mandal", "Vizianagaram City", "Bobbili Mandal", "Bobbili Town",
+          "Cheepurupalli Mandal", "Gajapathinagaram Mandal"
+        ],
+        "Parvathipuram Manyam": [
+          "Parvathipuram Mandal", "Parvathipuram Town", "Palakonda Mandal", "Palakonda Town",
+          "Salur Mandal", "Salur Town", "Kurupam Mandal"
+        ],
+        "Srikakulam": [
+          "Srikakulam Mandal", "Srikakulam City", "Palasa Mandal", "Palasa Town",
+          "Tekkali Mandal", "Tekkali Town", "Amadalavalasa Town", "Ichchapuram Town"
+        ]
       },
       "Telangana": {
-        "Hyderabad": ["Hyderabad", "Secunderabad", "Gachibowli", "Ameerpet", "Kukatpally"],
-        "Warangal": ["Warangal", "Hanamkonda", "Kazipet", "Narsampet"],
-        "Nizamabad": ["Nizamabad", "Bodhan", "Armoor"],
-        "Karimnagar": ["Karimnagar", "Huzurabad", "Jammikunta"],
-        "Khammam": ["Khammam", "Sathupalli", "Madhira"]
+        "Hyderabad": ["Hyderabad City", "Secunderabad", "Ameerpet", "Kukatpally", "Gachibowli"],
+        "Rangareddy": ["Shamshabad", "Ibrahimpatnam", "Rajendranagar", "Chevella Village"],
+        "Medchal-Malkajgiri": ["Malkajgiri", "Medchal Mandal", "Medchal Town", "Ghatkesar"],
+        "Warangal": ["Warangal City", "Narsampet Mandal", "Narsampet Town", "Wardhannapet"],
+        "Hanumakonda": ["Hanumakonda", "Kazipet", "Parkal Mandal", "Parkal Town"],
+        "Karimnagar": ["Karimnagar City", "Huzurabad Mandal", "Huzurabad Town", "Jammikunta"],
+        "Nizamabad": ["Nizamabad City", "Bodhan Mandal", "Bodhan Town", "Armoor Town"],
+        "Khammam": ["Khammam City", "Sathupalli Mandal", "Madhira Mandal", "Wyra Village"]
+      },
+      "Tamil Nadu": {
+        "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"],
+        "Coimbatore": ["Coimbatore City", "Pollachi Town", "Mettupalayam"],
+        "Madurai": ["Madurai City", "Melur Town", "Usilampatti"],
+        "Tiruchirappalli": ["Trichy City", "Srirangam", "Manapparai"]
+      },
+      "Karnataka": {
+        "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka", "Kengeri"],
+        "Mysuru": ["Mysuru City", "Nanjangud", "Hunsur"],
+        "Mangaluru (Dakshina Kannada)": ["Mangaluru City", "Puttur", "Moodbidri"]
+      },
+      "Maharashtra": {
+        "Mumbai City": ["Mumbai City", "Colaba", "Dadar"],
+        "Mumbai Suburban": ["Andheri", "Borivali", "Bandra"],
+        "Pune": ["Pune City", "Pimpri-Chinchwad", "Baramati"]
+      },
+      "Kerala": {
+        "Ernakulam": ["Kochi", "Aluva", "Perumbavoor"],
+        "Thiruvananthapuram": ["Thiruvananthapuram City", "Neyyattinkara", "Varkala"],
+        "Kozhikode": ["Kozhikode City", "Vadakara", "Koyilandy"]
+      },
+      "Gujarat": {
+        "Ahmedabad": ["Ahmedabad City", "Sanand", "Dholka"],
+        "Surat": ["Surat City", "Bardoli", "Kamrej"]
+      },
+      "Rajasthan": {
+        "Jaipur": ["Jaipur City", "Amber", "Chomu"],
+        "Jodhpur": ["Jodhpur City", "Phalodi", "Osian"]
+      },
+      "Uttar Pradesh": {
+        "Lucknow": ["Lucknow City", "Malihabad", "Mohanlalganj"],
+        "Varanasi": ["Varanasi City", "Ramnagar", "Pindra"]
+      },
+      "West Bengal": {
+        "Kolkata": ["Kolkata City", "Salt Lake", "Howrah"],
+        "Darjeeling": ["Darjeeling Town", "Siliguri", "Kurseong"]
       }
     };
 
-    function populateFilterStates() {
-      const stateSel = document.getElementById('fltState');
-      stateSel.innerHTML = Object.keys(STATE_DISTRICT_TOWN_DATA).map(st => `<option value="${st}">${st}</option>`).join('');
-      onFilterStateChange();
+    function bindStateDistrictPlace(stateId, distId, placeId) {
+      const stSel = document.getElementById(stateId);
+      stSel.innerHTML = Object.keys(INDIA_GEO_DATA).map(s => `<option value="${s}">${s}</option>`).join('');
+
+      const updateDists = () => {
+        const distMap = INDIA_GEO_DATA[stSel.value] || {};
+        const distSel = document.getElementById(distId);
+        distSel.innerHTML = Object.keys(distMap).map(d => `<option value="${d}">${d}</option>`).join('');
+        updatePlaces();
+      };
+
+      const updatePlaces = () => {
+        const distMap = INDIA_GEO_DATA[stSel.value] || {};
+        const distVal = document.getElementById(distId).value;
+        const places = distMap[distVal] || [];
+        document.getElementById(placeId).innerHTML = places.map(p => `<option value="${p}">${p}</option>`).join('');
+      };
+
+      updateDists();
+      return { updateDists, updatePlaces };
     }
 
-    window.onFilterStateChange = function() {
-      const st = document.getElementById('fltState').value;
-      const distMap = STATE_DISTRICT_TOWN_DATA[st] || {};
-      const distSel = document.getElementById('fltDistrict');
-      distSel.innerHTML = Object.keys(distMap).map(d => `<option value="${d}">${d}</option>`).join('');
-      onFilterDistrictChange();
-    };
+    const regBinder = bindStateDistrictPlace('regPinState', 'regPinDistrict', 'regPinPlaceSelect');
+    window.populateRegDistricts = regBinder.updateDists;
+    window.populateRegPlaces = regBinder.updatePlaces;
 
-    window.onFilterDistrictChange = function() {
-      const st = document.getElementById('fltState').value;
-      const dt = document.getElementById('fltDistrict').value;
-      const towns = (STATE_DISTRICT_TOWN_DATA[st] && STATE_DISTRICT_TOWN_DATA[st][dt]) || [];
-      document.getElementById('fltTown').innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
-    };
+    const expBinder = bindStateDistrictPlace('expState', 'expDistrict', 'expPlace');
+    window.onExpStateChange = expBinder.updateDists;
+    window.onExpDistrictChange = expBinder.updatePlaces;
 
-    window.openCalendarPicker = function(el) {
-      try {
-        if (typeof el.showPicker === 'function') {
-          el.showPicker();
-        }
-      } catch (e) {}
+    window.openCal = function(el) {
+      try { if (typeof el.showPicker === 'function') el.showPicker(); } catch (e) {}
     };
-
-    populateFilterStates();
-    window.populateAuthStates = function() {
-      const stSel = document.getElementById('authState');
-      stSel.innerHTML = Object.keys(STATE_DISTRICT_TOWN_DATA).map(st => `<option value="${st}">${st}</option>`).join('');
-      window.populateAuthDistricts();
-    };
-    window.populateAuthDistricts = function() {
-      const st = document.getElementById('authState').value;
-      const distMap = STATE_DISTRICT_TOWN_DATA[st] || {};
-      const distSel = document.getElementById('authDistrict');
-      distSel.innerHTML = Object.keys(distMap).map(d => `<option value="${d}">${d}</option>`).join('');
-      window.populateAuthTowns();
-    };
-    window.populateAuthTowns = function() {
-      const st = document.getElementById('authState').value;
-      const dt = document.getElementById('authDistrict').value;
-      const towns = (STATE_DISTRICT_TOWN_DATA[st] && STATE_DISTRICT_TOWN_DATA[st][dt]) || [];
-      document.getElementById('authTown').innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
-    };
-    window.populateAuthStates();
 
     function updateClock() {
       const now = new Date();
@@ -582,7 +663,7 @@
     applyTheme();
   </script>
 
-  <!-- FIREBASE + WHATSAPP OTP + DEFAULT COUNTRY + ONLY AVAILABLE LIST -->
+  <!-- FIREBASE + 4-DIGIT PIN ONLY AUTH + INDIA STATES/DISTRICTS/MANDALS/TOWNS/VILLAGES -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -601,41 +682,31 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_wa_session')) || null;
-    let registeredUsers = [];
-    let requests = [];
-    let authMode = 'login';
-    let otpData = { code: '', phone: '', expiresAt: 0, used: false, attempts: 0, lockedUntil: 0, lastSent: 0 };
-    let activeSearchFilter = { role: 'Freelancers', country: 'India', state: 'Andhra Pradesh', district: 'Guntur', town: 'Tenali', date: '' };
+    let currentUser = JSON.parse(localStorage.getItem('ch_pin_session')) || null;
+    let allUsers = [];
+    let activeFilter = { role: 'Freelancers', state: 'Andhra Pradesh', district: 'Guntur', place: 'Tenali Mandal', village: '', date: '' };
 
     onValue(ref(db, 'users'), (snap) => {
       const val = snap.val();
-      registeredUsers = val ? Object.values(val).reverse() : [];
+      allUsers = val ? Object.values(val).reverse() : [];
       if (currentUser && !currentUser.isGuest && val && val[currentUser.id]) {
         currentUser = val[currentUser.id];
-        localStorage.setItem('ch_wa_session', JSON.stringify(currentUser));
-        updateHeaderStatus();
+        localStorage.setItem('ch_pin_session', JSON.stringify(currentUser));
+        updateTopProfileUI();
       }
-      const availCount = registeredUsers.filter(u => !u.isGuest && u.isAvailable !== false).length;
-      document.getElementById('countAvailableCrew').textContent = availCount;
+      const availCount = allUsers.filter(u => !u.isGuest && u.isAvailable !== false).length;
+      document.getElementById('countAvailUsers').textContent = availCount;
       if (!document.getElementById('resultsWorkspaceView').classList.contains('hidden')) {
-        renderOnlyAvailableList();
+        renderAvailableResults();
       }
     });
 
-    onValue(ref(db, 'requests'), (snap) => {
-      const val = snap.val();
-      requests = val ? Object.values(val).reverse() : [];
-      const count = requests.filter(r => currentUser && !currentUser.isGuest && (r.fromPhone === currentUser.phone || r.targetPhone === currentUser.phone)).length;
-      document.getElementById('reqBadgeCount').textContent = count;
-    });
-
-    window.switchAuthMode = function(mode) {
-      authMode = mode;
+    window.switchPinMode = function(mode) {
       const isReg = mode === 'register';
-      document.getElementById('regExtraFields').classList.toggle('hidden', !isReg);
-      document.getElementById('tabAuthLogin').className = !isReg ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
-      document.getElementById('tabAuthRegister').className = isReg ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
+      document.getElementById('pinLoginForm').classList.toggle('hidden', isReg);
+      document.getElementById('pinRegisterForm').classList.toggle('hidden', !isReg);
+      document.getElementById('tabPinLogin').className = !isReg ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
+      document.getElementById('tabPinRegister').className = isReg ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
     };
 
     window.enterAsGuest = function() {
@@ -643,145 +714,76 @@
         id: 'guest_' + Date.now(),
         isGuest: true,
         name: 'Guest User',
-        phone: '',
-        country: 'India',
         role: 'Guest',
         photoUrl: 'https://ui-avatars.com/api/?name=Guest&background=10b981&color=fff&bold=true',
         isAvailable: true
       };
-      localStorage.setItem('ch_wa_session', JSON.stringify(currentUser));
-      showMainShell();
+      localStorage.setItem('ch_pin_session', JSON.stringify(currentUser));
+      showAppScreen();
     };
 
-    window.sendOtpToWhatsApp = function() {
-      const now = Date.now();
-      if (now < otpData.lockedUntil) {
-        alert('Too many wrong OTP attempts. Try again later.');
-        return;
-      }
-      if (now - otpData.lastSent < 20000) {
-        alert('Please wait 20 seconds before sending OTP again.');
-        return;
-      }
-
-      const rawPhone = document.getElementById('authPhone').value.replace(/[^0-9]/g, '');
-      if (rawPhone.length < 8) {
-        alert('Please enter a valid mobile number.');
-        return;
-      }
-      const waDigits = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
-      const existing = registeredUsers.find(u => (u.phone || '').replace(/[^0-9]/g, '') === rawPhone || (u.phone || '').replace(/[^0-9]/g, '') === waDigits);
-
-      if (authMode === 'login' && !existing) {
-        alert('Number not registered yet. Tap "Register" first.');
-        switchAuthMode('register');
-        return;
-      }
-      if (authMode === 'register' && existing) {
-        alert('Already registered. Tap "Login" instead.');
-        switchAuthMode('login');
+    // REGISTER WITH 4-DIGIT PIN (NO MOBILE / NO OTP)
+    window.handlePinRegistration = async function(e) {
+      e.preventDefault();
+      const pinVal = document.getElementById('regPinCode').value.trim();
+      if (!/^[0-9]{4}$/.test(pinVal)) {
+        alert('Please enter a valid 4-digit PIN (4 numbers).');
         return;
       }
 
-      const code = String(Math.floor(100000 + Math.random() * 900000));
-      otpData = {
-        code,
-        phone: waDigits,
-        expiresAt: now + 5 * 60 * 1000,
-        used: false,
-        attempts: 0,
-        lockedUntil: 0,
-        lastSent: now
+      const duplicatePin = allUsers.find(u => (u.pin || '') === pinVal);
+      if (duplicatePin) {
+        alert('This 4-digit PIN is already in use. Please choose another 4-digit PIN.');
+        return;
+      }
+
+      const uid = 'u_' + Date.now();
+      const placeSel = document.getElementById('regPinPlaceSelect').value;
+      const customVil = document.getElementById('regPinCustomVillage').value.trim();
+      const userObj = {
+        id: uid,
+        isGuest: false,
+        name: document.getElementById('regPinName').value.trim(),
+        pin: pinVal,
+        role: document.getElementById('regPinRole').value,
+        camera: document.getElementById('regPinCamera').value.trim() || 'Not specified',
+        state: document.getElementById('regPinState').value,
+        district: document.getElementById('regPinDistrict').value,
+        place: placeSel,
+        village: customVil || placeSel,
+        contact: document.getElementById('regPinContact').value.trim() || '',
+        isAvailable: true,
+        photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(document.getElementById('regPinName').value.trim())}&background=f59e0b&color=0b0f19&bold=true`
       };
 
-      const msg = encodeURIComponent(`Your ClickHelper 6-digit OTP is: ${code}. Do not share this OTP with anyone.`);
-      const waUrl = `https://wa.me/${waDigits}?text=${msg}`;
-
-      document.getElementById('waOtpSentBox').classList.remove('hidden');
-      document.getElementById('waOtpCodeDisplay').textContent = code;
-      document.getElementById('waOtpDirectLink').href = waUrl;
-      showToast('6-Digit OTP Sent to WhatsApp!');
-      window.open(waUrl, '_blank');
+      currentUser = userObj;
+      localStorage.setItem('ch_pin_session', JSON.stringify(userObj));
+      await set(ref(db, 'users/' + uid), userObj);
+      showAppScreen();
+      showToast('Registered with 4-Digit PIN!');
     };
 
-    window.verifyOtpAndProceed = async function(e) {
+    // LOGIN WITH 4-DIGIT PIN EVERY TIME
+    window.handlePinOnlyLogin = function(e) {
       e.preventDefault();
-      const now = Date.now();
-      if (now < otpData.lockedUntil) {
-        alert('Locked due to 5 wrong OTP attempts.');
+      const pinVal = document.getElementById('loginPinOnly').value.trim();
+      if (!/^[0-9]{4}$/.test(pinVal)) {
+        alert('Please enter your 4-digit PIN.');
         return;
       }
-
-      const enteredOtp = document.getElementById('authOtpInput').value.trim();
-      const rawPhone = document.getElementById('authPhone').value.replace(/[^0-9]/g, '');
-      const waDigits = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
-
-      if (!otpData.code || otpData.phone !== waDigits) {
-        alert('Tap "Send OTP" first.');
+      const matched = allUsers.find(u => (u.pin || '') === pinVal);
+      if (!matched) {
+        alert('4-Digit PIN not found. Please Register first.');
+        switchPinMode('register');
         return;
       }
-      if (otpData.used) {
-        alert('OTP already used. Request a new OTP.');
-        return;
-      }
-      if (now > otpData.expiresAt) {
-        alert('OTP expired. Request a new OTP.');
-        return;
-      }
-      if (enteredOtp !== otpData.code) {
-        otpData.attempts += 1;
-        if (otpData.attempts >= 5) {
-          otpData.lockedUntil = now + 10 * 60 * 1000;
-          alert('5 wrong OTP attempts! Locked for 10 minutes.');
-        } else {
-          alert(`Wrong OTP! ${5 - otpData.attempts} attempt(s) left.`);
-        }
-        return;
-      }
-
-      otpData.used = true;
-
-      if (authMode === 'login') {
-        const found = registeredUsers.find(u => (u.phone || '').replace(/[^0-9]/g, '') === rawPhone || (u.phone || '').replace(/[^0-9]/g, '') === waDigits);
-        if (!found) {
-          alert('Account not found. Please Register.');
-          switchAuthMode('register');
-          return;
-        }
-        currentUser = found;
-        localStorage.setItem('ch_wa_session', JSON.stringify(found));
-        showMainShell();
-      } else {
-        const nameVal = document.getElementById('authName').value.trim();
-        const camVal = document.getElementById('authCamera').value.trim();
-        if (!nameVal || !camVal) {
-          alert('Please enter Name and Camera.');
-          return;
-        }
-        const uid = 'u_' + Date.now();
-        const countryChosen = document.getElementById('authCountry').value;
-        const newUser = {
-          id: uid,
-          isGuest: false,
-          name: nameVal,
-          phone: waDigits,
-          camera: camVal,
-          country: countryChosen,
-          state: document.getElementById('authState').value,
-          district: document.getElementById('authDistrict').value,
-          town: document.getElementById('authTown').value,
-          role: document.getElementById('authCrewType').value,
-          isAvailable: true,
-          photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nameVal)}&background=f59e0b&color=0b0f19&bold=true`
-        };
-        currentUser = newUser;
-        localStorage.setItem('ch_wa_session', JSON.stringify(newUser));
-        await set(ref(db, 'users/' + uid), newUser);
-        showMainShell();
-      }
+      currentUser = matched;
+      localStorage.setItem('ch_pin_session', JSON.stringify(matched));
+      showAppScreen();
+      showToast(`Welcome ${matched.name}!`);
     };
 
-    function showMainShell() {
+    function showAppScreen() {
       if (!currentUser) {
         document.getElementById('entryGateView').classList.remove('hidden');
         document.getElementById('mainAppShell').classList.add('hidden');
@@ -789,16 +791,16 @@
       }
       document.getElementById('entryGateView').classList.add('hidden');
       document.getElementById('mainAppShell').classList.remove('hidden');
-      document.getElementById('guestPreviewBanner').classList.toggle('hidden', !currentUser.isGuest);
-      updateHeaderStatus();
+      updateTopProfileUI();
       goHome();
     }
 
-    function updateHeaderStatus() {
+    function updateTopProfileUI() {
       if (!currentUser) return;
       document.getElementById('navUserPhoto').src = currentUser.photoUrl;
       document.getElementById('navUserName').textContent = currentUser.name;
       document.getElementById('welcomeGreeting').textContent = `Hi ${currentUser.name}!`;
+
       if (currentUser.isGuest) {
         document.getElementById('navSingleStatusDot').className = 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-slate-400 border-2 border-slate-950';
         document.getElementById('navUserStatusText').textContent = 'Guest';
@@ -810,140 +812,113 @@
       document.getElementById('navUserStatusText').textContent = avail ? 'Available' : 'Not Available';
     }
 
-    window.updateMyAvailability = async function(avail) {
+    window.setMyStatus = async function(avail) {
       if (!currentUser || currentUser.isGuest) return;
       currentUser.isAvailable = avail;
-      localStorage.setItem('ch_wa_session', JSON.stringify(currentUser));
+      localStorage.setItem('ch_pin_session', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), { isAvailable: avail });
-      updateHeaderStatus();
+      updateTopProfileUI();
       openLeftDrawer();
-      showToast(avail ? 'Status: Available' : 'Status: Not Available');
+      showToast(avail ? 'Available' : 'Not Available');
     };
 
-    // OPEN FILTER MODAL WITH DEFAULT COUNTRY FROM REGISTRATION
-    window.openOptionOneRolePicker = function(presetRole = 'Freelancers') {
-      document.getElementById('fltRole').value = presetRole;
-      const defaultCountry = (currentUser && currentUser.country) ? currentUser.country : 'India';
-      document.getElementById('fltCountry').value = defaultCountry;
-      if (!document.getElementById('fltDate').value) {
-        document.getElementById('fltDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+    window.openIndiaLocationExplorer = function(role = 'Freelancers') {
+      document.getElementById('expRole').value = role;
+      if (!document.getElementById('expDate').value) {
+        document.getElementById('expDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
       }
-      openModal('modalOptionOneFilter');
+      openModal('modalIndiaExplorer');
     };
 
-    window.applyOptionOneFilters = function(e) {
+    window.submitIndiaLocationSearch = function(e) {
       e.preventDefault();
-      activeSearchFilter = {
-        role: document.getElementById('fltRole').value,
-        country: document.getElementById('fltCountry').value,
-        state: document.getElementById('fltState').value,
-        district: document.getElementById('fltDistrict').value,
-        town: document.getElementById('fltTown').value,
-        date: document.getElementById('fltDate').value
+      activeFilter = {
+        role: document.getElementById('expRole').value,
+        state: document.getElementById('expState').value,
+        district: document.getElementById('expDistrict').value,
+        place: document.getElementById('expPlace').value,
+        village: document.getElementById('expVillageInput').value.trim(),
+        date: document.getElementById('expDate').value
       };
-      closeModal('modalOptionOneFilter');
+      closeModal('modalIndiaExplorer');
 
       document.getElementById('homeSquareView').classList.add('hidden');
       document.getElementById('resultsWorkspaceView').classList.remove('hidden');
       document.getElementById('btnHomeBack').classList.remove('hidden');
 
-      document.getElementById('resultsTitle').textContent = `Available ${activeSearchFilter.role} — ${activeSearchFilter.town}`;
-      document.getElementById('resultsFilterSummary').textContent = `${activeSearchFilter.country} • ${activeSearchFilter.state} • ${activeSearchFilter.district} • ${activeSearchFilter.town} | Date: ${activeSearchFilter.date}`;
+      const placeLabel = activeFilter.village ? `${activeFilter.village} (${activeFilter.place})` : activeFilter.place;
+      document.getElementById('resultsTitle').textContent = `Available ${activeFilter.role} — ${placeLabel}`;
+      document.getElementById('resultsSummary').textContent = `${activeFilter.state} • ${activeFilter.district} • ${placeLabel} | Date: ${activeFilter.date}`;
 
-      renderOnlyAvailableList();
+      renderAvailableResults();
     };
 
-    // SHOW ONLY AVAILABLE USERS
-    window.renderOnlyAvailableList = function() {
+    window.renderAvailableResults = function() {
       const grid = document.getElementById('resultsCardsGrid');
       grid.innerHTML = '';
 
-      const availableMatches = registeredUsers.filter(u => {
-        if (u.isGuest) return false;
-        if (u.isAvailable === false) return false; // ONLY AVAILABLE USERS SHOWN
-        const roleMatch = !activeSearchFilter.role || u.role === activeSearchFilter.role;
-        const townMatch = !activeSearchFilter.town || (u.town || '').toLowerCase() === activeSearchFilter.town.toLowerCase();
-        const distMatch = !activeSearchFilter.district || (u.district || '').toLowerCase() === activeSearchFilter.district.toLowerCase();
-        return roleMatch && (townMatch || distMatch);
+      const list = allUsers.filter(u => {
+        if (u.isGuest || u.isAvailable === false) return false;
+        const roleMatch = !activeFilter.role || u.role === activeFilter.role;
+        const stateMatch = !activeFilter.state || (u.state || '').toLowerCase() === activeFilter.state.toLowerCase();
+        const distMatch = !activeFilter.district || (u.district || '').toLowerCase() === activeFilter.district.toLowerCase();
+        if (!roleMatch || !stateMatch || !distMatch) return false;
+
+        if (activeFilter.village) {
+          const vq = activeFilter.village.toLowerCase();
+          return (u.village || '').toLowerCase().includes(vq) || (u.place || '').toLowerCase().includes(vq);
+        }
+        return true;
       });
 
-      if (!availableMatches.length) {
-        grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No Available ${activeSearchFilter.role} found for ${activeSearchFilter.town}, ${activeSearchFilter.district} on ${activeSearchFilter.date}.</div>`;
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No Available ${activeFilter.role} in ${activeFilter.district}, ${activeFilter.state}${activeFilter.village ? ' (' + activeFilter.village + ')' : ''} on ${activeFilter.date}.</div>`;
         return;
       }
 
-      availableMatches.forEach(person => {
+      list.forEach(person => {
+        const locStr = `${person.village || person.place || ''}, ${person.district}, ${person.state}`;
         grid.innerHTML += `
           <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg border border-emerald-500/40">
             <div>
-              <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center justify-between mb-2">
                 <span class="text-xs font-extrabold accent-text">${person.role}</span>
-                <button onclick="revealPersonProfile('${person.id}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-slate-950">
-                  🟢 Available
-                </button>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500 text-slate-950">🟢 Available</span>
               </div>
-              <p class="text-xs sub-text"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${person.town}, ${person.district}, ${person.state}</p>
-              <p class="text-[11px] sub-text mt-1">Date: <strong>${activeSearchFilter.date}</strong></p>
+              <p class="text-xs sub-text"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${locStr}</p>
+              <p class="text-[11px] sub-text mt-1">Date: <strong>${activeFilter.date}</strong></p>
             </div>
-            <button onclick="revealPersonProfile('${person.id}')" class="mt-4 w-full py-2.5 rounded-xl gradient-btn text-xs font-extrabold">
-              View Profile & Send Request
+            <button onclick="openPersonProfile('${person.id}')" class="mt-4 w-full py-2.5 rounded-xl gradient-btn text-xs font-extrabold">
+              View Profile
             </button>
           </div>`;
       });
     };
 
-    window.revealPersonProfile = function(userId) {
-      const person = registeredUsers.find(u => u.id === userId);
-      if (!person) return;
+    window.openPersonProfile = function(uid) {
+      const p = allUsers.find(u => u.id === uid);
+      if (!p) return;
+      const waDigits = (p.contact || '').replace(/[^0-9]/g, '');
+      const msg = encodeURIComponent(`Hello ${p.name}, found you on ClickHelper for ${activeFilter.role} in ${p.village || p.place}, ${p.district} on ${activeFilter.date}.`);
 
-      const waDigits = (person.phone || '').replace(/[^0-9]/g, '');
-      const reqText = encodeURIComponent(
-        `Hello ${person.name}, I found you on ClickHelper for ${activeSearchFilter.role} in ${activeSearchFilter.town} (${activeSearchFilter.district}) on ${activeSearchFilter.date}. Are you available?`
-      );
-
-      document.getElementById('revealedProfileCardBody').innerHTML = `
+      document.getElementById('profileRevealBody').innerHTML = `
         <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-500/10">
-          <img src="${person.photoUrl}" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-500">
+          <img src="${p.photoUrl}" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-500">
           <div>
-            <h4 class="text-base font-extrabold">${person.name}</h4>
+            <h4 class="text-base font-extrabold">${p.name}</h4>
             <p class="text-xs text-emerald-500 font-bold">🟢 Available</p>
-            <p class="text-[11px] sub-text">${person.town}, ${person.district}, ${person.state}, ${person.country}</p>
+            <p class="text-[11px] sub-text">${p.village || p.place}, ${p.district}, ${p.state}</p>
           </div>
         </div>
-
-        <div class="p-3 rounded-2xl border border-slate-500/20 space-y-1.5">
-          <p><strong>Contact Number:</strong> ${person.phone}</p>
-          <p><strong>Camera Used:</strong> ${person.camera || 'Not specified'}</p>
-          <p><strong>Selected Date:</strong> ${activeSearchFilter.date || '-'}</p>
+        <div class="p-3 rounded-2xl border border-slate-500/20 space-y-1">
+          <p><strong>Role:</strong> ${p.role}</p>
+          <p><strong>Camera / Gear:</strong> ${p.camera || 'Not specified'}</p>
+          <p><strong>Date:</strong> ${activeFilter.date}</p>
+          ${p.contact ? `<p><strong>Contact:</strong> ${p.contact}</p>` : ''}
         </div>
-
-        <div class="flex gap-2 pt-1">
-          <a href="tel:${person.phone}" class="py-2.5 px-3.5 rounded-xl app-card font-bold"><i class="fa-solid fa-phone text-emerald-500"></i></a>
-          <a onclick="recordWhatsAppRequest('${person.id}')" href="https://wa.me/${waDigits}?text=${reqText}" target="_blank" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-center">
-            <i class="fa-brands fa-whatsapp mr-1.5"></i>Send WhatsApp Request
-          </a>
-        </div>
+        ${waDigits ? `<a href="https://wa.me/${waDigits}?text=${msg}" target="_blank" class="block w-full py-2.5 rounded-xl bg-emerald-600 text-white font-extrabold text-center"><i class="fa-brands fa-whatsapp mr-1.5"></i>Send WhatsApp Request</a>` : ''}
       `;
-      openModal('modalRevealedProfile');
-    };
-
-    window.recordWhatsAppRequest = async function(targetId) {
-      const target = registeredUsers.find(u => u.id === targetId);
-      if (!target) return;
-      const rid = 'req_' + Date.now();
-      await set(ref(db, 'requests/' + rid), {
-        id: rid,
-        fromName: currentUser ? currentUser.name : 'User',
-        fromPhone: currentUser ? currentUser.phone : '',
-        targetName: target.name,
-        targetPhone: target.phone,
-        role: activeSearchFilter.role,
-        town: activeSearchFilter.town,
-        district: activeSearchFilter.district,
-        date: activeSearchFilter.date,
-        status: 'Sent via WhatsApp'
-      });
-      showToast('WhatsApp Request Sent!');
+      openModal('modalProfileReveal');
     };
 
     window.goHome = function() {
@@ -952,38 +927,29 @@
       document.getElementById('btnHomeBack').classList.add('hidden');
     };
 
-    window.guardedOpenBookings = function() {
-      if (!currentUser || currentUser.isGuest) {
-        alert('Please verify WhatsApp OTP to view requests.');
-        logoutSession();
-        return;
-      }
-      const myReqs = requests.filter(r => r.fromPhone === currentUser.phone || r.targetPhone === currentUser.phone);
-      alert(myReqs.length ? `Total Requests: ${myReqs.length}\nLatest: ${myReqs[0].role} (${myReqs[0].town} - ${myReqs[0].date})` : 'No requests sent yet.');
-    };
-
     window.openLeftDrawer = function() {
       if (!currentUser) return;
       document.getElementById('drawerPhoto').src = currentUser.photoUrl;
       document.getElementById('drawerName').textContent = currentUser.name;
-      document.getElementById('drawerPhoneText').textContent = currentUser.phone || 'Guest Mode';
+      document.getElementById('drawerLocText').textContent = currentUser.isGuest ? 'Guest Mode' : `${currentUser.village || currentUser.place || ''}, ${currentUser.district || ''}`;
       const avail = currentUser.isAvailable !== false;
       document.getElementById('drawerSingleDot').className = `absolute top-0.5 right-0.5 w-4 h-4 rounded-full ${avail ? 'bg-emerald-500' : 'bg-red-500'} border-2 border-slate-950`;
       document.getElementById('drawerStatusToggleBox').classList.toggle('hidden', !!currentUser.isGuest);
-      document.getElementById('drawerInfoLines').innerHTML = currentUser.isGuest
-        ? `<p class="sub-text">Guest view-only mode.</p>`
-        : `<p><strong>Role:</strong> ${currentUser.role}</p><p><strong>Country:</strong> ${currentUser.country || '-'}</p><p><strong>Location:</strong> ${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''}</p><p><strong>Camera:</strong> ${currentUser.camera || '-'}</p>`;
+      document.getElementById('drawerExtraInfo').innerHTML = currentUser.isGuest
+        ? `<p class="sub-text">Guest mode active.</p>`
+        : `<p><strong>Role:</strong> ${currentUser.role}</p><p><strong>State:</strong> ${currentUser.state || '-'}</p><p><strong>District:</strong> ${currentUser.district || '-'}</p><p><strong>Village / Place:</strong> ${currentUser.village || currentUser.place || '-'}</p>`;
       document.getElementById('leftProfileDrawer').classList.remove('hidden');
     };
 
     window.closeLeftDrawer = () => document.getElementById('leftProfileDrawer').classList.add('hidden');
 
-    window.logoutSession = function() {
+    window.logoutToPinScreen = function() {
       closeLeftDrawer();
       currentUser = null;
-      localStorage.removeItem('ch_wa_session');
-      document.getElementById('authOtpInput').value = '';
-      showMainShell();
+      localStorage.removeItem('ch_pin_session');
+      document.getElementById('loginPinOnly').value = '';
+      switchPinMode('login');
+      showAppScreen();
     };
 
     window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
@@ -996,7 +962,7 @@
       setTimeout(() => t.classList.add('hidden'), 2500);
     }
 
-    showMainShell();
+    showAppScreen();
   </script>
 </body>
 </html>

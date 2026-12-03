@@ -84,7 +84,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP BAR: LIVE MOBILE DATE & TIME + LANGUAGE + THEME -->
+  <!-- TOP BAR: LIVE DATE & TIME + LANGUAGE + THEME -->
   <div class="app-card border-b px-3 py-2 sticky top-0 z-50">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-500/10 text-[11px] sm:text-xs font-extrabold">
@@ -116,8 +116,6 @@
             <option value="zh-CN">中文 (Chinese)</option>
             <option value="ja">日本語 (Japanese)</option>
             <option value="ko">한국어 (Korean)</option>
-            <option value="pt">Português</option>
-            <option value="ru">Русский</option>
           </select>
           <span class="hidden md:inline-block" id="google_translate_element"></span>
         </div>
@@ -135,110 +133,96 @@
     </div>
   </div>
 
-  <!-- SCREEN 1: AUTH GATE (MOBILE + 6-DIGIT OTP + PIN LOGIN / REGISTER / GUEST) -->
+  <!-- SCREEN 1: WHATSAPP OTP LOGIN / REGISTER / GUEST VIEW-ONLY -->
   <div id="entryGateView" class="flex-1 flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-lg w-full p-6 shadow-2xl my-3 border border-slate-500/20">
-      <div class="text-center mb-5">
+      <div class="text-center mb-4">
         <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=f59e0b&color=0b0f19&bold=true'" alt="ClickHelper Logo" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 shadow-lg border-2 border-amber-500">
         <h1 class="text-2xl sm:text-3xl font-extrabold">Click<span class="accent-text">Helper</span></h1>
-        <p class="text-xs sub-text mt-1">Secure Mobile OTP & PIN Access</p>
+        <p class="text-xs sub-text mt-1">WhatsApp OTP Login & Registration</p>
       </div>
 
-      <!-- Security Notice -->
-      <div class="mb-4 p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-[11px] flex items-start gap-2">
-        <i class="fa-solid fa-shield-halved accent-text mt-0.5"></i>
-        <span><strong>Security Alert:</strong> Never share your 6-digit OTP or PIN with anyone. OTP expires after use or time limit; max 5 wrong attempts lock temporarily.</span>
+      <div class="mb-4 p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] flex items-start gap-2">
+        <i class="fa-brands fa-whatsapp text-emerald-500 text-base mt-0.5"></i>
+        <span><strong>WhatsApp OTP:</strong> Enter mobile number, send 6-digit OTP to WhatsApp, copy OTP & verify to Login or Register. Never share your OTP.</span>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-500/10 mb-5">
-        <button type="button" onclick="switchEntryTab('login')" id="tabLogin" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow">
-          <i class="fa-solid fa-key mr-1"></i>Login
+      <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-500/10 mb-4">
+        <button type="button" onclick="switchAuthMode('login')" id="tabAuthLogin" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow">
+          <i class="fa-brands fa-whatsapp mr-1"></i>Login
         </button>
-        <button type="button" onclick="switchEntryTab('register')" id="tabRegister" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text">
+        <button type="button" onclick="switchAuthMode('register')" id="tabAuthRegister" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text">
           <i class="fa-solid fa-user-plus mr-1"></i>Register
         </button>
-        <button type="button" onclick="enterAsGuest()" id="tabGuest" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-500 hover:bg-emerald-500/10">
+        <button type="button" onclick="enterAsGuest()" id="tabAuthGuest" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-500 hover:bg-emerald-500/10">
           <i class="fa-solid fa-eye mr-1"></i>Guest
         </button>
       </div>
 
-      <!-- LOGIN FORM (MOBILE + PIN) -->
-      <form id="loginFormPanel" onsubmit="handlePinLogin(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold mb-1.5">Mobile Number *</label>
-          <input id="loginPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="w-full app-input rounded-xl px-4 py-3 text-sm font-semibold">
+      <!-- STEP 1: MOBILE NUMBER + SEND OTP TO WHATSAPP -->
+      <div class="space-y-3 mb-4 p-3.5 rounded-2xl border border-slate-500/20">
+        <div id="regExtraFields" class="hidden space-y-2.5 pb-2 border-b border-slate-500/20">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="authName" type="text" autocomplete="off" placeholder="Full Name *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <input id="authCamera" type="text" autocomplete="off" placeholder="Camera You Use *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="authCountry" onchange="populateAuthStates()" class="app-input rounded-xl px-2 py-2 text-xs font-bold">
+              <option value="India">India</option>
+              <option value="United States">United States</option>
+              <option value="UAE">UAE</option>
+            </select>
+            <select id="authState" onchange="populateAuthDistricts()" class="app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
+            <select id="authDistrict" onchange="populateAuthTowns()" class="app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="authTown" class="app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
+            <select id="authCrewType" class="app-input rounded-xl px-2 py-2 text-xs font-bold">
+              <option value="Freelancers">Freelancers</option>
+              <option value="Light Boys">Light Boys</option>
+              <option value="Helpers">Helpers</option>
+            </select>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-bold mb-1.5">4-Digit PIN *</label>
-          <input id="loginPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Enter 4-digit PIN" class="w-full app-input rounded-xl px-4 py-3 text-base font-extrabold tracking-[0.4em] text-center">
-        </div>
-        <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Login with PIN <i class="fa-solid fa-arrow-right ml-1.5"></i>
-        </button>
-        <div class="text-center pt-1">
-          <button type="button" onclick="enterAsGuest()" class="text-xs font-bold text-emerald-500 underline">
-            View Interface as Guest (Preview Only) →
+
+        <label class="block text-xs font-bold">Mobile Number (WhatsApp) *</label>
+        <div class="flex gap-2">
+          <input id="authPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number (e.g. 919876543210)" class="flex-1 app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold">
+          <button type="button" onclick="sendOtpToWhatsApp()" id="btnSendWaOtp" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0">
+            <i class="fa-brands fa-whatsapp mr-1"></i>Send OTP
           </button>
         </div>
-      </form>
 
-      <!-- REGISTER FORM: MOBILE + 6-DIGIT OTP VERIFICATION + NAME + COUNTRY + 4-DIGIT PIN + PHOTO -->
-      <form id="registerFormPanel" onsubmit="completeOtpRegistration(event)" class="hidden space-y-3.5 max-h-[70vh] overflow-y-auto pr-1">
-        <div class="flex items-center gap-3.5 p-3 rounded-2xl border border-slate-500/20">
-          <img id="regPhotoPreview" src="https://ui-avatars.com/api/?name=CH&background=1e293b&color=f59e0b" class="w-16 h-16 rounded-full object-cover border-2 border-amber-500 shrink-0">
-          <div class="flex-1">
-            <label class="block text-xs font-extrabold accent-text mb-1">Profile Photo (Crop & Adjust) *</label>
-            <input id="regPhoto" required type="file" accept="image/*" onchange="openCropperModal(this, 'regPhotoPreview')" class="w-full text-xs sub-text file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950">
+        <div id="waOtpSentBox" class="hidden p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-emerald-500">OTP Sent to WhatsApp!</span>
+            <span id="waOtpCodeDisplay" class="px-2 py-0.5 rounded bg-slate-900 text-amber-400 font-extrabold select-all">------</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px]">
+            <span id="waOtpExpiryLabel" class="sub-text">Expires in 5m • Single-use</span>
+            <a id="waOtpDirectLink" href="#" target="_blank" class="underline font-bold text-emerald-400">Open WhatsApp OTP →</a>
           </div>
         </div>
+      </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold mb-1">Full Name *</label>
-            <input id="regName" required type="text" autocomplete="off" placeholder="Enter full name" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Country *</label>
-            <input id="regCountry" required type="text" autocomplete="off" placeholder="Enter country" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
-          </div>
-        </div>
-
-        <!-- Mobile Number + Send 6-Digit OTP -->
-        <div class="p-3 rounded-2xl border border-amber-500/40 bg-amber-500/5 space-y-2.5">
-          <label class="block text-xs font-extrabold accent-text">Mobile Number & 6-Digit OTP Verification *</label>
-          <div class="flex gap-2">
-            <input id="regPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="flex-1 app-input rounded-xl px-3 py-2 text-xs">
-            <button type="button" onclick="sendMobileOtp()" id="btnSendOtp" class="px-3 py-2 rounded-xl gradient-btn text-xs font-extrabold shrink-0">
-              Send OTP
-            </button>
-          </div>
-          <div id="otpStatusBar" class="hidden text-[11px] font-bold flex items-center justify-between">
-            <span id="otpStatusText" class="text-emerald-500">6-digit OTP sent</span>
-            <span id="otpTimerText" class="accent-text"></span>
-          </div>
-          <div>
-            <input id="regOtpInput" required type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Enter 6-digit OTP" class="w-full app-input rounded-xl px-3 py-2.5 text-sm font-extrabold tracking-[0.35em] text-center">
-          </div>
-        </div>
-
-        <!-- 4-Digit PIN Setup -->
+      <!-- STEP 2: ENTER OTP FROM WHATSAPP & VERIFY -->
+      <form onsubmit="verifyOtpAndProceed(event)" class="space-y-3">
         <div>
-          <label class="block text-xs font-bold mb-1">Set 4-Digit PIN (Required on Every Login After Logout) *</label>
-          <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Set 4-digit PIN" class="w-full app-input rounded-xl px-3 py-2.5 text-sm font-extrabold tracking-[0.35em] text-center">
+          <label class="block text-xs font-bold mb-1">Enter 6-Digit OTP Copied from WhatsApp *</label>
+          <input id="authOtpInput" required type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Enter 6-digit OTP" class="w-full app-input rounded-xl px-4 py-3 text-base font-extrabold tracking-[0.4em] text-center">
         </div>
 
-        <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Verify OTP & Activate Account <i class="fa-solid fa-shield-check ml-1.5"></i>
+        <button type="submit" id="btnVerifyOtpSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
+          Verify OTP & Enter App <i class="fa-solid fa-check-circle ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- SCREEN 2: MAIN APP WORKSPACE -->
+  <!-- SCREEN 2: MAIN APP -->
   <div id="mainAppShell" class="hidden flex-1 flex flex-col">
     <nav class="app-card border-b px-3 py-2.5">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-        <!-- SINGLE AVAILABILITY DOT AT PROFILE (GREEN = AVAILABLE, RED = NOT AVAILABLE) -->
         <button onclick="openLeftDrawer()" class="flex items-center gap-2.5 app-card rounded-2xl pr-3 pl-1.5 py-1 shadow-sm">
           <div class="relative">
             <img id="navUserPhoto" src="" class="w-10 h-10 rounded-full object-cover border-2 border-amber-500">
@@ -260,9 +244,9 @@
           <button id="btnHomeBack" onclick="goHome()" class="hidden px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
             <i class="fa-solid fa-house"></i>
           </button>
-          <button onclick="guardedSwitchSection('schedule')" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
+          <button onclick="guardedOpenBookings()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
             <i class="fa-solid fa-calendar-check text-emerald-500"></i>
-            <span class="hidden sm:inline">Bookings</span>
+            <span class="hidden sm:inline">Requests</span>
             <span id="reqBadgeCount" class="px-1.5 py-0.5 text-[10px] rounded-full gradient-btn font-extrabold">0</span>
           </button>
         </div>
@@ -271,105 +255,81 @@
 
     <div id="guestPreviewBanner" class="hidden max-w-5xl w-full mx-auto px-4 pt-3">
       <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-bold text-emerald-500"><i class="fa-solid fa-eye mr-1.5"></i>Guest View Only — Interface preview active.</span>
-        <button onclick="logoutAndSwitchAccount()" class="px-3 py-1 rounded-xl gradient-btn font-extrabold">Login / Register</button>
+        <span class="font-bold text-emerald-500"><i class="fa-solid fa-eye mr-1.5"></i>Guest View Only — Verify WhatsApp OTP to send requests.</span>
+        <button onclick="logoutSession()" class="px-3 py-1 rounded-xl gradient-btn font-extrabold">Login / Register</button>
       </div>
     </div>
 
-    <div id="smartAlertArea" class="max-w-5xl w-full mx-auto px-4 pt-3 space-y-2"></div>
-
-    <!-- HOME: 4 CORE OPTIONS -->
+    <!-- HOME VIEW -->
     <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
       <div class="text-center max-w-xl mx-auto mb-6">
         <h1 id="welcomeGreeting" class="text-2xl sm:text-3xl font-extrabold mb-1">Welcome!</h1>
-        <p class="text-xs sm:text-sm sub-text">Select an option below</p>
+        <p class="text-xs sm:text-sm sub-text">Select Option 1 for Freelancers, Light Boys & Helpers</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
-        <!-- OPTION 1: CAMERA / LIGHT BOYS / CAMERA OPERATOR -->
-        <button onclick="openNeedHelpingOptions()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-amber-500 transition shadow-xl">
+        <!-- OPTION 1: FREELANCERS, LIGHT BOYS, HELPERS -->
+        <button onclick="openOptionOneRolePicker()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-amber-500/40 hover:border-amber-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-amber-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-camera text-3xl text-amber-500"></i>
+            <i class="fa-solid fa-users text-3xl text-amber-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">1. Camera, Light Boys & Operator</h2>
-            <p class="text-xs sub-text mt-0.5">Choose Camera, Light Boys, or Camera Operator</p>
+            <h2 class="text-base sm:text-lg font-extrabold">1. Freelancers, Light Boys & Helpers</h2>
+            <p class="text-xs sub-text mt-0.5">Filter by Country, State, District, Town, Date & Time</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[11px] font-bold">
-              <span id="countCrewTotal">0</span> Available →
+              <span id="countRegisteredCrew">0</span> Registered →
             </span>
           </div>
         </button>
 
-        <button onclick="openActionSetup('createJob')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-emerald-500 transition shadow-xl">
+        <button onclick="openOptionOneRolePicker('Freelancers')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-emerald-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-briefcase text-3xl text-emerald-500"></i>
+            <i class="fa-solid fa-camera text-3xl text-emerald-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">2. Create Job</h2>
-            <p class="text-xs sub-text mt-0.5">Post a new job or view open jobs</p>
-            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
-              <span id="homeJobCount">0</span> Jobs →
-            </span>
+            <h2 class="text-base sm:text-lg font-extrabold">2. Freelancers</h2>
+            <p class="text-xs sub-text mt-0.5">Find freelancers by District & Town</p>
           </div>
         </button>
 
-        <button onclick="openActionSetup('accessories')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-sky-500 transition shadow-xl">
+        <button onclick="openOptionOneRolePicker('Light Boys')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-sky-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-sky-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-store text-3xl text-sky-500"></i>
+            <i class="fa-solid fa-lightbulb text-3xl text-sky-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">3. Photography Accessories</h2>
-            <p class="text-xs sub-text mt-0.5">Accessories shops, address & timings</p>
-            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500 text-[11px] font-bold">
-              <span id="homeShopCount">0</span> Shops →
-            </span>
+            <h2 class="text-base sm:text-lg font-extrabold">3. Light Boys</h2>
+            <p class="text-xs sub-text mt-0.5">Find light boys by Country, State, District & Town</p>
           </div>
         </button>
 
-        <button onclick="openActionSetup('rentals')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-purple-500 transition shadow-xl">
+        <button onclick="openOptionOneRolePicker('Helpers')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-purple-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-purple-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-camera-retro text-3xl text-purple-500"></i>
+            <i class="fa-solid fa-hands-helping text-3xl text-purple-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">4. Rent Give & Take</h2>
-            <p class="text-xs sub-text mt-0.5">Camera Rent Available List & Rentals</p>
-            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-500 text-[11px] font-bold">
-              <span id="homeRentCount">0</span> Rentals →
-            </span>
+            <h2 class="text-base sm:text-lg font-extrabold">4. Helpers</h2>
+            <p class="text-xs sub-text mt-0.5">Find helpers with Date & Time availability</p>
           </div>
         </button>
       </div>
     </section>
 
-    <!-- INNER WORKSPACE VIEW -->
-    <section id="innerWorkspaceView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <!-- FILTERED RESULTS & PROFILE REVEAL VIEW -->
+    <section id="resultsWorkspaceView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <button onclick="goHome()" class="text-xs accent-text font-extrabold mb-1 inline-flex items-center">
             <i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Home
           </button>
-          <h2 id="sectionTitle" class="text-xl font-extrabold"></h2>
-          <p id="sectionSubtitle" class="text-xs sub-text"></p>
+          <h2 id="resultsTitle" class="text-xl font-extrabold"></h2>
+          <p id="resultsFilterSummary" class="text-xs sub-text"></p>
         </div>
+        <button onclick="openOptionOneRolePicker(activeSearchFilter.role)" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
+          Change Filters
+        </button>
       </div>
 
-      <!-- Camera / Time / Date / Days / Location Summary Strip -->
-      <div id="activeTripContextBar" class="hidden app-card rounded-2xl p-3 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-3">
-          <span>Type: <strong id="ctxType">-</strong></span>
-          <span>Model: <strong id="ctxModel">-</strong></span>
-          <span>Date: <strong id="ctxDate">-</strong></span>
-          <span>Time: <strong id="ctxTime">-</strong></span>
-          <span>Days: <strong id="ctxDays">-</strong></span>
-          <span>Location: <strong id="ctxLocation">-</strong></span>
-        </div>
-      </div>
-
-      <div id="searchFilterBar" class="app-card p-3.5 rounded-2xl mb-5">
-        <input id="searchLocationInput" type="text" oninput="renderSectionContent()" placeholder="Search camera model, location or name..." class="w-full app-input rounded-xl px-4 py-2 text-xs sm:text-sm">
-      </div>
-
-      <div id="sectionContentGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="resultsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
     <footer class="border-t border-slate-500/20 py-4 px-4 text-center text-[11px] sub-text">
@@ -377,136 +337,83 @@
     </footer>
   </div>
 
-  <!-- MODAL: CHOOSE CAMERA / LIGHT BOYS / CAMERA OPERATOR -->
-  <div id="modalNeedCategory" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold">What do you need?</h3>
-        <button onclick="closeModal('modalNeedCategory')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <div class="space-y-3">
-        <button onclick="selectNeedSubCategory('Camera')" class="w-full p-4 rounded-2xl app-card border-2 border-amber-500/40 hover:border-amber-500 flex items-center gap-3 text-left">
-          <i class="fa-solid fa-camera text-2xl text-amber-500"></i>
-          <div>
-            <div class="text-sm font-extrabold">Camera</div>
-            <div class="text-[11px] sub-text">Camera model, time, date, days & location → Available Camera Rent List</div>
-          </div>
-        </button>
-
-        <button onclick="selectNeedSubCategory('Light Boys')" class="w-full p-4 rounded-2xl app-card border-2 border-sky-500/40 hover:border-sky-500 flex items-center gap-3 text-left">
-          <i class="fa-solid fa-lightbulb text-2xl text-sky-500"></i>
-          <div>
-            <div class="text-sm font-extrabold">Light Boys</div>
-            <div class="text-[11px] sub-text">Lighting crew for event shoot</div>
-          </div>
-        </button>
-
-        <button onclick="selectNeedSubCategory('Camera Operator')" class="w-full p-4 rounded-2xl app-card border-2 border-emerald-500/40 hover:border-emerald-500 flex items-center gap-3 text-left">
-          <i class="fa-solid fa-video text-2xl text-emerald-500"></i>
-          <div>
-            <div class="text-sm font-extrabold">Camera Operator</div>
-            <div class="text-[11px] sub-text">Experienced camera operators</div>
-          </div>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: CAMERA / REQUIREMENT DETAILS (MODEL, TIME, DATE, DAYS, LOCATION) -->
-  <div id="modalRequirementForm" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+  <!-- MODAL 1: SELECT FREELANCERS / LIGHT BOYS / HELPERS + COUNTRY / STATE / DISTRICT / TOWN / DATE / TIME -->
+  <div id="modalOptionOneFilter" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 id="reqFormTitle" class="text-base font-extrabold">Camera Requirement Details</h3>
-        <button onclick="closeModal('modalRequirementForm')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <h3 class="text-base font-extrabold">Option 1 — Select Category & Location</h3>
+        <button onclick="closeModal('modalOptionOneFilter')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
-      <form onsubmit="submitRequirementAndOpenList(event)" class="space-y-3">
-        <div id="cameraModelFieldBox">
-          <label class="block text-xs font-bold mb-1">Which Camera Do You Need? (Camera Model) *</label>
-          <input id="reqCameraModel" type="text" autocomplete="off" placeholder="Enter camera model (e.g. Canon R5, Sony FX3, A7IV)" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
+      <form onsubmit="applyOptionOneFilters(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">1. Choose Category *</label>
+          <select id="fltRole" required class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold">
+            <option value="Freelancers">Freelancers</option>
+            <option value="Light Boys">Light Boys</option>
+            <option value="Helpers">Helpers</option>
+          </select>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">Which Date? *</label>
-            <input id="reqDate" required type="date" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block text-xs font-bold mb-1">2. Country *</label>
+            <select id="fltCountry" required onchange="onFilterCountryChange()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold">
+              <option value="India">India</option>
+              <option value="United States">United States</option>
+              <option value="UAE">UAE</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">What Time? *</label>
-            <input id="reqTime" required type="time" value="08:00" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block text-xs font-bold mb-1">3. State *</label>
+            <select id="fltState" required onchange="onFilterStateChange()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold"></select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">How Many Days? *</label>
-            <input id="reqDays" required type="number" min="1" value="1" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block text-xs font-bold mb-1">4. District *</label>
+            <select id="fltDistrict" required onchange="onFilterDistrictChange()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">Which Location? *</label>
-            <input id="reqLocation" required type="text" autocomplete="off" placeholder="Enter city or venue" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block text-xs font-bold mb-1">5. Town / City *</label>
+            <select id="fltTown" required class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">6. Date *</label>
+            <input id="fltDate" required type="date" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">7. Time *</label>
+            <input id="fltTime" required type="time" value="08:00" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
 
         <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Show Available Camera Rent List <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          Show Available List <i class="fa-solid fa-magnifying-glass ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: GENERAL ACTION WIZARD (JOBS / ACCESSORIES / RENTALS) -->
-  <div id="modalActionWizard" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+  <!-- MODAL 2: REVEALED PROFILE & WHATSAPP REQUEST -->
+  <div id="modalRevealedProfile" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
       <div class="flex justify-between items-center mb-3">
-        <h3 id="wizardTitle" class="text-base font-extrabold">Details</h3>
-        <button onclick="closeModal('modalActionWizard')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <h3 class="text-base font-extrabold text-emerald-500"><i class="fa-solid fa-circle-check mr-1.5"></i>Available Profile Details</h3>
+        <button onclick="closeModal('modalRevealedProfile')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <form onsubmit="submitGeneralWizard(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold mb-1">Location / City *</label>
-          <input id="wizCity" required type="text" autocomplete="off" placeholder="Enter city or location" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs">
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold mb-1">Date *</label>
-            <input id="wizDate" required type="date" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Time *</label>
-            <input id="wizTime" required type="time" value="08:00" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-        </div>
-        <div id="wizJobExtra" class="hidden space-y-2">
-          <input id="wizJobTitle" type="text" autocomplete="off" placeholder="Job Title" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="wizJobPay" type="text" autocomplete="off" placeholder="Payment" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        </div>
-        <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">Continue</button>
-      </form>
+
+      <div id="revealedProfileCardBody" class="space-y-3 text-xs"></div>
     </div>
   </div>
 
-  <!-- PHOTO CROPPER MODAL -->
-  <div id="modalPhotoCropper" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-sm w-full p-5 shadow-2xl text-center">
-      <h3 class="text-base font-extrabold mb-1">Crop & Adjust Photo</h3>
-      <p class="text-[11px] sub-text mb-3">Drag to adjust • Slide to zoom</p>
-      <div class="relative w-56 h-56 mx-auto rounded-full overflow-hidden border-4 border-amber-500 bg-slate-900 touch-none cursor-move" id="cropContainer">
-        <canvas id="cropCanvas" width="224" height="224"></canvas>
-      </div>
-      <div class="my-4 px-2">
-        <input id="cropZoomSlider" type="range" min="0.5" max="3" step="0.05" value="1" oninput="drawCropCanvas()" class="w-full">
-      </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="closeModal('modalPhotoCropper')" class="flex-1 py-2.5 rounded-xl app-card text-xs font-bold">Cancel</button>
-        <button type="button" onclick="saveCroppedPhoto()" class="flex-1 py-2.5 rounded-xl gradient-btn text-xs font-extrabold">Save Photo</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- LEFT PROFILE DRAWER WITH SINGLE GREEN/RED STATUS DOT -->
+  <!-- LEFT PROFILE DRAWER WITH SINGLE GREEN/RED DOT -->
   <div id="leftProfileDrawer" class="fixed inset-0 z-50 hidden modal-backdrop flex">
-    <div class="w-80 sm:w-96 max-w-[88vw] app-card border-r h-full p-5 overflow-y-auto flex flex-col justify-between shadow-2xl">
+    <div class="w-80 max-w-[85vw] app-card border-r h-full p-5 flex flex-col justify-between shadow-2xl">
       <div>
         <div class="flex items-center justify-between border-b border-slate-500/20 pb-3 mb-4">
           <span class="text-xs font-extrabold uppercase accent-text">Profile</span>
@@ -515,85 +422,29 @@
 
         <div class="text-center mb-4">
           <div class="relative inline-block">
-            <img id="drawerPhoto" src="" class="w-24 h-24 rounded-full object-cover border-4 border-amber-500 mx-auto shadow-xl">
-            <span id="drawerSingleStatusDot" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-slate-950"></span>
+            <img id="drawerPhoto" src="" class="w-20 h-20 rounded-full object-cover border-4 border-amber-500 mx-auto">
+            <span id="drawerSingleDot" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-emerald-500 border-2 border-slate-950"></span>
           </div>
-          <h3 id="drawerName" class="text-lg font-extrabold mt-2">User</h3>
-          <span id="drawerRoleBadge" class="inline-block mt-1 px-3 py-0.5 rounded-full bg-slate-500/15 text-xs font-bold">Member</span>
+          <h3 id="drawerName" class="text-base font-extrabold mt-2">User</h3>
+          <p id="drawerPhoneText" class="text-xs sub-text"></p>
         </div>
 
-        <!-- Single Availability Toggle (Green = Available, Red = Not Available) -->
-        <div id="drawerStatusBox" class="p-3 rounded-2xl border border-slate-500/20 mb-3">
-          <span class="block text-[11px] sub-text font-semibold mb-2">Availability Status:</span>
+        <div id="drawerStatusToggleBox" class="p-3 rounded-2xl border border-slate-500/20 mb-4">
+          <span class="block text-[11px] sub-text font-semibold mb-2">Availability:</span>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setAvailabilityStatus(true)" class="py-2 px-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500 text-emerald-500 text-xs font-extrabold">🟢 Available</button>
-            <button type="button" onclick="setAvailabilityStatus(false)" class="py-2 px-2.5 rounded-xl bg-red-500/20 border border-red-500 text-red-500 text-xs font-extrabold">🔴 Not Available</button>
+            <button type="button" onclick="updateMyAvailability(true)" class="py-2 rounded-xl bg-emerald-500/20 border border-emerald-500 text-emerald-500 text-xs font-extrabold">Available</button>
+            <button type="button" onclick="updateMyAvailability(false)" class="py-2 rounded-xl bg-red-500/20 border border-red-500 text-red-500 text-xs font-extrabold">Not Available</button>
           </div>
         </div>
 
-        <div id="drawerDetailsList" class="space-y-2 p-3.5 rounded-2xl border border-slate-500/20 text-xs mb-4"></div>
-
-        <button id="btnDrawerEditProfile" onclick="openEditProfileModal()" class="w-full py-2.5 rounded-xl gradient-btn font-extrabold text-xs shadow-lg mb-2.5">
-          Edit Profile & Rental Cameras
-        </button>
+        <div id="drawerInfoLines" class="space-y-1.5 text-xs p-3 rounded-2xl border border-slate-500/20"></div>
       </div>
 
-      <div class="pt-4 border-t border-slate-500/20 mt-4">
-        <button onclick="logoutAndSwitchAccount()" class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-xs font-extrabold">
-          Logout
-        </button>
-      </div>
+      <button onclick="logoutSession()" class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-xs font-extrabold">
+        Logout
+      </button>
     </div>
     <div onclick="closeLeftDrawer()" class="flex-1"></div>
-  </div>
-
-  <!-- EDIT PROFILE MODAL -->
-  <div id="modalEditProfile" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold">Edit Profile & Rental Cameras</h3>
-        <button onclick="closeModal('modalEditProfile')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <form onsubmit="saveProfileUpdates(event)" class="space-y-3">
-        <input id="editName" required type="text" placeholder="Full Name" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        <div class="grid grid-cols-2 gap-2">
-          <input id="editCountry" required type="text" placeholder="Country" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="editPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4-Digit PIN" class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold">
-        </div>
-        <input id="editRentCameras" type="text" placeholder="Available Cameras for Rent (e.g. Canon EOS R5, Sony A7IV)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        <input id="editRentLights" type="text" placeholder="Available Lights for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        <input id="editRentLenses" type="text" placeholder="Available Lenses for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        <button type="submit" class="w-full py-3 rounded-xl gradient-btn font-extrabold text-xs shadow-lg">Save Changes</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- BOOKING MODAL -->
-  <div id="modalQuickBook" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
-      <div class="flex justify-between items-center mb-2">
-        <h3 class="text-base font-extrabold">Confirm Booking</h3>
-        <button onclick="closeModal('modalQuickBook')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <p id="qbTargetText" class="text-xs accent-text font-bold mb-3"></p>
-      <form onsubmit="confirmQuickBooking(event)" class="space-y-3">
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold mb-1">Date *</label>
-            <input id="qbDate" required type="date" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Time *</label>
-            <input id="qbTime" required type="time" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-bold mb-1">Location *</label>
-          <input id="qbLocation" required type="text" placeholder="Enter location" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        </div>
-        <button type="submit" class="w-full py-3 rounded-xl gradient-btn font-extrabold text-xs shadow-lg">Confirm Booking</button>
-      </form>
-    </div>
   </div>
 
   <!-- Toast -->
@@ -616,105 +467,142 @@
   </script>
   <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
-  <!-- LIVE DATE/TIME, LANGUAGE, THEME & PHOTO CROPPER -->
+  <!-- LOCATION HIERARCHY (COUNTRY -> STATE -> DISTRICT -> TOWN) + DATE/TIME + THEME -->
   <script>
-    window.addEventListener('error', (e) => { console.warn('Handled:', e.message); return true; });
-    window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); });
+    const LOCATION_TREE = {
+      "India": {
+        "Andhra Pradesh": {
+          "Guntur": ["Tenali", "Guntur City", "Mangalagiri", "Ponnur"],
+          "Krishna": ["Vijayawada", "Machilipatnam", "Gudivada", "Nuzvid"],
+          "Visakhapatnam": ["Visakhapatnam City", "Gajuwaka", "Bheemili"],
+          "East Godavari": ["Rajahmundry", "Kakinada", "Amalapuram"],
+          "Tirupati": ["Tirupati City", "Srikalahasti", "Gudur"]
+        },
+        "Telangana": {
+          "Hyderabad": ["Secunderabad", "Gachibowli", "Ameerpet", "Kukatpally"],
+          "Warangal": ["Warangal City", "Hanamkonda", "Kazipet"],
+          "Nizamabad": ["Nizamabad City", "Bodhan"]
+        },
+        "Tamil Nadu": {
+          "Chennai": ["T. Nagar", "Anna Nagar", "Velachery"],
+          "Coimbatore": ["Coimbatore City", "Pollachi"]
+        },
+        "Karnataka": {
+          "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"],
+          "Mysuru": ["Mysuru City"]
+        }
+      },
+      "United States": {
+        "Texas": {
+          "Dallas County": ["Dallas", "Irving"],
+          "Harris County": ["Houston", "Katy"]
+        },
+        "California": {
+          "Los Angeles County": ["Los Angeles", "Burbank"]
+        }
+      },
+      "UAE": {
+        "Dubai": {
+          "Dubai": ["Deira", "Bur Dubai", "Marina"]
+        }
+      }
+    };
 
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+    function fillLocationDropdowns(countryId, stateId, distId, townId) {
+      const cVal = document.getElementById(countryId).value;
+      const statesObj = LOCATION_TREE[cVal] || {};
+      const stateSel = document.getElementById(stateId);
+      stateSel.innerHTML = Object.keys(statesObj).map(s => `<option value="${s}">${s}</option>`).join('');
+
+      const sVal = stateSel.value;
+      const distsObj = statesObj[sVal] || {};
+      const distSel = document.getElementById(distId);
+      distSel.innerHTML = Object.keys(distsObj).map(d => `<option value="${d}">${d}</option>`).join('');
+
+      const dVal = distSel.value;
+      const townsArr = distsObj[dVal] || [];
+      document.getElementById(townId).innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
     }
 
-    function updateLiveDateTime() {
+    window.populateAuthStates = () => fillLocationDropdowns('authCountry', 'authState', 'authDistrict', 'authTown');
+    window.populateAuthDistricts = () => {
+      const cVal = document.getElementById('authCountry').value;
+      const sVal = document.getElementById('authState').value;
+      const distsObj = (LOCATION_TREE[cVal] && LOCATION_TREE[cVal][sVal]) || {};
+      const distSel = document.getElementById('authDistrict');
+      distSel.innerHTML = Object.keys(distsObj).map(d => `<option value="${d}">${d}</option>`).join('');
+      const townsArr = distsObj[distSel.value] || [];
+      document.getElementById('authTown').innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
+    };
+    window.populateAuthTowns = () => {
+      const cVal = document.getElementById('authCountry').value;
+      const sVal = document.getElementById('authState').value;
+      const dVal = document.getElementById('authDistrict').value;
+      const townsArr = (LOCATION_TREE[cVal] && LOCATION_TREE[cVal][sVal] && LOCATION_TREE[cVal][sVal][dVal]) || [];
+      document.getElementById('authTown').innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
+    };
+
+    window.onFilterCountryChange = () => fillLocationDropdowns('fltCountry', 'fltState', 'fltDistrict', 'fltTown');
+    window.onFilterStateChange = () => {
+      const cVal = document.getElementById('fltCountry').value;
+      const sVal = document.getElementById('fltState').value;
+      const distsObj = (LOCATION_TREE[cVal] && LOCATION_TREE[cVal][sVal]) || {};
+      const distSel = document.getElementById('fltDistrict');
+      distSel.innerHTML = Object.keys(distsObj).map(d => `<option value="${d}">${d}</option>`).join('');
+      const townsArr = distsObj[distSel.value] || [];
+      document.getElementById('fltTown').innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
+    };
+    window.onFilterDistrictChange = () => {
+      const cVal = document.getElementById('fltCountry').value;
+      const sVal = document.getElementById('fltState').value;
+      const dVal = document.getElementById('fltDistrict').value;
+      const townsArr = (LOCATION_TREE[cVal] && LOCATION_TREE[cVal][sVal] && LOCATION_TREE[cVal][sVal][dVal]) || [];
+      document.getElementById('fltTown').innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
+    };
+
+    populateAuthStates();
+    onFilterCountryChange();
+
+    // Live Date & Time
+    function updateClock() {
       const now = new Date();
-      const dEl = document.getElementById('liveDeviceDate');
-      const tEl = document.getElementById('liveDeviceTime');
-      if (dEl) dEl.textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-      if (tEl) tEl.textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      document.getElementById('liveDeviceDate').textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('liveDeviceTime').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
     }
-    updateLiveDateTime();
-    setInterval(updateLiveDateTime, 1000);
+    updateClock();
+    setInterval(updateClock, 1000);
 
-    window.applyQuickLanguage = function(langCode) {
-      localStorage.setItem('ch_lang', langCode);
-      document.cookie = `googtrans=/en/${langCode}; path=/`;
-      document.cookie = `googtrans=/en/${langCode}; domain=${window.location.hostname}; path=/`;
-      const gtCombo = document.querySelector('.goog-te-combo');
-      if (gtCombo) { gtCombo.value = langCode; gtCombo.dispatchEvent(new Event('change')); }
+    // Language & Theme
+    window.applyQuickLanguage = function(code) {
+      localStorage.setItem('ch_lang', code);
+      document.cookie = `googtrans=/en/${code}; path=/`;
+      const combo = document.querySelector('.goog-te-combo');
+      if (combo) { combo.value = code; combo.dispatchEvent(new Event('change')); }
     };
     document.getElementById('quickLangSelect').value = localStorage.getItem('ch_lang') || 'en';
 
-    let dayNightMode = localStorage.getItem('ch_daynight') || 'auto';
-    let colorPalette = localStorage.getItem('ch_palette') || 'gold';
+    let dayNightMode = localStorage.getItem('ch_dn') || 'auto';
+    let colorPalette = localStorage.getItem('ch_pal') || 'gold';
     const palettes = ['gold', 'emerald', 'blue', 'violet'];
-    const paletteLabels = { gold: 'Gold', emerald: 'Green', blue: 'Blue', violet: 'Violet' };
+    const paletteNames = { gold: 'Gold', emerald: 'Green', blue: 'Blue', violet: 'Violet' };
 
-    function applyAppearance() {
-      const hour = new Date().getHours();
-      const isDay = hour >= 6 && hour < 18;
-      const useLight = dayNightMode === 'light' || (dayNightMode === 'auto' && isDay);
+    function applyTheme() {
+      const hr = new Date().getHours();
+      const useLight = dayNightMode === 'light' || (dayNightMode === 'auto' && hr >= 6 && hr < 18);
       document.body.classList.toggle('light-theme', useLight);
       document.body.classList.remove('palette-emerald', 'palette-blue', 'palette-violet');
       if (colorPalette !== 'gold') document.body.classList.add('palette-' + colorPalette);
       document.getElementById('dayNightLabel').textContent = dayNightMode === 'auto' ? (useLight ? 'Auto Day' : 'Auto Night') : (useLight ? 'Light' : 'Dark');
       document.getElementById('dayNightIcon').className = useLight ? 'fa-solid fa-sun accent-text' : 'fa-solid fa-moon accent-text';
-      document.getElementById('themeColorLabel').textContent = paletteLabels[colorPalette] || 'Gold';
+      document.getElementById('themeColorLabel').textContent = paletteNames[colorPalette] || 'Gold';
       document.getElementById('metaThemeColor').content = useLight ? '#f1f5f9' : '#0b0f19';
     }
-    window.cycleDayNightMode = function() {
-      dayNightMode = dayNightMode === 'auto' ? 'light' : (dayNightMode === 'light' ? 'dark' : 'auto');
-      localStorage.setItem('ch_daynight', dayNightMode);
-      applyAppearance();
-    };
-    window.cycleThemeColor = function() {
-      colorPalette = palettes[(palettes.indexOf(colorPalette) + 1) % palettes.length];
-      localStorage.setItem('ch_palette', colorPalette);
-      applyAppearance();
-    };
-    applyAppearance();
-    setInterval(applyAppearance, 60000);
-
-    // PHOTO CROPPER
-    let cropImg = new Image(), cropTargetImgId = '', cropX = 0, cropY = 0, isDragging = false, startX = 0, startY = 0;
-    window.croppedProfileDataUrl = '';
-    window.openCropperModal = function(input, targetImgId) {
-      const file = input.files[0];
-      if (!file) return;
-      cropTargetImgId = targetImgId;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        cropImg.onload = () => {
-          cropX = 0; cropY = 0;
-          document.getElementById('cropZoomSlider').value = 1;
-          document.getElementById('modalPhotoCropper').classList.remove('hidden');
-          drawCropCanvas();
-        };
-        cropImg.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
-    window.drawCropCanvas = function() {
-      const canvas = document.getElementById('cropCanvas');
-      const ctx = canvas.getContext('2d');
-      const zoom = parseFloat(document.getElementById('cropZoomSlider').value);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const scale = Math.max(canvas.width / cropImg.width, canvas.height / cropImg.height);
-      const w = cropImg.width * scale * zoom, h = cropImg.height * scale * zoom;
-      ctx.drawImage(cropImg, (canvas.width - w) / 2 + cropX, (canvas.height - h) / 2 + cropY, w, h);
-    };
-    const cropBox = document.getElementById('cropContainer');
-    cropBox.addEventListener('pointerdown', (e) => { isDragging = true; startX = e.clientX - cropX; startY = e.clientY - cropY; });
-    window.addEventListener('pointermove', (e) => { if (!isDragging) return; cropX = e.clientX - startX; cropY = e.clientY - startY; drawCropCanvas(); });
-    window.addEventListener('pointerup', () => { isDragging = false; });
-    window.saveCroppedPhoto = function() {
-      const dataUrl = document.getElementById('cropCanvas').toDataURL('image/jpeg', 0.75);
-      window.croppedProfileDataUrl = dataUrl;
-      if (cropTargetImgId) document.getElementById(cropTargetImgId).src = dataUrl;
-      document.getElementById('modalPhotoCropper').classList.add('hidden');
-    };
+    window.cycleDayNightMode = () => { dayNightMode = dayNightMode === 'auto' ? 'light' : (dayNightMode === 'light' ? 'dark' : 'auto'); localStorage.setItem('ch_dn', dayNightMode); applyTheme(); };
+    window.cycleThemeColor = () => { colorPalette = palettes[(palettes.indexOf(colorPalette) + 1) % palettes.length]; localStorage.setItem('ch_pal', colorPalette); applyTheme(); };
+    applyTheme();
   </script>
 
-  <!-- FIREBASE & OTP SECURITY + APP LOGIC -->
+  <!-- FIREBASE + WHATSAPP OTP + OPTION 1 FILTER & PROFILE REVEAL -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -733,66 +621,40 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_v5_session')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_wa_session')) || null;
     let registeredUsers = [];
-    let jobs = [];
     let requests = [];
-    let currentSection = 'home';
-    let selectedSubCategory = 'Camera';
-    let generalActionType = 'createJob';
-    let requirementFilter = { category: 'Camera', model: '', date: '', time: '', days: 1, location: '' };
-    let pendingBookingTarget = null;
-
-    // OTP Security State (Expiry, Single-Use, Rate Limiting, Attempt Lockout)
-    let otpState = { code: '', phone: '', expiresAt: 0, used: false, wrongAttempts: 0, lockedUntil: 0, lastSentAt: 0 };
-
-    function getDeviceFingerprint() {
-      let devId = localStorage.getItem('ch_device_id');
-      if (!devId) {
-        devId = 'dev_' + Math.random().toString(36).substring(2, 12);
-        localStorage.setItem('ch_device_id', devId);
-      }
-      return devId;
-    }
-
-    function getTomorrowStr() {
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      return d.toISOString().split('T')[0];
-    }
+    let authMode = 'login';
+    let otpData = { code: '', phone: '', expiresAt: 0, used: false, attempts: 0, lockedUntil: 0, lastSent: 0 };
+    let activeSearchFilter = { role: 'Freelancers', country: 'India', state: 'Andhra Pradesh', district: 'Guntur', town: 'Tenali', date: '', time: '08:00' };
 
     onValue(ref(db, 'users'), (snap) => {
       const val = snap.val();
       registeredUsers = val ? Object.values(val).reverse() : [];
       if (currentUser && !currentUser.isGuest && val && val[currentUser.id]) {
-        currentUser = { ...val[currentUser.id], pin: currentUser.pin || val[currentUser.id].pin };
-        updateHeaderUI();
+        currentUser = val[currentUser.id];
+        localStorage.setItem('ch_wa_session', JSON.stringify(currentUser));
+        updateHeaderStatus();
       }
-      updateCounts();
-      if (currentSection !== 'home') renderSectionContent();
-    });
-
-    onValue(ref(db, 'jobs'), (snap) => {
-      const val = snap.val();
-      jobs = val ? Object.values(val).reverse() : [];
-      updateCounts();
-      if (currentSection === 'jobs') renderSectionContent();
+      document.getElementById('countRegisteredCrew').textContent = registeredUsers.length;
+      if (!document.getElementById('resultsWorkspaceView').classList.contains('hidden')) {
+        renderFilteredCrewList();
+      }
     });
 
     onValue(ref(db, 'requests'), (snap) => {
       const val = snap.val();
       requests = val ? Object.values(val).reverse() : [];
-      updateCounts();
-      renderAlerts();
-      if (currentSection === 'schedule') renderSectionContent();
+      const count = requests.filter(r => currentUser && !currentUser.isGuest && (r.fromPhone === currentUser.phone || r.targetPhone === currentUser.phone)).length;
+      document.getElementById('reqBadgeCount').textContent = count;
     });
 
-    window.switchEntryTab = function(tab) {
-      const isLogin = tab === 'login';
-      document.getElementById('loginFormPanel').classList.toggle('hidden', !isLogin);
-      document.getElementById('registerFormPanel').classList.toggle('hidden', isLogin);
-      document.getElementById('tabLogin').className = isLogin ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
-      document.getElementById('tabRegister').className = !isLogin ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
+    window.switchAuthMode = function(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('regExtraFields').classList.toggle('hidden', !isReg);
+      document.getElementById('tabAuthLogin').className = !isReg ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
+      document.getElementById('tabAuthRegister').className = isReg ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
     };
 
     window.enterAsGuest = function() {
@@ -801,171 +663,148 @@
         isGuest: true,
         name: 'Guest User',
         phone: '',
-        country: '',
-        role: 'Guest (View Only)',
+        role: 'Guest',
         photoUrl: 'https://ui-avatars.com/api/?name=Guest&background=10b981&color=fff&bold=true',
         isAvailable: true
       };
-      localStorage.setItem('ch_v5_session', JSON.stringify(currentUser));
-      initAppAfterLogin();
+      localStorage.setItem('ch_wa_session', JSON.stringify(currentUser));
+      showMainShell();
     };
 
-    // SEND 6-DIGIT OTP WITH RATE LIMITING
-    window.sendMobileOtp = function() {
+    // SEND 6-DIGIT OTP TO WHATSAPP
+    window.sendOtpToWhatsApp = function() {
       const now = Date.now();
-      if (now < otpState.lockedUntil) {
-        const mins = Math.ceil((otpState.lockedUntil - now) / 60000);
-        alert(`Too many wrong OTP attempts. Locked for ${mins} minute(s).`);
+      if (now < otpData.lockedUntil) {
+        alert('Too many wrong OTP attempts. Try again in a few minutes.');
         return;
       }
-      if (now - otpState.lastSentAt < 25000) {
-        alert('Please wait a few seconds before requesting another OTP.');
-        return;
-      }
-
-      const phoneClean = document.getElementById('regPhone').value.replace(/\s+/g, '');
-      if (phoneClean.length < 8) {
-        alert('Please enter a valid mobile number.');
+      if (now - otpData.lastSent < 20000) {
+        alert('Please wait 20 seconds before sending OTP again.');
         return;
       }
 
-      const duplicate = registeredUsers.find(u => (u.phone || '').replace(/\s+/g, '') === phoneClean);
-      if (duplicate) {
-        alert('An account already exists with this mobile number. Please Login with your PIN.');
-        switchEntryTab('login');
+      const rawPhone = document.getElementById('authPhone').value.replace(/[^0-9]/g, '');
+      if (rawPhone.length < 8) {
+        alert('Please enter a valid mobile number with country code (e.g. 919876543210).');
+        return;
+      }
+      const waDigits = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
+
+      const existing = registeredUsers.find(u => (u.phone || '').replace(/[^0-9]/g, '') === rawPhone || (u.phone || '').replace(/[^0-9]/g, '') === waDigits);
+      if (authMode === 'login' && !existing) {
+        alert('Number not registered yet. Tap "Register" to create your account first.');
+        switchAuthMode('register');
+        return;
+      }
+      if (authMode === 'register' && existing) {
+        alert('This mobile number is already registered. Tap "Login" instead.');
+        switchAuthMode('login');
         return;
       }
 
       const code = String(Math.floor(100000 + Math.random() * 900000));
-      otpState = {
+      otpData = {
         code,
-        phone: phoneClean,
-        expiresAt: now + 5 * 60 * 1000, // 5 min expiry
+        phone: waDigits,
+        expiresAt: now + 5 * 60 * 1000,
         used: false,
-        wrongAttempts: 0,
+        attempts: 0,
         lockedUntil: 0,
-        lastSentAt: now
+        lastSent: now
       };
 
-      document.getElementById('otpStatusBar').classList.remove('hidden');
-      document.getElementById('otpStatusText').textContent = `6-digit OTP generated for ${phoneClean}: ${code}`;
-      document.getElementById('otpTimerText').textContent = 'Valid 5m (Single-use)';
-      showToast('6-Digit OTP Sent!');
+      const msg = encodeURIComponent(`Your ClickHelper 6-digit OTP is: ${code}. Do not share this OTP with anyone.`);
+      const waUrl = `https://wa.me/${waDigits}?text=${msg}`;
+
+      document.getElementById('waOtpSentBox').classList.remove('hidden');
+      document.getElementById('waOtpCodeDisplay').textContent = code;
+      document.getElementById('waOtpDirectLink').href = waUrl;
+      showToast('6-Digit OTP Ready for WhatsApp!');
+      window.open(waUrl, '_blank');
     };
 
-    // VERIFY 6-DIGIT OTP & ACTIVATE ACCOUNT
-    window.completeOtpRegistration = async function(e) {
+    // VERIFY WHATSAPP OTP & LOGIN OR REGISTER
+    window.verifyOtpAndProceed = async function(e) {
       e.preventDefault();
       const now = Date.now();
-      if (now < otpState.lockedUntil) {
-        alert('Locked due to 5 wrong OTP attempts. Try again later.');
+      if (now < otpData.lockedUntil) {
+        alert('Account OTP verification temporarily locked due to 5 wrong attempts.');
         return;
       }
 
-      const phoneClean = document.getElementById('regPhone').value.replace(/\s+/g, '');
-      const enteredOtp = document.getElementById('regOtpInput').value.trim();
-      const pinVal = document.getElementById('regPin').value.trim();
+      const enteredOtp = document.getElementById('authOtpInput').value.trim();
+      const rawPhone = document.getElementById('authPhone').value.replace(/[^0-9]/g, '');
+      const waDigits = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
 
-      if (!/^[0-9]{4}$/.test(pinVal)) {
-        alert('Please set a valid 4-digit PIN.');
+      if (!otpData.code || otpData.phone !== waDigits) {
+        alert('Please tap "Send OTP" to send the 6-digit code to WhatsApp first.');
         return;
       }
-      if (!otpState.code || otpState.phone !== phoneClean) {
-        alert('Please tap "Send OTP" for this mobile number first.');
+      if (otpData.used) {
+        alert('This OTP was already used. Please request a new OTP.');
         return;
       }
-      if (otpState.used) {
-        alert('This OTP was already used. Request a new OTP.');
-        return;
-      }
-      if (now > otpState.expiresAt) {
+      if (now > otpData.expiresAt) {
         alert('OTP expired. Please request a new OTP.');
         return;
       }
-      if (enteredOtp !== otpState.code) {
-        otpState.wrongAttempts += 1;
-        if (otpState.wrongAttempts >= 5) {
-          otpState.lockedUntil = now + 10 * 60 * 1000;
+      if (enteredOtp !== otpData.code) {
+        otpData.attempts += 1;
+        if (otpData.attempts >= 5) {
+          otpData.lockedUntil = now + 10 * 60 * 1000;
           alert('5 wrong OTP attempts! Locked for 10 minutes.');
         } else {
-          alert(`Invalid 6-digit OTP. Attempts left: ${5 - otpState.wrongAttempts}`);
+          alert(`Wrong OTP! ${5 - otpData.attempts} attempt(s) remaining.`);
         }
         return;
       }
 
-      otpState.used = true;
-      const btn = document.getElementById('btnRegSubmit');
-      btn.disabled = true;
+      otpData.used = true;
 
-      try {
+      if (authMode === 'login') {
+        const found = registeredUsers.find(u => (u.phone || '').replace(/[^0-9]/g, '') === rawPhone || (u.phone || '').replace(/[^0-9]/g, '') === waDigits);
+        if (!found) {
+          alert('Account not found. Please Register.');
+          switchAuthMode('register');
+          return;
+        }
+        currentUser = found;
+        localStorage.setItem('ch_wa_session', JSON.stringify(found));
+        showMainShell();
+        showToast(`Logged in as ${found.name}`);
+      } else {
+        const nameVal = document.getElementById('authName').value.trim();
+        const camVal = document.getElementById('authCamera').value.trim();
+        if (!nameVal || !camVal) {
+          alert('Please enter your Name and Camera.');
+          return;
+        }
         const uid = 'u_' + Date.now();
-        const userObj = {
+        const newUser = {
           id: uid,
           isGuest: false,
-          name: document.getElementById('regName').value.trim(),
-          country: document.getElementById('regCountry').value.trim(),
-          phone: document.getElementById('regPhone').value.trim(),
-          pin: pinVal,
-          deviceId: getDeviceFingerprint(),
-          otpVerified: true,
-          role: 'Member',
+          name: nameVal,
+          phone: waDigits,
+          camera: camVal,
+          country: document.getElementById('authCountry').value,
+          state: document.getElementById('authState').value,
+          district: document.getElementById('authDistrict').value,
+          town: document.getElementById('authTown').value,
+          role: document.getElementById('authCrewType').value,
           isAvailable: true,
-          photoUrl: window.croppedProfileDataUrl || 'https://ui-avatars.com/api/?name=CH&background=f59e0b&color=000',
-          rentCameras: 'Canon EOS R5, Sony A7 IV',
-          rentLights: 'Godox AD600 Pro II',
-          rentLenses: 'RF 24-70mm f/2.8L'
+          availableDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
+          availableTime: '08:00 AM - 08:00 PM',
+          photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nameVal)}&background=f59e0b&color=0b0f19&bold=true`
         };
-
-        currentUser = userObj;
-        localStorage.setItem('ch_v5_session', JSON.stringify(userObj));
-        await set(ref(db, 'users/' + uid), userObj);
-        initAppAfterLogin();
-        showToast('OTP Verified & Account Activated!');
-      } catch (err) {
-        alert('Error: ' + err.message);
-      } finally {
-        btn.disabled = false;
+        currentUser = newUser;
+        localStorage.setItem('ch_wa_session', JSON.stringify(newUser));
+        await set(ref(db, 'users/' + uid), newUser);
+        showMainShell();
+        showToast('Registered & Verified!');
       }
     };
 
-    // LOGIN WITH MOBILE + 4-DIGIT PIN (ALWAYS REQUIRED AFTER LOGOUT)
-    window.handlePinLogin = function(e) {
-      e.preventDefault();
-      const phoneClean = document.getElementById('loginPhone').value.replace(/\s+/g, '');
-      const pinInput = document.getElementById('loginPin').value.trim();
-
-      if (!/^[0-9]{4}$/.test(pinInput)) {
-        alert('Enter your 4-digit PIN.');
-        return;
-      }
-
-      const found = registeredUsers.find(u => (u.phone || '').replace(/\s+/g, '').endsWith(phoneClean) && phoneClean.length >= 6);
-      if (!found) {
-        alert('No account found for this mobile number. Please Register first.');
-        switchEntryTab('register');
-        return;
-      }
-      if ((found.pin || '') !== pinInput) {
-        alert('Incorrect 4-Digit PIN!');
-        return;
-      }
-
-      currentUser = found;
-      localStorage.setItem('ch_v5_session', JSON.stringify(found));
-      initAppAfterLogin();
-      showToast(`Welcome ${found.name}!`);
-    };
-
-    function requireAccount(actionName = 'continue') {
-      if (!currentUser || currentUser.isGuest) {
-        alert(`Please Register or Login with your 4-digit PIN to ${actionName}.`);
-        logoutAndSwitchAccount();
-        return false;
-      }
-      return true;
-    }
-
-    function initAppAfterLogin() {
+    function showMainShell() {
       if (!currentUser) {
         document.getElementById('entryGateView').classList.remove('hidden');
         document.getElementById('mainAppShell').classList.add('hidden');
@@ -974,402 +813,207 @@
       document.getElementById('entryGateView').classList.add('hidden');
       document.getElementById('mainAppShell').classList.remove('hidden');
       document.getElementById('guestPreviewBanner').classList.toggle('hidden', !currentUser.isGuest);
-      updateHeaderUI();
-      updateCounts();
-      renderAlerts();
+      updateHeaderStatus();
       goHome();
     }
 
-    // SINGLE AVAILABILITY INDICATOR (GREEN = AVAILABLE, RED = NOT AVAILABLE)
-    function updateHeaderUI() {
+    function updateHeaderStatus() {
       if (!currentUser) return;
       document.getElementById('navUserPhoto').src = currentUser.photoUrl;
       document.getElementById('navUserName').textContent = currentUser.name;
       document.getElementById('welcomeGreeting').textContent = `Hi ${currentUser.name}!`;
-
       if (currentUser.isGuest) {
         document.getElementById('navSingleStatusDot').className = 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-slate-400 border-2 border-slate-950';
-        document.getElementById('navUserStatusText').textContent = 'View Only';
+        document.getElementById('navUserStatusText').textContent = 'Guest';
+        return;
+      }
+      const avail = currentUser.isAvailable !== false;
+      document.getElementById('navSingleStatusDot').className = `absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ${avail ? 'bg-emerald-500' : 'bg-red-500'} border-2 border-slate-950`;
+      document.getElementById('navUserStatusText').className = `block text-[10px] font-bold ${avail ? 'text-emerald-500' : 'text-red-500'}`;
+      document.getElementById('navUserStatusText').textContent = avail ? 'Available' : 'Not Available';
+    }
+
+    window.updateMyAvailability = async function(avail) {
+      if (!currentUser || currentUser.isGuest) return;
+      currentUser.isAvailable = avail;
+      localStorage.setItem('ch_wa_session', JSON.stringify(currentUser));
+      await update(ref(db, 'users/' + currentUser.id), { isAvailable: avail });
+      updateHeaderStatus();
+      openLeftDrawer();
+      showToast(avail ? 'Marked Available (Green)' : 'Marked Not Available (Red)');
+    };
+
+    // OPTION 1: FREELANCERS / LIGHT BOYS / HELPERS + COUNTRY / STATE / DISTRICT / TOWN / DATE / TIME
+    window.openOptionOneRolePicker = function(presetRole = 'Freelancers') {
+      document.getElementById('fltRole').value = presetRole;
+      if (!document.getElementById('fltDate').value) {
+        document.getElementById('fltDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      }
+      openModal('modalOptionOneFilter');
+    };
+
+    window.applyOptionOneFilters = function(e) {
+      e.preventDefault();
+      activeSearchFilter = {
+        role: document.getElementById('fltRole').value,
+        country: document.getElementById('fltCountry').value,
+        state: document.getElementById('fltState').value,
+        district: document.getElementById('fltDistrict').value,
+        town: document.getElementById('fltTown').value,
+        date: document.getElementById('fltDate').value,
+        time: document.getElementById('fltTime').value
+      };
+      closeModal('modalOptionOneFilter');
+
+      document.getElementById('homeSquareView').classList.add('hidden');
+      document.getElementById('resultsWorkspaceView').classList.remove('hidden');
+      document.getElementById('btnHomeBack').classList.remove('hidden');
+
+      document.getElementById('resultsTitle').textContent = `${activeSearchFilter.role} — ${activeSearchFilter.town}`;
+      document.getElementById('resultsFilterSummary').textContent = `${activeSearchFilter.country} • ${activeSearchFilter.state} • ${activeSearchFilter.district} • ${activeSearchFilter.town} | Date: ${activeSearchFilter.date} | Time: ${activeSearchFilter.time}`;
+
+      renderFilteredCrewList();
+    };
+
+    window.renderFilteredCrewList = function() {
+      const grid = document.getElementById('resultsCardsGrid');
+      grid.innerHTML = '';
+
+      const matches = registeredUsers.filter(u => {
+        if (u.isGuest) return false;
+        const roleOk = !activeSearchFilter.role || u.role === activeSearchFilter.role;
+        const townOk = !activeSearchFilter.town || (u.town || '').toLowerCase() === activeSearchFilter.town.toLowerCase();
+        const distOk = !activeSearchFilter.district || (u.district || '').toLowerCase() === activeSearchFilter.district.toLowerCase();
+        return roleOk && (townOk || distOk);
+      });
+
+      if (!matches.length) {
+        grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No registered ${activeSearchFilter.role} found yet for ${activeSearchFilter.town}, ${activeSearchFilter.district}. Register a test profile in ${activeSearchFilter.town} to test availability & WhatsApp request!</div>`;
         return;
       }
 
-      const isAvail = currentUser.isAvailable !== false;
-      const dotClass = isAvail ? 'bg-emerald-500' : 'bg-red-500';
-      document.getElementById('navSingleStatusDot').className = `absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ${dotClass} border-2 border-slate-950`;
-      document.getElementById('navUserStatusText').className = `block text-[10px] font-bold ${isAvail ? 'text-emerald-500' : 'text-red-500'}`;
-      document.getElementById('navUserStatusText').textContent = isAvail ? 'Available' : 'Not Available';
-    }
-
-    window.setAvailabilityStatus = async function(isAvail) {
-      if (!requireAccount('update availability')) return;
-      currentUser.isAvailable = isAvail;
-      localStorage.setItem('ch_v5_session', JSON.stringify(currentUser));
-      await update(ref(db, 'users/' + currentUser.id), { isAvailable: isAvail });
-      updateHeaderUI();
-      openLeftDrawer();
-      showToast(isAvail ? 'Status: Available (Green)' : 'Status: Not Available (Red)');
+      matches.forEach(person => {
+        const isAvail = person.isAvailable !== false;
+        grid.innerHTML += `
+          <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg border ${isAvail ? 'border-emerald-500/40' : 'border-red-500/40'}">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold accent-text">${person.role}</span>
+                <button onclick="revealPersonProfile('${person.id}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold ${isAvail ? 'bg-emerald-500 text-slate-950' : 'bg-red-500/20 text-red-500'}">
+                  ${isAvail ? '🟢 Available (Tap to View)' : '🔴 Not Available'}
+                </button>
+              </div>
+              <p class="text-xs sub-text"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${person.town}, ${person.district}, ${person.state}</p>
+              <p class="text-[11px] sub-text mt-1">Check Date: <strong>${activeSearchFilter.date}</strong> • Time: <strong>${activeSearchFilter.time}</strong></p>
+            </div>
+            <button onclick="revealPersonProfile('${person.id}')" class="mt-4 w-full py-2.5 rounded-xl ${isAvail ? 'gradient-btn' : 'bg-slate-700 text-slate-300'} text-xs font-extrabold">
+              ${isAvail ? 'View Full Profile & Send Request' : 'Status: Not Available'}
+            </button>
+          </div>`;
+      });
     };
 
-    function updateCounts() {
-      document.getElementById('countCrewTotal').textContent = registeredUsers.length;
-      document.getElementById('homeJobCount').textContent = jobs.length;
-      document.getElementById('homeShopCount').textContent = registeredUsers.filter(u => u.role === 'Photography Accessories Shop').length;
-      document.getElementById('homeRentCount').textContent = registeredUsers.filter(u => u.rentCameras && u.rentCameras.toLowerCase() !== 'none').length;
-      const myReqs = requests.filter(r => currentUser && !currentUser.isGuest && (r.targetPhone === currentUser.phone || r.fromPhone === currentUser.phone));
-      document.getElementById('reqBadgeCount').textContent = myReqs.length;
-    }
+    // REVEAL NAME, CONTACT NUMBER, CAMERA, AVAILABLE DATE & TIME + SEND WHATSAPP REQUEST
+    window.revealPersonProfile = function(userId) {
+      const person = registeredUsers.find(u => u.id === userId);
+      if (!person) return;
 
-    // OPTION 1: CAMERA / LIGHT BOYS / CAMERA OPERATOR FLOW
-    window.openNeedHelpingOptions = function() {
-      openModal('modalNeedCategory');
+      const isAvail = person.isAvailable !== false;
+      const waDigits = (person.phone || '').replace(/[^0-9]/g, '');
+      const reqText = encodeURIComponent(
+        `Hello ${person.name}, I found you on ClickHelper for ${activeSearchFilter.role} in ${activeSearchFilter.town} (${activeSearchFilter.district}) on ${activeSearchFilter.date} at ${activeSearchFilter.time}. Are you available?`
+      );
+
+      document.getElementById('revealedProfileCardBody').innerHTML = `
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-500/10">
+          <img src="${person.photoUrl}" class="w-16 h-16 rounded-full object-cover border-2 ${isAvail ? 'border-emerald-500' : 'border-red-500'}">
+          <div>
+            <h4 class="text-base font-extrabold">${person.name}</h4>
+            <p class="text-xs ${isAvail ? 'text-emerald-500' : 'text-red-500'} font-bold">${isAvail ? '🟢 Available' : '🔴 Not Available'}</p>
+            <p class="text-[11px] sub-text">${person.town}, ${person.district}, ${person.state}, ${person.country}</p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl border border-slate-500/20 space-y-1.5">
+          <p><strong>Contact Number:</strong> ${person.phone}</p>
+          <p><strong>Camera Used:</strong> ${person.camera || 'Not specified'}</p>
+          <p><strong>Available Date:</strong> ${activeSearchFilter.date || person.availableDate || '-'}</p>
+          <p><strong>Available Time:</strong> ${activeSearchFilter.time || person.availableTime || '-'}</p>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <a href="tel:${person.phone}" class="py-2.5 px-3.5 rounded-xl app-card font-bold"><i class="fa-solid fa-phone text-emerald-500"></i></a>
+          <a onclick="recordWhatsAppRequest('${person.id}')" href="https://wa.me/${waDigits}?text=${reqText}" target="_blank" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-center">
+            <i class="fa-brands fa-whatsapp mr-1.5"></i>Send WhatsApp Request
+          </a>
+        </div>
+      `;
+      openModal('modalRevealedProfile');
     };
 
-    window.selectNeedSubCategory = function(subCat) {
-      selectedSubCategory = subCat;
-      closeModal('modalNeedCategory');
-      document.getElementById('reqFormTitle').textContent = `${subCat} — Requirement Details`;
-      document.getElementById('cameraModelFieldBox').classList.toggle('hidden', subCat !== 'Camera');
-      document.getElementById('reqCameraModel').required = (subCat === 'Camera');
-      document.getElementById('reqDate').value = getTomorrowStr();
-      document.getElementById('reqTime').value = '08:00';
-      document.getElementById('reqDays').value = '1';
-      openModal('modalRequirementForm');
-    };
-
-    window.submitRequirementAndOpenList = function(e) {
-      e.preventDefault();
-      requirementFilter = {
-        category: selectedSubCategory,
-        model: document.getElementById('reqCameraModel').value.trim(),
-        date: document.getElementById('reqDate').value,
-        time: document.getElementById('reqTime').value,
-        days: document.getElementById('reqDays').value,
-        location: document.getElementById('reqLocation').value.trim()
-      };
-      closeModal('modalRequirementForm');
-
-      currentSection = (selectedSubCategory === 'Camera') ? 'cameraRentList' : 'helpers';
-      document.getElementById('homeSquareView').classList.add('hidden');
-      document.getElementById('innerWorkspaceView').classList.remove('hidden');
-      document.getElementById('btnHomeBack').classList.remove('hidden');
-
-      document.getElementById('activeTripContextBar').classList.remove('hidden');
-      document.getElementById('ctxType').textContent = requirementFilter.category;
-      document.getElementById('ctxModel').textContent = requirementFilter.model || 'Any';
-      document.getElementById('ctxDate').textContent = requirementFilter.date;
-      document.getElementById('ctxTime').textContent = requirementFilter.time;
-      document.getElementById('ctxDays').textContent = requirementFilter.days + ' day(s)';
-      document.getElementById('ctxLocation').textContent = requirementFilter.location;
-
-      document.getElementById('searchLocationInput').value = requirementFilter.model || requirementFilter.location || '';
-      document.getElementById('sectionTitle').textContent = selectedSubCategory === 'Camera' ? 'Camera Rent Available List' : `${selectedSubCategory} Available`;
-      document.getElementById('sectionSubtitle').textContent = `${requirementFilter.date} • ${requirementFilter.time} • ${requirementFilter.days} day(s)`;
-      renderSectionContent();
-    };
-
-    // OTHER TOP OPTIONS (JOBS, ACCESSORIES, RENTALS)
-    window.openActionSetup = function(type) {
-      generalActionType = type;
-      document.getElementById('wizDate').value = getTomorrowStr();
-      document.getElementById('wizTime').value = '08:00';
-      document.getElementById('wizJobExtra').classList.toggle('hidden', type !== 'createJob');
-      document.getElementById('wizardTitle').textContent = type === 'createJob' ? 'Create Job' : (type === 'accessories' ? 'Photography Accessories' : 'Camera Rent Available List');
-      openModal('modalActionWizard');
-    };
-
-    window.submitGeneralWizard = async function(e) {
-      e.preventDefault();
-      const loc = document.getElementById('wizCity').value.trim();
-      const dt = document.getElementById('wizDate').value;
-      const tm = document.getElementById('wizTime').value;
-      closeModal('modalActionWizard');
-
-      if (generalActionType === 'createJob') {
-        if (!requireAccount('create a job')) return;
-        const jid = 'j_' + Date.now();
-        await set(ref(db, 'jobs/' + jid), {
-          id: jid,
-          studio: currentUser.name,
-          phone: currentUser.phone,
-          title: document.getElementById('wizJobTitle').value || 'Shoot Requirement',
-          date: dt,
-          time: tm,
-          location: loc,
-          pay: document.getElementById('wizJobPay').value || 'Negotiable'
-        });
-        showToast('Job Created!');
-        switchSection('jobs', loc);
-      } else if (generalActionType === 'accessories') {
-        switchSection('shops', loc);
-      } else {
-        switchSection('cameraRentList', loc);
-      }
+    window.recordWhatsAppRequest = async function(targetId) {
+      const target = registeredUsers.find(u => u.id === targetId);
+      if (!target) return;
+      const rid = 'req_' + Date.now();
+      await set(ref(db, 'requests/' + rid), {
+        id: rid,
+        fromName: currentUser ? currentUser.name : 'User',
+        fromPhone: currentUser ? currentUser.phone : '',
+        targetName: target.name,
+        targetPhone: target.phone,
+        role: activeSearchFilter.role,
+        town: activeSearchFilter.town,
+        district: activeSearchFilter.district,
+        date: activeSearchFilter.date,
+        time: activeSearchFilter.time,
+        status: 'Sent via WhatsApp'
+      });
+      showToast('WhatsApp Request Sent!');
     };
 
     window.goHome = function() {
-      currentSection = 'home';
       document.getElementById('homeSquareView').classList.remove('hidden');
-      document.getElementById('innerWorkspaceView').classList.add('hidden');
+      document.getElementById('resultsWorkspaceView').classList.add('hidden');
       document.getElementById('btnHomeBack').classList.add('hidden');
-      updateCounts();
     };
 
-    window.guardedSwitchSection = function(section) {
-      if (section === 'schedule' && !requireAccount('view bookings')) return;
-      switchSection(section, '');
-    };
-
-    window.switchSection = function(section, searchPrefill = '') {
-      currentSection = section;
-      document.getElementById('homeSquareView').classList.add('hidden');
-      document.getElementById('innerWorkspaceView').classList.remove('hidden');
-      document.getElementById('btnHomeBack').classList.remove('hidden');
-      document.getElementById('activeTripContextBar').classList.add('hidden');
-      document.getElementById('searchFilterBar').classList.toggle('hidden', section === 'schedule');
-      document.getElementById('searchLocationInput').value = searchPrefill;
-
-      const titles = {
-        cameraRentList: 'Camera Rent Available List',
-        helpers: `${selectedSubCategory} List`,
-        jobs: 'Jobs',
-        shops: 'Photography Accessories Shops',
-        schedule: 'My Bookings'
-      };
-      document.getElementById('sectionTitle').textContent = titles[section] || '';
-      document.getElementById('sectionSubtitle').textContent = '';
-      renderSectionContent();
-    };
-
-    window.renderSectionContent = function() {
-      const grid = document.getElementById('sectionContentGrid');
-      const q = document.getElementById('searchLocationInput').value.toLowerCase().trim();
-      grid.innerHTML = '';
-
-      if (currentSection === 'cameraRentList') {
-        const list = registeredUsers.filter(u => {
-          const cams = (u.rentCameras || '').toLowerCase();
-          if (!cams || cams === 'none') return false;
-          if (!q) return true;
-          return cams.includes(q) || (u.country || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q);
-        });
-        if (!list.length) {
-          grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No cameras match "${q}". Clear the search box to see all available rental cameras.</div>`;
-          return;
-        }
-        list.forEach(u => {
-          const isAvail = u.isAvailable !== false;
-          grid.innerHTML += `
-            <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
-              <div>
-                <div class="flex items-center gap-3 mb-3">
-                  <img src="${u.photoUrl}" class="w-12 h-12 rounded-full object-cover border-2 ${isAvail ? 'border-emerald-500' : 'border-red-500'}">
-                  <div>
-                    <h3 class="font-extrabold text-sm">${u.name}</h3>
-                    <p class="text-xs sub-text">${u.country || 'Available'} • <span class="${isAvail ? 'text-emerald-500' : 'text-red-500'} font-bold">${isAvail ? 'Available' : 'Not Available'}</span></p>
-                  </div>
-                </div>
-                <div class="text-xs space-y-1 p-3 rounded-xl bg-slate-500/10 mb-3">
-                  <p><strong>Camera Models:</strong> ${u.rentCameras}</p>
-                  ${u.rentLights && u.rentLights !== 'None' ? `<p><strong>Lights:</strong> ${u.rentLights}</p>` : ''}
-                  ${u.rentLenses && u.rentLenses !== 'None' ? `<p><strong>Lenses:</strong> ${u.rentLenses}</p>` : ''}
-                </div>
-              </div>
-              <button onclick="openBookingModal('${u.name}', 'Camera Rent: ${u.rentCameras}', '${u.phone}')" class="w-full py-2.5 rounded-xl gradient-btn text-xs font-extrabold">Book Camera</button>
-            </div>`;
-        });
-      } else if (currentSection === 'helpers') {
-        const list = registeredUsers.filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.country || '').toLowerCase().includes(q));
-        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No matching crew found.</div>`; return; }
-        list.forEach(u => {
-          const isAvail = u.isAvailable !== false;
-          grid.innerHTML += `
-            <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
-              <div class="flex items-center gap-3 mb-3">
-                <img src="${u.photoUrl}" class="w-12 h-12 rounded-full object-cover border-2 ${isAvail ? 'border-emerald-500' : 'border-red-500'}">
-                <div>
-                  <h3 class="font-extrabold text-sm">${u.name}</h3>
-                  <p class="text-xs sub-text">${selectedSubCategory} • <span class="${isAvail ? 'text-emerald-500' : 'text-red-500'} font-bold">${isAvail ? 'Available' : 'Not Available'}</span></p>
-                </div>
-              </div>
-              <button onclick="openBookingModal('${u.name}', '${selectedSubCategory}', '${u.phone}')" class="w-full py-2 rounded-xl gradient-btn text-xs font-extrabold">Book ${selectedSubCategory}</button>
-            </div>`;
-        });
-      } else if (currentSection === 'jobs') {
-        const list = jobs.filter(j => !q || (j.location || '').toLowerCase().includes(q) || (j.title || '').toLowerCase().includes(q));
-        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No jobs found.</div>`; return; }
-        list.forEach(j => {
-          grid.innerHTML += `
-            <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
-              <div>
-                <h3 class="text-sm font-extrabold mb-1">${j.title}</h3>
-                <p class="text-xs sub-text mb-1">${j.location}</p>
-                <p class="text-xs accent-text font-bold mb-2">${j.date} • ${j.time || '08:00'}</p>
-              </div>
-              <div class="pt-2 border-t border-slate-500/20 flex items-center justify-between">
-                <span class="text-xs font-extrabold text-emerald-500">${j.pay}</span>
-                <button onclick="applyJob('${j.studio}', '${j.title}', '${j.location}', '${j.phone}', '${j.date}', '${j.time || '08:00'}')" class="px-3 py-1.5 rounded-xl gradient-btn text-xs font-extrabold">Apply</button>
-              </div>
-            </div>`;
-        });
-      } else if (currentSection === 'shops') {
-        const list = registeredUsers.filter(u => u.role === 'Photography Accessories Shop' && (!q || (u.name || '').toLowerCase().includes(q)));
-        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No accessories shops found.</div>`; return; }
-        list.forEach(s => {
-          grid.innerHTML += `
-            <div class="app-card rounded-3xl p-4 shadow-lg">
-              <h3 class="text-base font-extrabold mb-1">${s.name}</h3>
-              <p class="text-xs sub-text">${s.country || ''}</p>
-            </div>`;
-        });
-      } else if (currentSection === 'schedule') {
-        const myReqs = requests.filter(r => currentUser && !currentUser.isGuest && (r.targetPhone === currentUser.phone || r.fromPhone === currentUser.phone));
-        if (!myReqs.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No bookings yet.</div>`; return; }
-        myReqs.forEach(r => {
-          grid.innerHTML += `
-            <div class="app-card rounded-2xl p-4 border border-slate-500/20">
-              <div class="flex justify-between text-xs mb-1">
-                <span class="font-extrabold accent-text">${r.status}</span>
-                <span class="font-bold">${r.eventDate} • ${r.eventTime}</span>
-              </div>
-              <h4 class="text-sm font-extrabold mb-1">${r.title}</h4>
-              <p class="text-xs sub-text">${r.location}</p>
-            </div>`;
-        });
+    window.guardedOpenBookings = function() {
+      if (!currentUser || currentUser.isGuest) {
+        alert('Please verify WhatsApp OTP to view requests.');
+        logoutSession();
+        return;
       }
-    };
-
-    window.openBookingModal = function(targetName, title, targetPhone) {
-      if (!requireAccount('book')) return;
-      pendingBookingTarget = { targetName, title, targetPhone };
-      document.getElementById('qbTargetText').textContent = `${title} — ${targetName}`;
-      document.getElementById('qbDate').value = requirementFilter.date || getTomorrowStr();
-      document.getElementById('qbTime').value = requirementFilter.time || '08:00';
-      document.getElementById('qbLocation').value = requirementFilter.location || '';
-      openModal('modalQuickBook');
-    };
-
-    window.confirmQuickBooking = async function(e) {
-      e.preventDefault();
-      if (!pendingBookingTarget) return;
-      const rid = 'r_' + Date.now();
-      await set(ref(db, 'requests/' + rid), {
-        id: rid,
-        fromName: currentUser.name,
-        fromPhone: currentUser.phone,
-        targetName: pendingBookingTarget.targetName,
-        targetPhone: pendingBookingTarget.targetPhone,
-        title: pendingBookingTarget.title,
-        location: document.getElementById('qbLocation').value,
-        eventDate: document.getElementById('qbDate').value,
-        eventTime: document.getElementById('qbTime').value,
-        status: 'Pending'
-      });
-      closeModal('modalQuickBook');
-      showToast('Booking Confirmed!');
-      switchSection('schedule');
-    };
-
-    window.applyJob = async function(studioName, title, location, targetPhone, eventDate, eventTime) {
-      if (!requireAccount('apply')) return;
-      const rid = 'r_' + Date.now();
-      await set(ref(db, 'requests/' + rid), {
-        id: rid,
-        fromName: currentUser.name,
-        fromPhone: currentUser.phone,
-        targetName: studioName,
-        targetPhone: targetPhone,
-        title,
-        location,
-        eventDate: eventDate || getTomorrowStr(),
-        eventTime: eventTime || '08:00',
-        status: 'Pending'
-      });
-      showToast('Applied!');
-      switchSection('schedule');
+      const myReqs = requests.filter(r => r.fromPhone === currentUser.phone || r.targetPhone === currentUser.phone);
+      alert(myReqs.length ? `Total Requests: ${myReqs.length}\nLatest: ${myReqs[0].role} (${myReqs[0].town} - ${myReqs[0].date})` : 'No requests sent yet.');
     };
 
     window.openLeftDrawer = function() {
       if (!currentUser) return;
       document.getElementById('drawerPhoto').src = currentUser.photoUrl;
       document.getElementById('drawerName').textContent = currentUser.name;
-      document.getElementById('drawerRoleBadge').textContent = currentUser.role;
-      const isAvail = currentUser.isAvailable !== false;
-      document.getElementById('drawerSingleStatusDot').className = `absolute top-1 right-1 w-4 h-4 rounded-full ${isAvail ? 'bg-emerald-500' : 'bg-red-500'} border-2 border-slate-950`;
-      document.getElementById('drawerStatusBox').classList.toggle('hidden', !!currentUser.isGuest);
-      document.getElementById('btnDrawerEditProfile').classList.toggle('hidden', !!currentUser.isGuest);
-
-      if (currentUser.isGuest) {
-        document.getElementById('drawerDetailsList').innerHTML = `<p class="sub-text">Guest View Only mode.</p>`;
-      } else {
-        document.getElementById('drawerDetailsList').innerHTML = `
-          <p><strong>Phone:</strong> ${currentUser.phone}</p>
-          <p><strong>Country:</strong> ${currentUser.country || '-'}</p>
-          <p><strong>Rent Cameras:</strong> ${currentUser.rentCameras || 'None'}</p>
-          <p><strong>Rent Lights:</strong> ${currentUser.rentLights || 'None'}</p>
-          <p><strong>Rent Lenses:</strong> ${currentUser.rentLenses || 'None'}</p>
-        `;
-      }
+      document.getElementById('drawerPhoneText').textContent = currentUser.phone || 'Guest Mode';
+      const avail = currentUser.isAvailable !== false;
+      document.getElementById('drawerSingleDot').className = `absolute top-0.5 right-0.5 w-4 h-4 rounded-full ${avail ? 'bg-emerald-500' : 'bg-red-500'} border-2 border-slate-950`;
+      document.getElementById('drawerStatusToggleBox').classList.toggle('hidden', !!currentUser.isGuest);
+      document.getElementById('drawerInfoLines').innerHTML = currentUser.isGuest
+        ? `<p class="sub-text">Guest view-only mode.</p>`
+        : `<p><strong>Role:</strong> ${currentUser.role}</p><p><strong>Location:</strong> ${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''}</p><p><strong>Camera:</strong> ${currentUser.camera || '-'}</p>`;
       document.getElementById('leftProfileDrawer').classList.remove('hidden');
     };
 
-    window.closeLeftDrawer = function() { document.getElementById('leftProfileDrawer').classList.add('hidden'); };
+    window.closeLeftDrawer = () => document.getElementById('leftProfileDrawer').classList.add('hidden');
 
-    window.openEditProfileModal = function() {
-      if (!requireAccount('edit profile')) return;
-      closeLeftDrawer();
-      document.getElementById('editName').value = currentUser.name || '';
-      document.getElementById('editCountry').value = currentUser.country || '';
-      document.getElementById('editPin').value = currentUser.pin || '';
-      document.getElementById('editRentCameras').value = currentUser.rentCameras || '';
-      document.getElementById('editRentLights').value = currentUser.rentLights || '';
-      document.getElementById('editRentLenses').value = currentUser.rentLenses || '';
-      openModal('modalEditProfile');
-    };
-
-    window.saveProfileUpdates = async function(e) {
-      e.preventDefault();
-      const pinVal = document.getElementById('editPin').value.trim();
-      if (!/^[0-9]{4}$/.test(pinVal)) { alert('PIN must be 4 digits.'); return; }
-      Object.assign(currentUser, {
-        name: document.getElementById('editName').value.trim(),
-        country: document.getElementById('editCountry').value.trim(),
-        pin: pinVal,
-        rentCameras: document.getElementById('editRentCameras').value.trim() || 'None',
-        rentLights: document.getElementById('editRentLights').value.trim() || 'None',
-        rentLenses: document.getElementById('editRentLenses').value.trim() || 'None'
-      });
-      localStorage.setItem('ch_v5_session', JSON.stringify(currentUser));
-      await set(ref(db, 'users/' + currentUser.id), currentUser);
-      closeModal('modalEditProfile');
-      initAppAfterLogin();
-      showToast('Profile Updated!');
-    };
-
-    // LOGOUT CLEARS SESSION SO NEXT LOGIN REQUIRES 4-DIGIT PIN
-    window.logoutAndSwitchAccount = function() {
+    window.logoutSession = function() {
       closeLeftDrawer();
       currentUser = null;
-      localStorage.removeItem('ch_v5_session');
-      document.getElementById('loginPin').value = '';
-      initAppAfterLogin();
+      localStorage.removeItem('ch_wa_session');
+      document.getElementById('authOtpInput').value = '';
+      showMainShell();
     };
 
-    function renderAlerts() {
-      const area = document.getElementById('smartAlertArea');
-      area.innerHTML = '';
-      if (!currentUser || currentUser.isGuest) return;
-      const pending = requests.filter(r => r.targetPhone === currentUser.phone && r.status === 'Pending');
-      if (pending.length > 0) {
-        area.innerHTML = `
-          <div onclick="switchSection('schedule')" class="cursor-pointer rounded-2xl bg-amber-500/15 border border-amber-500 p-3 flex items-center justify-between text-xs">
-            <span class="font-extrabold accent-text">${pending.length} New Booking Request(s)</span>
-            <span class="font-bold">Open →</span>
-          </div>`;
-      }
-    }
+    window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+    window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
 
-    window.openModal = function(id) { document.getElementById(id).classList.remove('hidden'); };
-    window.closeModal = function(id) { document.getElementById(id).classList.add('hidden'); };
     function showToast(msg) {
       const t = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
@@ -1377,7 +1021,7 @@
       setTimeout(() => t.classList.add('hidden'), 2500);
     }
 
-    initAppAfterLogin();
+    showMainShell();
   </script>
 </body>
 </html>

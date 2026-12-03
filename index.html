@@ -126,7 +126,7 @@
     </div>
   </div>
 
-  <!-- SCREEN 1: PAIRED MOBILE + 4-DIGIT PIN LOGIN (4 WRONG ATTEMPTS = 1 DAY BLOCK) & REGISTER WITH WHATSAPP NUMBER -->
+  <!-- SCREEN 1: PAIRED MOBILE + 4-DIGIT PIN LOGIN (4 WRONG ATTEMPTS = 1 DAY BLOCK) & REGISTER -->
   <div id="entryGateView" class="flex-1 flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-6 shadow-2xl my-3 border border-slate-500/20">
       <div class="text-center mb-5">
@@ -144,7 +144,6 @@
         </button>
       </div>
 
-      <!-- LOGIN FORM -->
       <form id="loginForm" onsubmit="handleAccountLogin(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold mb-1.5">Mobile Number *</label>
@@ -154,38 +153,33 @@
           <label class="block text-xs font-bold mb-1.5">4-Digit PIN *</label>
           <input id="loginPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="• • • •" class="w-full app-input rounded-xl px-4 py-3 text-lg font-extrabold tracking-[0.5em] text-center">
         </div>
-
         <div id="loginErrorAlert" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500 text-red-500 text-xs font-bold"></div>
-
         <button type="submit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
           Login <i class="fa-solid fa-arrow-right ml-1.5"></i>
         </button>
       </form>
 
-      <!-- REGISTRATION FORM: PHONE NUMBER, WHATSAPP NUMBER, NAME, 4-DIGIT PIN, LOCATION & AVAILABLE DATES -->
       <form id="registerForm" onsubmit="handleAccountRegistration(event)" class="hidden space-y-3 max-h-[70vh] overflow-y-auto pr-1">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold mb-1">Phone Number *</label>
-            <input id="regMobile" required type="tel" oninput="syncWhatsappWithMobile()" autocomplete="off" placeholder="Enter phone number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <input id="regMobile" required type="tel" oninput="syncWhatsappWithMobile()" autocomplete="off" placeholder="Phone number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1 text-emerald-500"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp Number *</label>
-            <input id="regWhatsapp" required type="tel" autocomplete="off" placeholder="WhatsApp number for requests" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block text-xs font-bold mb-1 text-emerald-500">WhatsApp Number *</label>
+            <input id="regWhatsapp" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
-
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold mb-1">Full Name *</label>
-            <input id="regName" required type="text" autocomplete="off" placeholder="Enter full name" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <input id="regName" required type="text" autocomplete="off" placeholder="Full name" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">4-Digit PIN *</label>
             <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="4 digits" class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold tracking-[0.4em] text-center">
           </div>
         </div>
-
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold mb-1">Role *</label>
@@ -204,17 +198,14 @@
             </select>
           </div>
         </div>
-
         <div id="regSpecificDateBox" class="hidden">
-          <label class="block text-xs font-bold mb-1">Select Available Date (Calendar) *</label>
+          <label class="block text-xs font-bold mb-1">Select Available Date *</label>
           <input id="regSpecificDate" type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
         </div>
-
         <div>
           <label class="block text-xs font-bold mb-1">Cameras You Use *</label>
           <input id="regCameras" required type="text" autocomplete="off" placeholder="e.g. Canon EOS R5, Sony A7IV" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
-
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold mb-1">Country *</label>
@@ -225,7 +216,6 @@
             <select id="regState" onchange="populateRegDistricts()" class="w-full app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
           </div>
         </div>
-
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold mb-1">District *</label>
@@ -236,9 +226,8 @@
             <select id="regTown" class="w-full app-input rounded-xl px-2 py-2 text-xs font-bold"></select>
           </div>
         </div>
-
         <button type="submit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Register & Enable WhatsApp Requests <i class="fa-brands fa-whatsapp ml-1.5"></i>
+          Register & Open App <i class="fa-solid fa-check-circle ml-1.5"></i>
         </button>
       </form>
     </div>
@@ -269,8 +258,8 @@
           <button id="btnHomeBack" onclick="goHome()" class="hidden px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
             <i class="fa-solid fa-house"></i>
           </button>
-          <button onclick="openRequestsHistory()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
-            <i class="fa-brands fa-whatsapp text-emerald-500 text-sm"></i>
+          <button onclick="openRequestsInboxView()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
+            <i class="fa-solid fa-inbox text-amber-500 text-sm"></i>
             <span class="hidden sm:inline">Requests</span>
             <span id="reqBadgeCount" class="px-1.5 py-0.5 text-[10px] rounded-full gradient-btn font-extrabold">0</span>
           </button>
@@ -282,25 +271,23 @@
     <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
       <div class="text-center max-w-xl mx-auto mb-6">
         <h1 id="welcomeGreeting" class="text-2xl sm:text-3xl font-extrabold mb-1">Welcome!</h1>
-        <p class="text-xs sm:text-sm sub-text">Search available crew & send direct WhatsApp requests, or register your availability</p>
+        <p class="text-xs sm:text-sm sub-text">Search available crew & send direct in-app requests (also synced to WhatsApp)</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
-        <!-- OPTION 1: FREELANCERS, LIGHTING BOYS & HELPERS -->
         <button onclick="openFirstOptionExplorer()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-amber-500/40 hover:border-amber-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-amber-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-users text-3xl text-amber-500"></i>
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">1. Freelancers, Lighting Boys & Helpers</h2>
-            <p class="text-xs sub-text mt-1">Search Available Crew, Phone & Direct WhatsApp Bridge</p>
+            <p class="text-xs sub-text mt-1">Search Available Crew & Send Direct Requirement Request</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-xs font-extrabold">
               <span id="countAvailUsers">0</span> Available →
             </span>
           </div>
         </button>
 
-        <!-- OPTION 2: REGISTER AS CREW & WHATSAPP AVAILABILITY -->
         <button onclick="openSecondOptionRegisterModal()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-emerald-500/40 hover:border-emerald-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-id-badge text-3xl text-emerald-500"></i>
@@ -316,7 +303,7 @@
       </div>
     </section>
 
-    <!-- AVAILABLE LIST & WHATSAPP BRIDGE VIEW -->
+    <!-- AVAILABLE LIST VIEW -->
     <section id="resultsWorkspaceView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
@@ -334,8 +321,31 @@
       <div id="resultsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
+    <!-- IN-APP REQUESTS & ACCEPTED AVAILABLE DETAILS VIEW -->
+    <section id="requestsInboxView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6">
+      <div class="flex items-center justify-between">
+        <div>
+          <button onclick="goHome()" class="text-xs accent-text font-extrabold mb-1 inline-flex items-center">
+            <i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Home
+          </button>
+          <h2 class="text-xl font-extrabold">Requests & Accepted Available Details</h2>
+          <p class="text-xs sub-text">Full requirement details, WhatsApp link & accepted contact details</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-extrabold uppercase accent-text mb-3">All Requests</h3>
+        <div id="inboxRequestsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <div>
+        <h3 class="text-sm font-extrabold uppercase text-emerald-500 mb-3">Accepted — Available Details & Contact Numbers</h3>
+        <div id="acceptedAvailableGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
     <footer class="border-t border-slate-500/20 py-4 px-4 text-center text-[11px] sub-text">
-      <strong>ClickHelper</strong> • Direct WhatsApp Bridge
+      <strong>ClickHelper</strong> • Direct In-App & WhatsApp Requests
     </footer>
   </div>
 
@@ -360,35 +370,35 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">2. Select Country *</label>
+            <label class="block text-xs font-bold mb-1">2. Country *</label>
             <select id="optCountry" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold">
               <option value="India" selected>India</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">3. Select State *</label>
+            <label class="block text-xs font-bold mb-1">3. State *</label>
             <select id="optState" onchange="populateOptDistricts()" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-bold"></select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">4. Select District *</label>
+            <label class="block text-xs font-bold mb-1">4. District *</label>
             <select id="optDistrict" onchange="populateOptTowns()" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-bold"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">5. Select Town / Village *</label>
+            <label class="block text-xs font-bold mb-1">5. Town / Village *</label>
             <select id="optTown" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-bold"></select>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">Village / Mandal / Town Search (Optional)</label>
-          <input id="optVillageSearch" type="text" autocomplete="off" placeholder="Type any town, mandal or village" class="w-full app-input rounded-xl px-3.5 py-2 text-xs">
+          <label class="block text-xs font-bold mb-1">Village / ఊరు Search (Optional)</label>
+          <input id="optVillageSearch" type="text" autocomplete="off" placeholder="Type village / ఊరు name" class="w-full app-input rounded-xl px-3.5 py-2 text-xs">
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">6. Select Date (Calendar) *</label>
+          <label class="block text-xs font-bold mb-1">6. Date (Calendar) *</label>
           <input id="optDate" required type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer">
         </div>
 
@@ -399,7 +409,84 @@
     </div>
   </div>
 
-  <!-- MODAL: OPTION 2 (REGISTER AS HELPER / FREELANCER / LIGHTING BOYS / CAMERA ASSISTANTS + WHATSAPP + LOCATION + DATES) -->
+  <!-- MODAL: DETAILED REQUIREMENT REQUEST FORM (NO NEW TAB; DIRECTLY INTO APP REQUESTS + WHATSAPP LINK) -->
+  <div id="modalDetailedRequest" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-3">
+        <h3 id="reqModalTitle" class="text-base font-extrabold accent-text">Send Detailed Requirement Request</h3>
+        <button onclick="closeModal('modalDetailedRequest')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="submitDirectRequirementRequest(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold mb-1">Requirement Type *</label>
+          <select id="drReqType" class="w-full app-input rounded-xl px-3 py-2 font-bold">
+            <option value="Freelancer">Freelancer</option>
+            <option value="Helper">Helper</option>
+            <option value="Camera">Camera</option>
+            <option value="Lights">Lights</option>
+            <option value="Lenses">Lenses</option>
+            <option value="Lighting Boys">Lighting Boys</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold mb-1">Which Camera / Gear / Requirement Needed? *</label>
+          <input id="drCameraModel" required type="text" autocomplete="off" placeholder="e.g. Canon EOS R5, Sony FX3, Godox AD600, Helper" class="w-full app-input rounded-xl px-3 py-2">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">State *</label>
+            <input id="drState" required type="text" autocomplete="off" placeholder="State" class="w-full app-input rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">District *</label>
+            <input id="drDistrict" required type="text" autocomplete="off" placeholder="District" class="w-full app-input rounded-xl px-3 py-2">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">Town *</label>
+            <input id="drTown" required type="text" autocomplete="off" placeholder="Town" class="w-full app-input rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Village / ఊరు *</label>
+            <input id="drVillage" required type="text" autocomplete="off" placeholder="Village / ఊరు" class="w-full app-input rounded-xl px-3 py-2">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">Date *</label>
+            <input id="drDate" required type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3 py-2 font-bold cursor-pointer">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Time *</label>
+            <input id="drTime" required type="time" value="08:00" class="w-full app-input rounded-xl px-3 py-2 font-bold">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">Your Contact Phone *</label>
+            <input id="drSenderPhone" required type="tel" autocomplete="off" placeholder="Contact number" class="w-full app-input rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Your WhatsApp Number *</label>
+            <input id="drSenderWhatsapp" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full app-input rounded-xl px-3 py-2">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
+          Send Request Directly to App & WhatsApp <i class="fa-solid fa-paper-plane ml-1.5"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: OPTION 2 CREW REGISTRATION -->
   <div id="modalSecondOptionCrew" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
@@ -407,10 +494,10 @@
         <button onclick="closeModal('modalSecondOptionCrew')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
-      <form onsubmit="saveSecondOptionCrewProfile(event)" class="space-y-3">
+      <form onsubmit="saveSecondOptionCrewProfile(event)" class="space-y-3 text-xs">
         <div>
-          <label class="block text-xs font-bold mb-1">1. Register As *</label>
-          <select id="secRoleSelect" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold">
+          <label class="block font-bold mb-1">1. Register As *</label>
+          <select id="secRoleSelect" class="w-full app-input rounded-xl px-3 py-2.5 font-extrabold">
             <option value="Helpers">Helpers</option>
             <option value="Freelancers">Freelancers</option>
             <option value="Lighting Boys">Lighting Boys</option>
@@ -420,71 +507,60 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">2. Phone Number *</label>
-            <input id="secPhoneInput" required type="tel" autocomplete="off" placeholder="Phone number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block font-bold mb-1">2. Phone Number *</label>
+            <input id="secPhoneInput" required type="tel" autocomplete="off" placeholder="Phone number" class="w-full app-input rounded-xl px-3 py-2">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1 text-emerald-500"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp Number *</label>
-            <input id="secWhatsappInput" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold mb-1">3. State You Live In *</label>
-            <select id="secState" onchange="populateSecDistricts()" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">4. District You Live In *</label>
-            <select id="secDistrict" onchange="populateSecTowns()" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold"></select>
+            <label class="block font-bold mb-1 text-emerald-500">WhatsApp Number *</label>
+            <input id="secWhatsappInput" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">5. Town You Live In *</label>
-            <select id="secTown" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold"></select>
+            <label class="block font-bold mb-1">3. State You Live In *</label>
+            <select id="secState" onchange="populateSecDistricts()" class="w-full app-input rounded-xl px-2.5 py-2 font-bold"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">6. Village You Want to Work In *</label>
-            <input id="secWorkVillage" required type="text" autocomplete="off" placeholder="Enter work village" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block font-bold mb-1">4. District You Live In *</label>
+            <select id="secDistrict" onchange="populateSecTowns()" class="w-full app-input rounded-xl px-2.5 py-2 font-bold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold mb-1">5. Town You Live In *</label>
+            <select id="secTown" class="w-full app-input rounded-xl px-2.5 py-2 font-bold"></select>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">6. Village You Want to Work In *</label>
+            <input id="secWorkVillage" required type="text" autocomplete="off" placeholder="Work village" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
 
         <div class="p-3 rounded-2xl border border-slate-500/20 space-y-2.5">
-          <label class="block text-xs font-extrabold accent-text">7. Available Dates</label>
-          <select id="secAvailMode" onchange="toggleSecDateInputs()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold">
+          <label class="block font-extrabold accent-text">7. Available Dates</label>
+          <select id="secAvailMode" onchange="toggleSecDateInputs()" class="w-full app-input rounded-xl px-3 py-2 font-bold">
             <option value="all_dates">All Dates Available</option>
             <option value="specific_date">Specific Date Available</option>
             <option value="multiple_dates">Multiple Dates Available</option>
           </select>
 
           <div id="secSingleDateBox" class="hidden">
-            <label class="block text-xs font-bold mb-1">Select Available Date</label>
-            <input id="secSingleDate" type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
+            <label class="block font-bold mb-1">Select Available Date</label>
+            <input id="secSingleDate" type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3 py-2 font-bold cursor-pointer">
           </div>
 
           <div id="secMultiDatesBox" class="hidden">
-            <label class="block text-xs font-bold mb-1">Available Dates (comma separated)</label>
-            <input id="secMultiDates" type="text" autocomplete="off" placeholder="e.g. 2026-12-10, 2026-12-12" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block font-bold mb-1">Available Dates (comma separated)</label>
+            <input id="secMultiDates" type="text" autocomplete="off" placeholder="e.g. 2026-12-10, 2026-12-12" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
 
         <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Save WhatsApp, Location & Availability <i class="fa-brands fa-whatsapp ml-1.5"></i>
+          Save Profile & Availability <i class="fa-solid fa-check-circle ml-1.5"></i>
         </button>
       </form>
-    </div>
-  </div>
-
-  <!-- MODAL: DIRECT WHATSAPP REQUEST BRIDGE PREVIEW & SEND -->
-  <div id="modalWhatsappBridge" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
-      <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold text-emerald-500"><i class="fa-brands fa-whatsapp mr-1.5"></i>Send Request on WhatsApp</h3>
-        <button onclick="closeModal('modalWhatsappBridge')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-      <div id="waBridgeBody" class="space-y-3 text-xs"></div>
     </div>
   </div>
 
@@ -647,40 +723,30 @@
         "Warangal": ["Warangal City", "Narsampet Town", "Wardhannapet Town"],
         "Yadadri Bhuvanagiri": ["Bhuvanagiri Town", "Choutuppal Town", "Alair Town"]
       },
-      "Arunachal Pradesh": { "Itanagar Capital Complex": ["Itanagar Town", "Naharlagun Town"], "Tawang": ["Tawang Town", "Lumla Village"] },
-      "Assam": { "Kamrup Metropolitan": ["Guwahati City", "Dispur"], "Dibrugarh": ["Dibrugarh Town", "Naharkatia Town"] },
-      "Bihar": { "Patna": ["Patna City", "Danapur Town", "Barh Town"], "Gaya": ["Gaya Town", "Bodh Gaya Town"] },
-      "Chhattisgarh": { "Raipur": ["Raipur City", "Arang Town"], "Bilaspur": ["Bilaspur City", "Kota Town"] },
-      "Goa": { "North Goa": ["Panaji City", "Mapusa Town"], "South Goa": ["Margao City", "Vasco da Gama Town"] },
+      "Karnataka": {
+        "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"],
+        "Mysuru": ["Mysuru City", "Nanjangud Town"],
+        "Mangaluru": ["Mangaluru City", "Puttur Town"]
+      },
+      "Tamil Nadu": {
+        "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"],
+        "Coimbatore": ["Coimbatore City", "Pollachi Town"],
+        "Madurai": ["Madurai City", "Melur Town"]
+      },
+      "Maharashtra": {
+        "Mumbai City": ["Mumbai City", "Colaba", "Dadar"],
+        "Pune": ["Pune City", "Baramati Town"],
+        "Nagpur": ["Nagpur City", "Kamptee Town"]
+      },
+      "Kerala": {
+        "Ernakulam": ["Kochi City", "Aluva Town"],
+        "Thiruvananthapuram": ["Thiruvananthapuram City", "Varkala Town"]
+      },
       "Gujarat": { "Ahmedabad": ["Ahmedabad City", "Sanand Town"], "Surat": ["Surat City", "Bardoli Town"] },
-      "Haryana": { "Gurugram": ["Gurugram City", "Sohna Town"], "Faridabad": ["Faridabad City", "Ballabhgarh Town"] },
-      "Himachal Pradesh": { "Shimla": ["Shimla City", "Rohru Town"], "Kangra": ["Dharamshala Town", "Palampur Town"] },
-      "Jharkhand": { "Ranchi": ["Ranchi City", "Bundu Town"], "East Singhbhum": ["Jamshedpur City", "Ghatshila Town"] },
-      "Karnataka": { "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"], "Mysuru": ["Mysuru City", "Nanjangud Town"], "Mangaluru": ["Mangaluru City", "Puttur Town"] },
-      "Kerala": { "Ernakulam": ["Kochi City", "Aluva Town"], "Thiruvananthapuram": ["Thiruvananthapuram City", "Varkala Town"], "Kozhikode": ["Kozhikode City", "Vadakara Town"] },
-      "Madhya Pradesh": { "Bhopal": ["Bhopal City", "Berasia Town"], "Indore": ["Indore City", "Mhow Town"] },
-      "Maharashtra": { "Mumbai City": ["Mumbai City", "Colaba", "Dadar"], "Mumbai Suburban": ["Andheri", "Borivali", "Bandra"], "Pune": ["Pune City", "Baramati Town"], "Nagpur": ["Nagpur City", "Kamptee Town"] },
-      "Manipur": { "Imphal West": ["Imphal City", "Lamphelpat"] },
-      "Meghalaya": { "East Khasi Hills": ["Shillong City", "Sohra Village"] },
-      "Mizoram": { "Aizawl": ["Aizawl City", "Lengpui Village"] },
-      "Nagaland": { "Kohima": ["Kohima City", "Tseminyu Town"] },
-      "Odisha": { "Khordha": ["Bhubaneswar City", "Jatni Town"], "Cuttack": ["Cuttack City", "Banki Town"] },
-      "Punjab": { "Amritsar": ["Amritsar City", "Ajnala Town"], "Ludhiana": ["Ludhiana City", "Khanna Town"] },
       "Rajasthan": { "Jaipur": ["Jaipur City", "Amber", "Chomu Town"], "Jodhpur": ["Jodhpur City", "Phalodi Town"] },
-      "Sikkim": { "Gangtok": ["Gangtok City", "Rangpo Town"] },
-      "Tamil Nadu": { "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"], "Coimbatore": ["Coimbatore City", "Pollachi Town"], "Madurai": ["Madurai City", "Melur Town"] },
-      "Tripura": { "West Tripura": ["Agartala City", "Mohanpur Town"] },
-      "Uttar Pradesh": { "Lucknow": ["Lucknow City", "Malihabad Town"], "Varanasi": ["Varanasi City", "Ramnagar Town"], "Gautam Buddha Nagar": ["Noida City", "Greater Noida"] },
-      "Uttarakhand": { "Dehradun": ["Dehradun City", "Rishikesh Town"], "Haridwar": ["Haridwar City", "Roorkee Town"] },
+      "Uttar Pradesh": { "Lucknow": ["Lucknow City", "Malihabad Town"], "Varanasi": ["Varanasi City", "Ramnagar Town"] },
       "West Bengal": { "Kolkata": ["Kolkata City", "Salt Lake", "Howrah"], "Darjeeling": ["Darjeeling Town", "Siliguri City"] },
-      "Andaman and Nicobar Islands": { "South Andaman": ["Port Blair Town"] },
-      "Chandigarh": { "Chandigarh": ["Chandigarh City"] },
-      "Dadra and Nagar Haveli and Daman and Diu": { "Daman": ["Daman Town"] },
-      "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka"] },
-      "Jammu and Kashmir": { "Srinagar": ["Srinagar City"], "Jammu": ["Jammu City"] },
-      "Ladakh": { "Leh": ["Leh Town"] },
-      "Lakshadweep": { "Lakshadweep": ["Kavaratti Village"] },
-      "Puducherry": { "Puducherry": ["Puducherry Town", "Karaikal Town"] }
+      "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka"] }
     };
 
     function bindGeoGroup(stateId, distId, townId) {
@@ -757,7 +823,7 @@
     applyTheme();
   </script>
 
-  <!-- FIREBASE + DIRECT WHATSAPP BRIDGE REQUESTS + CREW AVAILABILITY -->
+  <!-- FIREBASE + DIRECT IN-APP REQUESTS + WHATSAPP LINK + ACCEPT AVAILABLE DETAILS -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -781,15 +847,15 @@
     let usersList = [];
     let requestsList = [];
     let currentFilter = { role: 'Freelancers', country: 'India', state: 'Andhra Pradesh', district: 'Guntur', town: 'Tenali Town', villageSearch: '', date: '' };
+    let targetWorkerForRequest = null;
 
     function cleanPhone(p) {
       return (p || '').replace(/[^0-9]/g, '');
     }
 
-    function formatWhatsAppDigits(p) {
-      const digits = cleanPhone(p);
-      if (digits.length === 10) return '91' + digits;
-      return digits;
+    function formatWaNumber(p) {
+      const d = cleanPhone(p);
+      return d.length === 10 ? '91' + d : d;
     }
 
     function getLockStore() {
@@ -819,21 +885,21 @@
       const val = snap.val();
       requestsList = val ? Object.values(val).reverse() : [];
       if (currentUser) {
-        const myCount = requestsList.filter(r => cleanPhone(r.fromMobile) === cleanPhone(currentUser.mobile) || cleanPhone(r.toWhatsapp) === formatWhatsAppDigits(currentUser.whatsapp || currentUser.mobile)).length;
-        document.getElementById('reqBadgeCount').textContent = myCount;
+        const myPhone = cleanPhone(currentUser.mobile);
+        const related = requestsList.filter(r => cleanPhone(r.fromMobile) === myPhone || cleanPhone(r.toMobile) === myPhone);
+        document.getElementById('reqBadgeCount').textContent = related.length;
+      }
+      if (!document.getElementById('requestsInboxView').classList.contains('hidden')) {
+        renderRequestsInbox();
       }
     });
 
     window.syncWhatsappWithMobile = function() {
       const mob = document.getElementById('regMobile').value;
       const waField = document.getElementById('regWhatsapp');
-      if (!waField.dataset.edited) {
-        waField.value = mob;
-      }
+      if (!waField.dataset.edited) waField.value = mob;
     };
-    document.getElementById('regWhatsapp').addEventListener('input', function() {
-      this.dataset.edited = 'true';
-    });
+    document.getElementById('regWhatsapp').addEventListener('input', function() { this.dataset.edited = 'true'; });
 
     window.toggleRegAvailDate = function() {
       const mode = document.getElementById('regAvailMode').value;
@@ -897,7 +963,7 @@
       localStorage.setItem('ch_active_session', JSON.stringify(userObj));
       await set(ref(db, 'users/' + uid), userObj);
       syncAppScreen();
-      showToast('Registered with WhatsApp Bridge!');
+      showToast('Registered & Logged In!');
     };
 
     window.handleAccountLogin = function(e) {
@@ -1004,15 +1070,11 @@
         date: document.getElementById('optDate').value
       };
       closeModal('modalFirstOption');
-
-      document.getElementById('homeSquareView').classList.add('hidden');
-      document.getElementById('resultsWorkspaceView').classList.remove('hidden');
-      document.getElementById('btnHomeBack').classList.remove('hidden');
+      showOnlySection('resultsWorkspaceView');
 
       const placeLabel = currentFilter.villageSearch ? `${currentFilter.villageSearch} (${currentFilter.town})` : currentFilter.town;
       document.getElementById('resultsTitle').textContent = `Available ${currentFilter.role} — ${placeLabel}`;
       document.getElementById('resultsSummary').textContent = `${currentFilter.country} • ${currentFilter.state} • ${currentFilter.district} • ${placeLabel} | Date: ${currentFilter.date}`;
-
       renderAvailableList();
     };
 
@@ -1022,13 +1084,11 @@
       if (mode === 'all_dates') return true;
       if (mode === 'specific_date') return (u.singleAvailableDate || '') === selectedDate;
       if (mode === 'multiple_dates') {
-        const list = (u.availableDates || []).map(d => d.trim());
-        return list.includes(selectedDate);
+        return (u.availableDates || []).map(d => d.trim()).includes(selectedDate);
       }
       return true;
     }
 
-    // RENDER AVAILABLE CREW + PHONE NUMBER + DIRECT WHATSAPP BRIDGE REQUEST BUTTON
     window.renderAvailableList = function() {
       const grid = document.getElementById('resultsCardsGrid');
       grid.innerHTML = '';
@@ -1053,10 +1113,6 @@
       }
 
       availableUsers.forEach(p => {
-        const availText = (p.availabilityMode === 'all_dates') ? 'All Dates Available' : `Available on ${currentFilter.date}`;
-        const phoneDisplay = p.mobile || '-';
-        const waDisplay = p.whatsapp || p.mobile || '-';
-
         grid.innerHTML += `
           <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg border border-emerald-500/40">
             <div>
@@ -1066,105 +1122,171 @@
               </div>
               <p class="text-xs sub-text"><strong>Role:</strong> ${p.role}</p>
               <p class="text-xs sub-text"><strong>Cameras:</strong> ${p.cameras || '-'}</p>
-              <p class="text-xs sub-text mt-1"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${p.workVillage || p.town}, ${p.district}, ${p.state}</p>
-              <div class="mt-2.5 p-2.5 rounded-xl bg-slate-500/10 space-y-1 text-xs">
-                <p><strong><i class="fa-solid fa-phone text-amber-500 mr-1"></i>Phone:</strong> ${phoneDisplay}</p>
-                <p><strong><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>WhatsApp:</strong> ${waDisplay}</p>
-                <p class="text-[11px] text-emerald-500 font-bold">${availText}</p>
-              </div>
+              <p class="text-xs sub-text mt-1">${p.workVillage || p.town}, ${p.district}, ${p.state}</p>
+              <p class="text-xs sub-text mt-1"><strong>Phone:</strong> ${p.mobile || '-'} • <strong>WhatsApp:</strong> ${p.whatsapp || p.mobile || '-'}</p>
             </div>
-
-            <div class="flex gap-2 mt-3.5">
-              <a href="tel:${phoneDisplay}" class="py-2.5 px-3.5 rounded-xl app-card border border-slate-500/30 text-xs font-extrabold flex items-center justify-center" title="Call">
-                <i class="fa-solid fa-phone text-amber-500"></i>
-              </a>
-              <button onclick="openWhatsappBridgeModal('${p.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
-                <i class="fa-brands fa-whatsapp text-sm"></i>Send Request
-              </button>
-            </div>
+            <button onclick="openDetailedRequestModal('${p.id}')" class="mt-4 w-full py-2.5 rounded-xl gradient-btn text-xs font-extrabold">
+              Send Request
+            </button>
           </div>`;
       });
     };
 
-    // WHATSAPP BRIDGE: CLIENT SELECTS WORKER -> PREPARES REQUEST MESSAGE -> SENDS DIRECTLY TO WORKER'S WHATSAPP
-    window.openWhatsappBridgeModal = function(workerId) {
-      const worker = usersList.find(u => u.id === workerId);
-      if (!worker) return;
+    // OPEN DETAILED REQUIREMENT FORM (NO NEW TAB; SENDS DIRECTLY INTO APP REQUESTS)
+    window.openDetailedRequestModal = function(workerId) {
+      targetWorkerForRequest = usersList.find(u => u.id === workerId) || null;
+      const targetName = targetWorkerForRequest ? targetWorkerForRequest.name : 'Crew';
+      document.getElementById('reqModalTitle').textContent = `Send Request to ${targetName}`;
 
-      const waDigits = formatWhatsAppDigits(worker.whatsapp || worker.mobile);
-      const senderName = currentUser ? currentUser.name : 'Client';
-      const senderPhone = currentUser ? currentUser.mobile : '';
-      const placeStr = currentFilter.villageSearch ? `${currentFilter.villageSearch}, ${currentFilter.town}` : (worker.workVillage || currentFilter.town);
+      const defaultTypeMap = {
+        'Freelancers': 'Freelancer',
+        'Helpers': 'Helper',
+        'Lighting Boys': 'Lighting Boys',
+        'Camera Assistants': 'Camera'
+      };
+      document.getElementById('drReqType').value = defaultTypeMap[currentFilter.role] || 'Freelancer';
+      document.getElementById('drCameraModel').value = (targetWorkerForRequest && targetWorkerForRequest.cameras) ? targetWorkerForRequest.cameras : '';
+      document.getElementById('drState').value = currentUser ? (currentUser.state || currentFilter.state) : currentFilter.state;
+      document.getElementById('drDistrict').value = currentUser ? (currentUser.district || currentFilter.district) : currentFilter.district;
+      document.getElementById('drTown').value = currentUser ? (currentUser.town || currentFilter.town) : currentFilter.town;
+      document.getElementById('drVillage').value = currentFilter.villageSearch || currentFilter.town || '';
+      document.getElementById('drDate').value = currentFilter.date || new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      document.getElementById('drTime').value = '08:00';
+      document.getElementById('drSenderPhone').value = currentUser ? (currentUser.mobile || '') : '';
+      document.getElementById('drSenderWhatsapp').value = currentUser ? (currentUser.whatsapp || currentUser.mobile || '') : '';
 
-      const waMessage =
-        `Hello ${worker.name},\n` +
-        `I found your profile on *ClickHelper* and want to send a work request:\n\n` +
-        `• *Work Required:* ${currentFilter.role}\n` +
-        `• *Date:* ${currentFilter.date}\n` +
-        `• *Location:* ${placeStr}, ${currentFilter.district}, ${currentFilter.state}\n` +
-        `• *Client Name:* ${senderName}\n` +
-        `• *Client Contact:* ${senderPhone}\n\n` +
-        `Please reply on WhatsApp to confirm your availability.`;
-
-      const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waMessage)}`;
-
-      document.getElementById('waBridgeBody').innerHTML = `
-        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
-          <p><strong>To:</strong> ${worker.name} (${worker.role})</p>
-          <p><strong>Worker WhatsApp:</strong> +${waDigits}</p>
-          <p><strong>Date:</strong> ${currentFilter.date}</p>
-          <p><strong>Location:</strong> ${placeStr}, ${currentFilter.district}</p>
-        </div>
-
-        <div>
-          <label class="block text-[11px] font-bold sub-text mb-1">Request Message Preview (Sent via WhatsApp):</label>
-          <textarea id="waCustomMsgBox" rows="5" class="w-full app-input rounded-xl p-2.5 text-xs">${waMessage}</textarea>
-        </div>
-
-        <button onclick="dispatchWhatsappBridgeRequest('${worker.id}', '${waDigits}')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg">
-          <i class="fa-brands fa-whatsapp text-lg"></i>Send Request via WhatsApp Now
-        </button>
-      `;
-      openModal('modalWhatsappBridge');
+      openModal('modalDetailedRequest');
     };
 
-    window.dispatchWhatsappBridgeRequest = async function(workerId, waDigits) {
-      const worker = usersList.find(u => u.id === workerId);
-      const customText = document.getElementById('waCustomMsgBox').value;
-      const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(customText)}`;
+    // SAVE REQUEST DIRECTLY IN APP (NO NEW TAB) + GENERATE WHATSAPP MESSAGE LINK INSIDE REQUEST CARD
+    window.submitDirectRequirementRequest = async function(e) {
+      e.preventDefault();
+      if (!currentUser || !targetWorkerForRequest) return;
 
-      const reqId = 'req_' + Date.now();
-      await set(ref(db, 'requests/' + reqId), {
-        id: reqId,
-        fromName: currentUser ? currentUser.name : 'Client',
-        fromMobile: currentUser ? currentUser.mobile : '',
-        toName: worker ? worker.name : '',
-        toWhatsapp: waDigits,
-        role: currentFilter.role,
-        date: currentFilter.date,
-        location: `${currentFilter.town}, ${currentFilter.district}, ${currentFilter.state}`,
-        status: 'Sent via WhatsApp'
-      });
+      const reqType = document.getElementById('drReqType').value;
+      const cameraModel = document.getElementById('drCameraModel').value.trim();
+      const reqState = document.getElementById('drState').value.trim();
+      const reqDistrict = document.getElementById('drDistrict').value.trim();
+      const reqTown = document.getElementById('drTown').value.trim();
+      const reqVillage = document.getElementById('drVillage').value.trim();
+      const reqDate = document.getElementById('drDate').value;
+      const reqTime = document.getElementById('drTime').value;
+      const senderPhone = cleanPhone(document.getElementById('drSenderPhone').value);
+      const senderWhatsapp = cleanPhone(document.getElementById('drSenderWhatsapp').value);
 
-      closeModal('modalWhatsappBridge');
-      showToast('Opening WhatsApp to send request...');
-      window.open(waUrl, '_blank');
+      const waText =
+        `ClickHelper Request from ${currentUser.name}:\n` +
+        `• Requirement: ${reqType} (${cameraModel})\n` +
+        `• Location: ${reqVillage}, ${reqTown}, ${reqDistrict}, ${reqState}\n` +
+        `• Date & Time: ${reqDate} at ${reqTime}\n` +
+        `• Contact: Phone ${senderPhone} | WhatsApp ${senderWhatsapp}`;
+
+      const workerWaDigits = formatWaNumber(targetWorkerForRequest.whatsapp || targetWorkerForRequest.mobile);
+      const waLink = `https://wa.me/${workerWaDigits}?text=${encodeURIComponent(waText)}`;
+
+      const rid = 'req_' + Date.now();
+      const reqObj = {
+        id: rid,
+        fromId: currentUser.id,
+        fromName: currentUser.name,
+        fromMobile: senderPhone,
+        fromWhatsapp: senderWhatsapp,
+        fromState: currentUser.state || reqState,
+        fromDistrict: currentUser.district || reqDistrict,
+        fromTown: currentUser.town || reqTown,
+        toId: targetWorkerForRequest.id,
+        toName: targetWorkerForRequest.name,
+        toMobile: cleanPhone(targetWorkerForRequest.mobile),
+        toWhatsapp: cleanPhone(targetWorkerForRequest.whatsapp || targetWorkerForRequest.mobile),
+        toRole: targetWorkerForRequest.role,
+        toCameras: targetWorkerForRequest.cameras || '',
+        toState: targetWorkerForRequest.state || '',
+        toDistrict: targetWorkerForRequest.district || '',
+        toTown: targetWorkerForRequest.town || '',
+        reqType,
+        cameraModel,
+        reqState,
+        reqDistrict,
+        reqTown,
+        reqVillage,
+        reqDate,
+        reqTime,
+        waLink,
+        status: 'Pending'
+      };
+
+      await set(ref(db, 'requests/' + rid), reqObj);
+      closeModal('modalDetailedRequest');
+      showToast('Request sent directly to App Requests!');
+      openRequestsInboxView();
     };
 
-    window.openRequestsHistory = function() {
+    window.openRequestsInboxView = function() {
+      showOnlySection('requestsInboxView');
+      renderRequestsInbox();
+    };
+
+    // RENDER ALL REQUESTS (WITH FULL DETAILS + WHATSAPP LINK) AND ACCEPTED AVAILABLE DETAILS
+    window.renderRequestsInbox = function() {
+      const reqGrid = document.getElementById('inboxRequestsGrid');
+      const accGrid = document.getElementById('acceptedAvailableGrid');
+      reqGrid.innerHTML = '';
+      accGrid.innerHTML = '';
+
       if (!currentUser) return;
       const myPhone = cleanPhone(currentUser.mobile);
-      const myWa = formatWhatsAppDigits(currentUser.whatsapp || currentUser.mobile);
-      const myReqs = requestsList.filter(r => cleanPhone(r.fromMobile) === myPhone || cleanPhone(r.toWhatsapp) === myWa);
-      if (!myReqs.length) {
-        alert('No WhatsApp requests sent or received yet.');
-        return;
+      const myRequests = requestsList.filter(r => cleanPhone(r.fromMobile) === myPhone || cleanPhone(r.toMobile) === myPhone);
+
+      if (!myRequests.length) {
+        reqGrid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-6 text-center text-xs sub-text">No requests yet.</div>`;
+      } else {
+        myRequests.forEach(r => {
+          const canAccept = r.status === 'Pending' && cleanPhone(r.toMobile) === myPhone;
+          reqGrid.innerHTML += `
+            <div class="app-card rounded-3xl p-4 space-y-2 text-xs border ${r.status === 'Accepted' ? 'border-emerald-500' : 'border-amber-500/40'}">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm">${r.reqType || 'Requirement'} — ${r.cameraModel || ''}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${r.status === 'Accepted' ? 'bg-emerald-500 text-slate-950' : 'bg-amber-500/20 text-amber-400'}">${r.status}</span>
+              </div>
+              <p><strong>From:</strong> ${r.fromName} (Phone: ${r.fromMobile}, WhatsApp: ${r.fromWhatsapp || r.fromMobile})</p>
+              <p><strong>Sender Area:</strong> ${r.fromTown || '-'}, ${r.fromDistrict || '-'}, ${r.fromState || '-'}</p>
+              <p><strong>To Worker:</strong> ${r.toName} (${r.toRole || ''})</p>
+              <p><strong>Requirement Location:</strong> ${r.reqVillage || '-'}, ${r.reqTown || '-'}, ${r.reqDistrict || '-'}, ${r.reqState || '-'}</p>
+              <p><strong>Date & Time:</strong> ${r.reqDate || '-'} at ${r.reqTime || '-'}</p>
+              <div class="flex flex-wrap gap-2 pt-2">
+                ${canAccept ? `<button onclick="acceptIncomingRequest('${r.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">Accept</button>` : ''}
+                ${r.waLink ? `<a href="${r.waLink}" target="_blank" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500 text-emerald-400 font-extrabold"><i class="fa-brands fa-whatsapp mr-1"></i>View / Send on WhatsApp</a>` : ''}
+              </div>
+            </div>`;
+        });
       }
-      const lines = myReqs.slice(0, 8).map((r, i) => `${i + 1}. ${r.role} | To: ${r.toName} | Date: ${r.date} (${r.location})`).join('\n');
-      alert(`WhatsApp Bridge Requests (${myReqs.length}):\n\n${lines}`);
+
+      const acceptedList = myRequests.filter(r => r.status === 'Accepted');
+      if (!acceptedList.length) {
+        accGrid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-6 text-center text-xs sub-text">No accepted requests yet.</div>`;
+      } else {
+        acceptedList.forEach(r => {
+          accGrid.innerHTML += `
+            <div class="app-card rounded-3xl p-4 space-y-1.5 text-xs border border-emerald-500 bg-emerald-500/5">
+              <div class="flex items-center justify-between">
+                <h4 class="font-extrabold text-sm text-emerald-500">🟢 Available — ${r.toName}</h4>
+                <span class="font-bold">${r.reqDate} • ${r.reqTime}</span>
+              </div>
+              <p><strong>Role & Gear:</strong> ${r.reqType} • ${r.cameraModel || r.toCameras || '-'}</p>
+              <p><strong>Location:</strong> ${r.reqVillage}, ${r.reqTown}, ${r.reqDistrict}, ${r.reqState}</p>
+              <p><strong>Worker Phone:</strong> ${r.toMobile || '-'} | <strong>Worker WhatsApp:</strong> ${r.toWhatsapp || r.toMobile || '-'}</p>
+              <p><strong>Requester Contact:</strong> ${r.fromName} — Phone: ${r.fromMobile} | WhatsApp: ${r.fromWhatsapp || r.fromMobile}</p>
+            </div>`;
+        });
+      }
     };
 
-    // OPTION 2: REGISTER AS CREW + WHATSAPP + WORK VILLAGE + DATES
+    window.acceptIncomingRequest = async function(reqId) {
+      await update(ref(db, 'requests/' + reqId), { status: 'Accepted' });
+      showToast('Request Accepted! Details added to Available.');
+    };
+
+    // OPTION 2: CREW REGISTRATION & AVAILABILITY
     window.openSecondOptionRegisterModal = function() {
       if (!currentUser) return;
       document.getElementById('secRoleSelect').value = currentUser.role || 'Helpers';
@@ -1196,7 +1318,6 @@
     window.saveSecondOptionCrewProfile = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
-
       const mode = document.getElementById('secAvailMode').value;
       const singleDate = document.getElementById('secSingleDate').value;
       const multiRaw = document.getElementById('secMultiDates').value;
@@ -1223,13 +1344,18 @@
       await update(ref(db, 'users/' + currentUser.id), updatedFields);
       closeModal('modalSecondOptionCrew');
       renderTopNav();
-      showToast('WhatsApp, Location & Availability Saved!');
+      showToast('Profile & Availability Saved!');
     };
 
+    function showOnlySection(sectionId) {
+      ['homeSquareView', 'resultsWorkspaceView', 'requestsInboxView'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== sectionId);
+      });
+      document.getElementById('btnHomeBack').classList.toggle('hidden', sectionId === 'homeSquareView');
+    }
+
     window.goHome = function() {
-      document.getElementById('homeSquareView').classList.remove('hidden');
-      document.getElementById('resultsWorkspaceView').classList.add('hidden');
-      document.getElementById('btnHomeBack').classList.add('hidden');
+      showOnlySection('homeSquareView');
     };
 
     window.openLeftDrawer = function() {

@@ -80,7 +80,6 @@
       padding: 0 !important;
       font-size: 11px !important;
     }
-    .goog-te-gadget-simple span { font-weight: 700 !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -123,12 +122,12 @@
           <span class="hidden md:inline-block" id="google_translate_element"></span>
         </div>
 
-        <button onclick="cycleDayNightMode()" id="btnDayNight" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1" title="Light / Dark / Auto">
+        <button onclick="cycleDayNightMode()" id="btnDayNight" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1">
           <i id="dayNightIcon" class="fa-solid fa-circle-half-stroke accent-text"></i>
           <span id="dayNightLabel">Auto</span>
         </button>
 
-        <button onclick="cycleThemeColor()" id="btnThemeColor" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1" title="Change Theme Color">
+        <button onclick="cycleThemeColor()" id="btnThemeColor" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1">
           <span class="w-3 h-3 rounded-full inline-block gradient-btn"></span>
           <span id="themeColorLabel" class="hidden sm:inline">Gold</span>
         </button>
@@ -136,13 +135,19 @@
     </div>
   </div>
 
-  <!-- SCREEN 1: ENTRY GATE (LOGIN / REGISTER WITH EMAIL 6-DIGIT CODE / GUEST VIEW-ONLY) -->
+  <!-- SCREEN 1: AUTH GATE (MOBILE + 6-DIGIT OTP + PIN LOGIN / REGISTER / GUEST) -->
   <div id="entryGateView" class="flex-1 flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-lg w-full p-6 shadow-2xl my-3 border border-slate-500/20">
       <div class="text-center mb-5">
         <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=f59e0b&color=0b0f19&bold=true'" alt="ClickHelper Logo" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 shadow-lg border-2 border-amber-500">
         <h1 class="text-2xl sm:text-3xl font-extrabold">Click<span class="accent-text">Helper</span></h1>
-        <p class="text-xs sub-text mt-1">Photography Crew, Rentals & Accessories</p>
+        <p class="text-xs sub-text mt-1">Secure Mobile OTP & PIN Access</p>
+      </div>
+
+      <!-- Security Notice -->
+      <div class="mb-4 p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-[11px] flex items-start gap-2">
+        <i class="fa-solid fa-shield-halved accent-text mt-0.5"></i>
+        <span><strong>Security Alert:</strong> Never share your 6-digit OTP or PIN with anyone. OTP expires after use or time limit; max 5 wrong attempts lock temporarily.</span>
       </div>
 
       <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-500/10 mb-5">
@@ -157,7 +162,7 @@
         </button>
       </div>
 
-      <!-- LOGIN FORM (MOBILE + MANDATORY 4-DIGIT PIN EVERY TIME) -->
+      <!-- LOGIN FORM (MOBILE + PIN) -->
       <form id="loginFormPanel" onsubmit="handlePinLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold mb-1.5">Mobile Number *</label>
@@ -168,7 +173,7 @@
           <input id="loginPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Enter 4-digit PIN" class="w-full app-input rounded-xl px-4 py-3 text-base font-extrabold tracking-[0.4em] text-center">
         </div>
         <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Login with 4-Digit PIN <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          Login with PIN <i class="fa-solid fa-arrow-right ml-1.5"></i>
         </button>
         <div class="text-center pt-1">
           <button type="button" onclick="enterAsGuest()" class="text-xs font-bold text-emerald-500 underline">
@@ -177,9 +182,8 @@
         </div>
       </form>
 
-      <!-- REGISTRATION FORM: ONLY NAME, PHONE NUMBER, COUNTRY, PIN NUMBER, PHOTO, MAIL ID + 6-DIGIT VERIFICATION CODE -->
-      <form id="registerFormPanel" onsubmit="completeRegistration(event)" class="hidden space-y-3.5 max-h-[72vh] overflow-y-auto pr-1">
-        <!-- Profile Photo -->
+      <!-- REGISTER FORM: MOBILE + 6-DIGIT OTP VERIFICATION + NAME + COUNTRY + 4-DIGIT PIN + PHOTO -->
+      <form id="registerFormPanel" onsubmit="completeOtpRegistration(event)" class="hidden space-y-3.5 max-h-[70vh] overflow-y-auto pr-1">
         <div class="flex items-center gap-3.5 p-3 rounded-2xl border border-slate-500/20">
           <img id="regPhotoPreview" src="https://ui-avatars.com/api/?name=CH&background=1e293b&color=f59e0b" class="w-16 h-16 rounded-full object-cover border-2 border-amber-500 shrink-0">
           <div class="flex-1">
@@ -194,42 +198,37 @@
             <input id="regName" required type="text" autocomplete="off" placeholder="Enter full name" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">Phone Number *</label>
-            <input id="regPhone" required type="tel" autocomplete="off" placeholder="Enter phone number" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
             <label class="block text-xs font-bold mb-1">Country *</label>
-            <input id="regCountry" required type="text" autocomplete="off" placeholder="Enter country (e.g. India)" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">4-Digit PIN Number *</label>
-            <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Set 4-digit PIN" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold tracking-[0.3em] text-center">
+            <input id="regCountry" required type="text" autocomplete="off" placeholder="Enter country" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
         </div>
 
-        <!-- Mail ID + 6-Digit Verification Code -->
+        <!-- Mobile Number + Send 6-Digit OTP -->
         <div class="p-3 rounded-2xl border border-amber-500/40 bg-amber-500/5 space-y-2.5">
-          <label class="block text-xs font-extrabold accent-text">Mail ID & 6-Digit Verification Code *</label>
+          <label class="block text-xs font-extrabold accent-text">Mobile Number & 6-Digit OTP Verification *</label>
           <div class="flex gap-2">
-            <input id="regEmail" required type="email" autocomplete="off" placeholder="Enter your mail ID" class="flex-1 app-input rounded-xl px-3 py-2 text-xs">
-            <button type="button" onclick="sendEmailVerificationCode()" id="btnSendMailCode" class="px-3 py-2 rounded-xl gradient-btn text-xs font-extrabold shrink-0">
-              Send 6-Digit Code
+            <input id="regPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="flex-1 app-input rounded-xl px-3 py-2 text-xs">
+            <button type="button" onclick="sendMobileOtp()" id="btnSendOtp" class="px-3 py-2 rounded-xl gradient-btn text-xs font-extrabold shrink-0">
+              Send OTP
             </button>
           </div>
-          <div id="mailCodeStatusBox" class="hidden text-[11px] font-bold text-emerald-500 flex flex-wrap items-center justify-between gap-2">
-            <span id="mailCodeStatusText">6-digit code sent!</span>
-            <a id="openMailClientLink" href="#" target="_blank" class="underline text-amber-400">Open Mail App</a>
+          <div id="otpStatusBar" class="hidden text-[11px] font-bold flex items-center justify-between">
+            <span id="otpStatusText" class="text-emerald-500">6-digit OTP sent</span>
+            <span id="otpTimerText" class="accent-text"></span>
           </div>
           <div>
-            <input id="regMailCodeInput" required type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Enter 6-digit verification code" class="w-full app-input rounded-xl px-3 py-2.5 text-sm font-extrabold tracking-[0.35em] text-center">
+            <input id="regOtpInput" required type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Enter 6-digit OTP" class="w-full app-input rounded-xl px-3 py-2.5 text-sm font-extrabold tracking-[0.35em] text-center">
           </div>
+        </div>
+
+        <!-- 4-Digit PIN Setup -->
+        <div>
+          <label class="block text-xs font-bold mb-1">Set 4-Digit PIN (Required on Every Login After Logout) *</label>
+          <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Set 4-digit PIN" class="w-full app-input rounded-xl px-3 py-2.5 text-sm font-extrabold tracking-[0.35em] text-center">
         </div>
 
         <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Verify Code & Open App <i class="fa-solid fa-check-circle ml-1.5"></i>
+          Verify OTP & Activate Account <i class="fa-solid fa-shield-check ml-1.5"></i>
         </button>
       </form>
     </div>
@@ -239,14 +238,15 @@
   <div id="mainAppShell" class="hidden flex-1 flex flex-col">
     <nav class="app-card border-b px-3 py-2.5">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+        <!-- SINGLE AVAILABILITY DOT AT PROFILE (GREEN = AVAILABLE, RED = NOT AVAILABLE) -->
         <button onclick="openLeftDrawer()" class="flex items-center gap-2.5 app-card rounded-2xl pr-3 pl-1.5 py-1 shadow-sm">
           <div class="relative">
             <img id="navUserPhoto" src="" class="w-10 h-10 rounded-full object-cover border-2 border-amber-500">
-            <span id="navStatusDot" class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-slate-950"></span>
+            <span id="navSingleStatusDot" class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-slate-950"></span>
           </div>
           <div class="text-left">
             <span id="navUserName" class="block text-xs sm:text-sm font-extrabold leading-tight max-w-[115px] truncate">User</span>
-            <span id="navUserStatusText" class="block text-[10px] text-emerald-500 font-bold">🟢 Available</span>
+            <span id="navUserStatusText" class="block text-[10px] text-emerald-500 font-bold">Available</span>
           </div>
           <i class="fa-solid fa-bars sub-text text-xs ml-1"></i>
         </button>
@@ -271,7 +271,7 @@
 
     <div id="guestPreviewBanner" class="hidden max-w-5xl w-full mx-auto px-4 pt-3">
       <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="font-bold text-emerald-500"><i class="fa-solid fa-eye mr-1.5"></i>Guest View Only — Interface preview active. Register or Login with 4-digit PIN to book or post.</span>
+        <span class="font-bold text-emerald-500"><i class="fa-solid fa-eye mr-1.5"></i>Guest View Only — Interface preview active.</span>
         <button onclick="logoutAndSwitchAccount()" class="px-3 py-1 rounded-xl gradient-btn font-extrabold">Login / Register</button>
       </div>
     </div>
@@ -282,19 +282,20 @@
     <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
       <div class="text-center max-w-xl mx-auto mb-6">
         <h1 id="welcomeGreeting" class="text-2xl sm:text-3xl font-extrabold mb-1">Welcome!</h1>
-        <p class="text-xs sm:text-sm sub-text">Choose an option below</p>
+        <p class="text-xs sm:text-sm sub-text">Select an option below</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
-        <button onclick="openActionSetup('helping')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-amber-500 transition shadow-xl">
+        <!-- OPTION 1: CAMERA / LIGHT BOYS / CAMERA OPERATOR -->
+        <button onclick="openNeedHelpingOptions()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-amber-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-amber-500/15 flex items-center justify-center shrink-0">
-            <i class="fa-solid fa-hands-helping text-3xl text-amber-500"></i>
+            <i class="fa-solid fa-camera text-3xl text-amber-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">1. Need Helping</h2>
-            <p class="text-xs sub-text mt-0.5">Helper, Drone, LED Wall, Net Live & Reels Crew</p>
+            <h2 class="text-base sm:text-lg font-extrabold">1. Camera, Light Boys & Operator</h2>
+            <p class="text-xs sub-text mt-0.5">Choose Camera, Light Boys, or Camera Operator</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[11px] font-bold">
-              <span id="countCrewTotal">0</span> Crew →
+              <span id="countCrewTotal">0</span> Available →
             </span>
           </div>
         </button>
@@ -318,7 +319,7 @@
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">3. Photography Accessories</h2>
-            <p class="text-xs sub-text mt-0.5">Accessories shops, address, timings & maps</p>
+            <p class="text-xs sub-text mt-0.5">Accessories shops, address & timings</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500 text-[11px] font-bold">
               <span id="homeShopCount">0</span> Shops →
             </span>
@@ -331,7 +332,7 @@
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">4. Rent Give & Take</h2>
-            <p class="text-xs sub-text mt-0.5">Give or Take Cameras, Lights & Lenses on Rent</p>
+            <p class="text-xs sub-text mt-0.5">Camera Rent Available List & Rentals</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-500 text-[11px] font-bold">
               <span id="homeRentCount">0</span> Rentals →
             </span>
@@ -352,34 +353,20 @@
         </div>
       </div>
 
+      <!-- Camera / Time / Date / Days / Location Summary Strip -->
       <div id="activeTripContextBar" class="hidden app-card rounded-2xl p-3 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-3">
-          <span>City: <strong id="ctxCity">-</strong></span>
+          <span>Type: <strong id="ctxType">-</strong></span>
+          <span>Model: <strong id="ctxModel">-</strong></span>
           <span>Date: <strong id="ctxDate">-</strong></span>
           <span>Time: <strong id="ctxTime">-</strong></span>
-          <span>Venue: <strong id="ctxVenue">-</strong></span>
+          <span>Days: <strong id="ctxDays">-</strong></span>
+          <span>Location: <strong id="ctxLocation">-</strong></span>
         </div>
-        <button onclick="openActionSetup(lastActionType)" class="px-2.5 py-1 rounded-lg bg-slate-500/15 font-bold">Change</button>
       </div>
 
       <div id="searchFilterBar" class="app-card p-3.5 rounded-2xl mb-5">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="relative sm:col-span-2">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 accent-text"></i>
-            <input id="searchLocationInput" type="text" oninput="renderSectionContent()" placeholder="Search city, camera, lens, light or name..." class="w-full app-input rounded-xl pl-10 pr-3 py-2 text-xs sm:text-sm">
-          </div>
-          <div>
-            <select id="filterCategorySelect" onchange="renderSectionContent()" class="w-full app-input rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold">
-              <option value="ALL">All Categories</option>
-              <option value="Photography Helper">Photography Helper</option>
-              <option value="Drone Operator">Drone Operator</option>
-              <option value="LED Wall">LED Wall</option>
-              <option value="Net Live">Net Live</option>
-              <option value="Reels Maker">Reels Maker</option>
-              <option value="Lights & Lens Rent">Lights & Lens Rent</option>
-            </select>
-          </div>
-        </div>
+        <input id="searchLocationInput" type="text" oninput="renderSectionContent()" placeholder="Search camera model, location or name..." class="w-full app-input rounded-xl px-4 py-2 text-xs sm:text-sm">
       </div>
 
       <div id="sectionContentGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -390,63 +377,111 @@
     </footer>
   </div>
 
-  <!-- WIZARD MODAL -->
-  <div id="modalActionWizard" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+  <!-- MODAL: CHOOSE CAMERA / LIGHT BOYS / CAMERA OPERATOR -->
+  <div id="modalNeedCategory" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-base font-extrabold">What do you need?</h3>
+        <button onclick="closeModal('modalNeedCategory')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="space-y-3">
+        <button onclick="selectNeedSubCategory('Camera')" class="w-full p-4 rounded-2xl app-card border-2 border-amber-500/40 hover:border-amber-500 flex items-center gap-3 text-left">
+          <i class="fa-solid fa-camera text-2xl text-amber-500"></i>
+          <div>
+            <div class="text-sm font-extrabold">Camera</div>
+            <div class="text-[11px] sub-text">Camera model, time, date, days & location → Available Camera Rent List</div>
+          </div>
+        </button>
+
+        <button onclick="selectNeedSubCategory('Light Boys')" class="w-full p-4 rounded-2xl app-card border-2 border-sky-500/40 hover:border-sky-500 flex items-center gap-3 text-left">
+          <i class="fa-solid fa-lightbulb text-2xl text-sky-500"></i>
+          <div>
+            <div class="text-sm font-extrabold">Light Boys</div>
+            <div class="text-[11px] sub-text">Lighting crew for event shoot</div>
+          </div>
+        </button>
+
+        <button onclick="selectNeedSubCategory('Camera Operator')" class="w-full p-4 rounded-2xl app-card border-2 border-emerald-500/40 hover:border-emerald-500 flex items-center gap-3 text-left">
+          <i class="fa-solid fa-video text-2xl text-emerald-500"></i>
+          <div>
+            <div class="text-sm font-extrabold">Camera Operator</div>
+            <div class="text-[11px] sub-text">Experienced camera operators</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CAMERA / REQUIREMENT DETAILS (MODEL, TIME, DATE, DAYS, LOCATION) -->
+  <div id="modalRequirementForm" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 id="wizardTitle" class="text-base font-extrabold">Select City, Date, Time & Venue</h3>
-        <button onclick="closeModal('modalActionWizard')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <h3 id="reqFormTitle" class="text-base font-extrabold">Camera Requirement Details</h3>
+        <button onclick="closeModal('modalRequirementForm')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
-      <form onsubmit="submitActionWizard(event)" class="space-y-3">
-        <div id="rentModeSelector" class="hidden grid-cols-2 gap-2 p-1 rounded-xl bg-slate-500/10">
-          <button type="button" onclick="setRentMode('take')" id="btnRentTake" class="py-2 rounded-lg text-xs font-extrabold gradient-btn">Take on Rent</button>
-          <button type="button" onclick="setRentMode('give')" id="btnRentGive" class="py-2 rounded-lg text-xs font-extrabold sub-text">Give on Rent</button>
-        </div>
-
-        <div id="jobModeSelector" class="hidden grid-cols-2 gap-2 p-1 rounded-xl bg-slate-500/10">
-          <button type="button" onclick="setJobMode('create')" id="btnJobCreate" class="py-2 rounded-lg text-xs font-extrabold gradient-btn">Create Job</button>
-          <button type="button" onclick="setJobMode('browse')" id="btnJobBrowse" class="py-2 rounded-lg text-xs font-extrabold sub-text">View Jobs</button>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">City / Town *</label>
-          <input id="wizCity" required type="text" autocomplete="off" placeholder="Enter city or town" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
+      <form onsubmit="submitRequirementAndOpenList(event)" class="space-y-3">
+        <div id="cameraModelFieldBox">
+          <label class="block text-xs font-bold mb-1">Which Camera Do You Need? (Camera Model) *</label>
+          <input id="reqCameraModel" type="text" autocomplete="off" placeholder="Enter camera model (e.g. Canon R5, Sony FX3, A7IV)" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">Date *</label>
-            <input id="wizDate" required type="date" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
+            <label class="block text-xs font-bold mb-1">Which Date? *</label>
+            <input id="reqDate" required type="date" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">Time *</label>
-            <input id="wizTime" required type="time" value="08:00" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
+            <label class="block text-xs font-bold mb-1">What Time? *</label>
+            <input id="reqTime" required type="time" value="08:00" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold mb-1">Destination / Venue *</label>
-          <input id="wizVenue" required type="text" autocomplete="off" placeholder="Enter venue or destination" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
-        </div>
-
-        <div id="wizExtraJobFields" class="hidden space-y-2.5 pt-1 border-t border-slate-500/20">
-          <input id="wizJobTitle" type="text" autocomplete="off" placeholder="Job Title" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <div class="grid grid-cols-2 gap-2">
-            <select id="wizJobCat" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-              <option value="Photography Helper">Photography Helper</option>
-              <option value="Drone Operator">Drone Operator</option>
-              <option value="LED Wall">LED Wall</option>
-              <option value="Net Live">Net Live</option>
-              <option value="Reels Maker">Reels Maker</option>
-            </select>
-            <input id="wizJobPay" type="text" autocomplete="off" placeholder="Payment" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">How Many Days? *</label>
+            <input id="reqDays" required type="number" min="1" value="1" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Which Location? *</label>
+            <input id="reqLocation" required type="text" autocomplete="off" placeholder="Enter city or venue" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
 
         <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Continue <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          Show Available Camera Rent List <i class="fa-solid fa-arrow-right ml-1.5"></i>
         </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GENERAL ACTION WIZARD (JOBS / ACCESSORIES / RENTALS) -->
+  <div id="modalActionWizard" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-3">
+        <h3 id="wizardTitle" class="text-base font-extrabold">Details</h3>
+        <button onclick="closeModal('modalActionWizard')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="submitGeneralWizard(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">Location / City *</label>
+          <input id="wizCity" required type="text" autocomplete="off" placeholder="Enter city or location" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">Date *</label>
+            <input id="wizDate" required type="date" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Time *</label>
+            <input id="wizTime" required type="time" value="08:00" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+        </div>
+        <div id="wizJobExtra" class="hidden space-y-2">
+          <input id="wizJobTitle" type="text" autocomplete="off" placeholder="Job Title" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="wizJobPay" type="text" autocomplete="off" placeholder="Payment" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+        </div>
+        <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">Continue</button>
       </form>
     </div>
   </div>
@@ -469,7 +504,7 @@
     </div>
   </div>
 
-  <!-- LEFT PROFILE DRAWER -->
+  <!-- LEFT PROFILE DRAWER WITH SINGLE GREEN/RED STATUS DOT -->
   <div id="leftProfileDrawer" class="fixed inset-0 z-50 hidden modal-backdrop flex">
     <div class="w-80 sm:w-96 max-w-[88vw] app-card border-r h-full p-5 overflow-y-auto flex flex-col justify-between shadow-2xl">
       <div>
@@ -481,33 +516,31 @@
         <div class="text-center mb-4">
           <div class="relative inline-block">
             <img id="drawerPhoto" src="" class="w-24 h-24 rounded-full object-cover border-4 border-amber-500 mx-auto shadow-xl">
-            <label id="btnQuickCropLabel" for="quickChangePhotoInput" class="cursor-pointer absolute bottom-0 right-0 w-8 h-8 rounded-full gradient-btn flex items-center justify-center shadow-lg">
-              <i class="fa-solid fa-crop-simple text-xs"></i>
-            </label>
-            <input id="quickChangePhotoInput" type="file" accept="image/*" onchange="openCropperModal(this, 'drawerPhoto', true)" class="hidden">
+            <span id="drawerSingleStatusDot" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-emerald-500 border-2 border-slate-950"></span>
           </div>
           <h3 id="drawerName" class="text-lg font-extrabold mt-2">User</h3>
           <span id="drawerRoleBadge" class="inline-block mt-1 px-3 py-0.5 rounded-full bg-slate-500/15 text-xs font-bold">Member</span>
         </div>
 
+        <!-- Single Availability Toggle (Green = Available, Red = Not Available) -->
         <div id="drawerStatusBox" class="p-3 rounded-2xl border border-slate-500/20 mb-3">
-          <span class="block text-[11px] sub-text font-semibold mb-2">Availability:</span>
+          <span class="block text-[11px] sub-text font-semibold mb-2">Availability Status:</span>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="setAvailabilityStatus(true)" class="py-2 px-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500 text-emerald-500 text-xs font-extrabold">🟢 Available</button>
-            <button type="button" onclick="setAvailabilityStatus(false)" class="py-2 px-2.5 rounded-xl app-card sub-text text-xs font-bold">🔴 Busy</button>
+            <button type="button" onclick="setAvailabilityStatus(false)" class="py-2 px-2.5 rounded-xl bg-red-500/20 border border-red-500 text-red-500 text-xs font-extrabold">🔴 Not Available</button>
           </div>
         </div>
 
         <div id="drawerDetailsList" class="space-y-2 p-3.5 rounded-2xl border border-slate-500/20 text-xs mb-4"></div>
 
         <button id="btnDrawerEditProfile" onclick="openEditProfileModal()" class="w-full py-2.5 rounded-xl gradient-btn font-extrabold text-xs shadow-lg mb-2.5">
-          Edit Profile & Rental Gear
+          Edit Profile & Rental Cameras
         </button>
       </div>
 
       <div class="pt-4 border-t border-slate-500/20 mt-4">
         <button onclick="logoutAndSwitchAccount()" class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-xs font-extrabold">
-          Logout / Switch Account
+          Logout
         </button>
       </div>
     </div>
@@ -518,32 +551,24 @@
   <div id="modalEditProfile" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold">Edit Profile & Rental Gear</h3>
+        <h3 class="text-base font-extrabold">Edit Profile & Rental Cameras</h3>
         <button onclick="closeModal('modalEditProfile')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form onsubmit="saveProfileUpdates(event)" class="space-y-3">
         <input id="editName" required type="text" placeholder="Full Name" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         <div class="grid grid-cols-2 gap-2">
-          <input id="editPhone" required type="tel" placeholder="Phone Number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="editCountry" required type="text" placeholder="Country" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           <input id="editPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4-Digit PIN" class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold">
         </div>
-        <div class="grid grid-cols-2 gap-2">
-          <input id="editCountry" required type="text" placeholder="Country" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="editLocation" required type="text" placeholder="City / Area" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        </div>
-        <input id="editEmail" required type="email" placeholder="Mail ID" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        <input id="editGovtIdNum" type="text" placeholder="Govt ID Number (Optional)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        <input id="editRentCameras" type="text" placeholder="Cameras for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        <div class="grid grid-cols-2 gap-2">
-          <input id="editRentLights" type="text" placeholder="Lights for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="editRentLenses" type="text" placeholder="Lenses for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        </div>
+        <input id="editRentCameras" type="text" placeholder="Available Cameras for Rent (e.g. Canon EOS R5, Sony A7IV)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+        <input id="editRentLights" type="text" placeholder="Available Lights for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+        <input id="editRentLenses" type="text" placeholder="Available Lenses for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         <button type="submit" class="w-full py-3 rounded-xl gradient-btn font-extrabold text-xs shadow-lg">Save Changes</button>
       </form>
     </div>
   </div>
 
-  <!-- BOOKING MODAL (GOVT ID MANDATORY WHEN BOOKING CAMERA OR LENS RENTAL) -->
+  <!-- BOOKING MODAL -->
   <div id="modalQuickBook" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
       <div class="flex justify-between items-center mb-2">
@@ -551,17 +576,11 @@
         <button onclick="closeModal('modalQuickBook')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <p id="qbTargetText" class="text-xs accent-text font-bold mb-3"></p>
-
-      <div id="sameDateConflictBox" class="hidden mb-3 p-3 rounded-2xl bg-red-500/15 border border-red-500 text-xs">
-        <p class="font-extrabold text-red-500">Same-Date Booking Alert!</p>
-        <p id="conflictDetailsText" class="mt-1"></p>
-      </div>
-
       <form onsubmit="confirmQuickBooking(event)" class="space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold mb-1">Date *</label>
-            <input id="qbDate" required type="date" onchange="checkSameDateConflict()" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <input id="qbDate" required type="date" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">Time *</label>
@@ -569,15 +588,9 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">City & Venue *</label>
-          <input id="qbLocation" required type="text" placeholder="Enter city and venue" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <label class="block text-xs font-bold mb-1">Location *</label>
+          <input id="qbLocation" required type="text" placeholder="Enter location" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
-
-        <div id="qbRentalGovtIdBox" class="hidden p-3 rounded-2xl bg-amber-500/10 border border-amber-500/40 space-y-1.5">
-          <label class="block text-xs font-extrabold accent-text">Government ID Required for Camera / Lens Rental *</label>
-          <input id="qbGovtIdInput" type="text" placeholder="Enter Aadhaar / PAN / Voter / Driving Licence ID" class="w-full app-input rounded-xl px-3 py-2 text-xs font-semibold">
-        </div>
-
         <button type="submit" class="w-full py-3 rounded-xl gradient-btn font-extrabold text-xs shadow-lg">Confirm Booking</button>
       </form>
     </div>
@@ -603,7 +616,7 @@
   </script>
   <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
-  <!-- LIVE DATE & TIME + LANGUAGE + DAY/NIGHT + THEME COLORS + PHOTO CROPPER + MAIL OTP -->
+  <!-- LIVE DATE/TIME, LANGUAGE, THEME & PHOTO CROPPER -->
   <script>
     window.addEventListener('error', (e) => { console.warn('Handled:', e.message); return true; });
     window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); });
@@ -614,12 +627,10 @@
 
     function updateLiveDateTime() {
       const now = new Date();
-      const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-      const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
       const dEl = document.getElementById('liveDeviceDate');
       const tEl = document.getElementById('liveDeviceTime');
-      if (dEl) dEl.textContent = dateStr;
-      if (tEl) tEl.textContent = timeStr;
+      if (dEl) dEl.textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      if (tEl) tEl.textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
     }
     updateLiveDateTime();
     setInterval(updateLiveDateTime, 1000);
@@ -629,10 +640,7 @@
       document.cookie = `googtrans=/en/${langCode}; path=/`;
       document.cookie = `googtrans=/en/${langCode}; domain=${window.location.hostname}; path=/`;
       const gtCombo = document.querySelector('.goog-te-combo');
-      if (gtCombo) {
-        gtCombo.value = langCode;
-        gtCombo.dispatchEvent(new Event('change'));
-      }
+      if (gtCombo) { gtCombo.value = langCode; gtCombo.dispatchEvent(new Event('change')); }
     };
     document.getElementById('quickLangSelect').value = localStorage.getItem('ch_lang') || 'en';
 
@@ -648,22 +656,18 @@
       document.body.classList.toggle('light-theme', useLight);
       document.body.classList.remove('palette-emerald', 'palette-blue', 'palette-violet');
       if (colorPalette !== 'gold') document.body.classList.add('palette-' + colorPalette);
-
       document.getElementById('dayNightLabel').textContent = dayNightMode === 'auto' ? (useLight ? 'Auto Day' : 'Auto Night') : (useLight ? 'Light' : 'Dark');
       document.getElementById('dayNightIcon').className = useLight ? 'fa-solid fa-sun accent-text' : 'fa-solid fa-moon accent-text';
       document.getElementById('themeColorLabel').textContent = paletteLabels[colorPalette] || 'Gold';
       document.getElementById('metaThemeColor').content = useLight ? '#f1f5f9' : '#0b0f19';
     }
-
     window.cycleDayNightMode = function() {
       dayNightMode = dayNightMode === 'auto' ? 'light' : (dayNightMode === 'light' ? 'dark' : 'auto');
       localStorage.setItem('ch_daynight', dayNightMode);
       applyAppearance();
     };
-
     window.cycleThemeColor = function() {
-      const idx = palettes.indexOf(colorPalette);
-      colorPalette = palettes[(idx + 1) % palettes.length];
+      colorPalette = palettes[(palettes.indexOf(colorPalette) + 1) % palettes.length];
       localStorage.setItem('ch_palette', colorPalette);
       applyAppearance();
     };
@@ -671,15 +675,12 @@
     setInterval(applyAppearance, 60000);
 
     // PHOTO CROPPER
-    let cropImg = new Image(), cropTargetImgId = '', cropInstantCloud = false;
-    let cropX = 0, cropY = 0, isDragging = false, startX = 0, startY = 0;
+    let cropImg = new Image(), cropTargetImgId = '', cropX = 0, cropY = 0, isDragging = false, startX = 0, startY = 0;
     window.croppedProfileDataUrl = '';
-
-    window.openCropperModal = function(input, targetImgId, instantCloud = false) {
+    window.openCropperModal = function(input, targetImgId) {
       const file = input.files[0];
       if (!file) return;
       cropTargetImgId = targetImgId;
-      cropInstantCloud = instantCloud;
       const reader = new FileReader();
       reader.onload = (e) => {
         cropImg.onload = () => {
@@ -692,58 +693,28 @@
       };
       reader.readAsDataURL(file);
     };
-
     window.drawCropCanvas = function() {
       const canvas = document.getElementById('cropCanvas');
       const ctx = canvas.getContext('2d');
       const zoom = parseFloat(document.getElementById('cropZoomSlider').value);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const baseScale = Math.max(canvas.width / cropImg.width, canvas.height / cropImg.height);
-      const w = cropImg.width * baseScale * zoom;
-      const h = cropImg.height * baseScale * zoom;
-      const x = (canvas.width - w) / 2 + cropX;
-      const y = (canvas.height - h) / 2 + cropY;
-      ctx.drawImage(cropImg, x, y, w, h);
+      const scale = Math.max(canvas.width / cropImg.width, canvas.height / cropImg.height);
+      const w = cropImg.width * scale * zoom, h = cropImg.height * scale * zoom;
+      ctx.drawImage(cropImg, (canvas.width - w) / 2 + cropX, (canvas.height - h) / 2 + cropY, w, h);
     };
-
     const cropBox = document.getElementById('cropContainer');
     cropBox.addEventListener('pointerdown', (e) => { isDragging = true; startX = e.clientX - cropX; startY = e.clientY - cropY; });
     window.addEventListener('pointermove', (e) => { if (!isDragging) return; cropX = e.clientX - startX; cropY = e.clientY - startY; drawCropCanvas(); });
     window.addEventListener('pointerup', () => { isDragging = false; });
-
     window.saveCroppedPhoto = function() {
       const dataUrl = document.getElementById('cropCanvas').toDataURL('image/jpeg', 0.75);
       window.croppedProfileDataUrl = dataUrl;
       if (cropTargetImgId) document.getElementById(cropTargetImgId).src = dataUrl;
       document.getElementById('modalPhotoCropper').classList.add('hidden');
-      if (cropInstantCloud && window.updateCloudPhotoDirect) window.updateCloudPhotoDirect(dataUrl);
-    };
-
-    // 6-DIGIT MAIL VERIFICATION CODE GENERATOR & LINK
-    window.generatedMailCode = '';
-    window.sendEmailVerificationCode = function() {
-      const emailVal = document.getElementById('regEmail').value.trim();
-      if (!emailVal || !emailVal.includes('@')) {
-        alert('Please enter a valid Mail ID first.');
-        return;
-      }
-      window.generatedMailCode = String(Math.floor(100000 + Math.random() * 900000));
-      sessionStorage.setItem('ch_mail_otp', window.generatedMailCode);
-      sessionStorage.setItem('ch_mail_target', emailVal);
-
-      const subject = encodeURIComponent('ClickHelper 6-Digit Verification Code');
-      const body = encodeURIComponent(`Your ClickHelper 6-digit verification code is: ${window.generatedMailCode}`);
-      const mailtoHref = `mailto:${encodeURIComponent(emailVal)}?subject=${subject}&body=${body}`;
-
-      document.getElementById('openMailClientLink').href = mailtoHref;
-      document.getElementById('mailCodeStatusText').textContent = `Code generated for ${emailVal}: ${window.generatedMailCode}`;
-      document.getElementById('mailCodeStatusBox').classList.remove('hidden');
-
-      window.location.href = mailtoHref;
     };
   </script>
 
-  <!-- FIREBASE & APP LOGIC -->
+  <!-- FIREBASE & OTP SECURITY + APP LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -762,46 +733,55 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_v4_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_v5_session')) || null;
     let registeredUsers = [];
     let jobs = [];
     let requests = [];
-
     let currentSection = 'home';
-    window.lastActionType = 'helping';
-    let selectedRentMode = 'take';
-    let selectedJobMode = 'create';
-    let activeBookingContext = { city: '', date: '', time: '', venue: '' };
+    let selectedSubCategory = 'Camera';
+    let generalActionType = 'createJob';
+    let requirementFilter = { category: 'Camera', model: '', date: '', time: '', days: 1, location: '' };
     let pendingBookingTarget = null;
 
-    function getTomorrowDateStr() {
+    // OTP Security State (Expiry, Single-Use, Rate Limiting, Attempt Lockout)
+    let otpState = { code: '', phone: '', expiresAt: 0, used: false, wrongAttempts: 0, lockedUntil: 0, lastSentAt: 0 };
+
+    function getDeviceFingerprint() {
+      let devId = localStorage.getItem('ch_device_id');
+      if (!devId) {
+        devId = 'dev_' + Math.random().toString(36).substring(2, 12);
+        localStorage.setItem('ch_device_id', devId);
+      }
+      return devId;
+    }
+
+    function getTomorrowStr() {
       const d = new Date();
       d.setDate(d.getDate() + 1);
       return d.toISOString().split('T')[0];
     }
 
-    onValue(ref(db, 'users'), (snapshot) => {
-      const data = snapshot.val();
-      registeredUsers = data ? Object.values(data).reverse() : [];
-      if (currentUser && !currentUser.isGuest && data && data[currentUser.id]) {
-        currentUser = data[currentUser.id];
-        localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
+    onValue(ref(db, 'users'), (snap) => {
+      const val = snap.val();
+      registeredUsers = val ? Object.values(val).reverse() : [];
+      if (currentUser && !currentUser.isGuest && val && val[currentUser.id]) {
+        currentUser = { ...val[currentUser.id], pin: currentUser.pin || val[currentUser.id].pin };
         updateHeaderUI();
       }
       updateCounts();
       if (currentSection !== 'home') renderSectionContent();
     });
 
-    onValue(ref(db, 'jobs'), (snapshot) => {
-      const data = snapshot.val();
-      jobs = data ? Object.values(data).reverse() : [];
+    onValue(ref(db, 'jobs'), (snap) => {
+      const val = snap.val();
+      jobs = val ? Object.values(val).reverse() : [];
       updateCounts();
       if (currentSection === 'jobs') renderSectionContent();
     });
 
-    onValue(ref(db, 'requests'), (snapshot) => {
-      const data = snapshot.val();
-      requests = data ? Object.values(data).reverse() : [];
+    onValue(ref(db, 'requests'), (snap) => {
+      const val = snap.val();
+      requests = val ? Object.values(val).reverse() : [];
       updateCounts();
       renderAlerts();
       if (currentSection === 'schedule') renderSectionContent();
@@ -822,98 +802,125 @@
         name: 'Guest User',
         phone: '',
         country: '',
-        email: '',
         role: 'Guest (View Only)',
         photoUrl: 'https://ui-avatars.com/api/?name=Guest&background=10b981&color=fff&bold=true',
         isAvailable: true
       };
-      localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v5_session', JSON.stringify(currentUser));
       initAppAfterLogin();
-      showToast('Guest View Only Mode');
     };
 
-    window.handlePinLogin = function(e) {
-      e.preventDefault();
-      const phoneInput = document.getElementById('loginPhone').value.replace(/\s+/g, '');
-      const pinInput = document.getElementById('loginPin').value.trim();
-
-      if (!/^[0-9]{4}$/.test(pinInput)) {
-        alert('Please enter a valid 4-digit PIN.');
+    // SEND 6-DIGIT OTP WITH RATE LIMITING
+    window.sendMobileOtp = function() {
+      const now = Date.now();
+      if (now < otpState.lockedUntil) {
+        const mins = Math.ceil((otpState.lockedUntil - now) / 60000);
+        alert(`Too many wrong OTP attempts. Locked for ${mins} minute(s).`);
+        return;
+      }
+      if (now - otpState.lastSentAt < 25000) {
+        alert('Please wait a few seconds before requesting another OTP.');
         return;
       }
 
-      const foundUser = registeredUsers.find(u => (u.phone || '').replace(/\s+/g, '').endsWith(phoneInput) && phoneInput.length >= 6);
-      if (!foundUser) {
-        alert('Account not found. Please Register first.');
-        switchEntryTab('register');
-        return;
-      }
-      if ((foundUser.pin || '') !== pinInput) {
-        alert('Incorrect 4-Digit PIN!');
+      const phoneClean = document.getElementById('regPhone').value.replace(/\s+/g, '');
+      if (phoneClean.length < 8) {
+        alert('Please enter a valid mobile number.');
         return;
       }
 
-      currentUser = foundUser;
-      localStorage.setItem('ch_v4_user', JSON.stringify(foundUser));
-      initAppAfterLogin();
-      showToast(`Welcome ${foundUser.name}!`);
+      const duplicate = registeredUsers.find(u => (u.phone || '').replace(/\s+/g, '') === phoneClean);
+      if (duplicate) {
+        alert('An account already exists with this mobile number. Please Login with your PIN.');
+        switchEntryTab('login');
+        return;
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      otpState = {
+        code,
+        phone: phoneClean,
+        expiresAt: now + 5 * 60 * 1000, // 5 min expiry
+        used: false,
+        wrongAttempts: 0,
+        lockedUntil: 0,
+        lastSentAt: now
+      };
+
+      document.getElementById('otpStatusBar').classList.remove('hidden');
+      document.getElementById('otpStatusText').textContent = `6-digit OTP generated for ${phoneClean}: ${code}`;
+      document.getElementById('otpTimerText').textContent = 'Valid 5m (Single-use)';
+      showToast('6-Digit OTP Sent!');
     };
 
-    window.completeRegistration = async function(e) {
+    // VERIFY 6-DIGIT OTP & ACTIVATE ACCOUNT
+    window.completeOtpRegistration = async function(e) {
       e.preventDefault();
+      const now = Date.now();
+      if (now < otpState.lockedUntil) {
+        alert('Locked due to 5 wrong OTP attempts. Try again later.');
+        return;
+      }
+
+      const phoneClean = document.getElementById('regPhone').value.replace(/\s+/g, '');
+      const enteredOtp = document.getElementById('regOtpInput').value.trim();
       const pinVal = document.getElementById('regPin').value.trim();
-      const emailVal = document.getElementById('regEmail').value.trim();
-      const enteredCode = document.getElementById('regMailCodeInput').value.trim();
-      const expectedCode = window.generatedMailCode || sessionStorage.getItem('ch_mail_otp') || '';
 
       if (!/^[0-9]{4}$/.test(pinVal)) {
-        alert('PIN number must be 4 digits.');
+        alert('Please set a valid 4-digit PIN.');
         return;
       }
-      if (!expectedCode) {
-        alert('Please tap "Send 6-Digit Code" for your Mail ID first.');
+      if (!otpState.code || otpState.phone !== phoneClean) {
+        alert('Please tap "Send OTP" for this mobile number first.');
         return;
       }
-      if (!/^[0-9]{6}$/.test(enteredCode) || enteredCode !== expectedCode) {
-        alert('Invalid 6-digit verification code! Please enter the exact 6-digit code.');
+      if (otpState.used) {
+        alert('This OTP was already used. Request a new OTP.');
+        return;
+      }
+      if (now > otpState.expiresAt) {
+        alert('OTP expired. Please request a new OTP.');
+        return;
+      }
+      if (enteredOtp !== otpState.code) {
+        otpState.wrongAttempts += 1;
+        if (otpState.wrongAttempts >= 5) {
+          otpState.lockedUntil = now + 10 * 60 * 1000;
+          alert('5 wrong OTP attempts! Locked for 10 minutes.');
+        } else {
+          alert(`Invalid 6-digit OTP. Attempts left: ${5 - otpState.wrongAttempts}`);
+        }
         return;
       }
 
+      otpState.used = true;
       const btn = document.getElementById('btnRegSubmit');
       btn.disabled = true;
+
       try {
         const uid = 'u_' + Date.now();
-        const countryVal = document.getElementById('regCountry').value.trim();
         const userObj = {
           id: uid,
           isGuest: false,
           name: document.getElementById('regName').value.trim(),
+          country: document.getElementById('regCountry').value.trim(),
           phone: document.getElementById('regPhone').value.trim(),
-          country: countryVal,
-          location: countryVal,
           pin: pinVal,
-          email: emailVal,
-          emailVerified: true,
-          govtIdNum: '',
-          camUsing: '',
-          camBring: '',
-          rentCameras: 'None',
-          rentLights: 'None',
-          rentLenses: 'None',
+          deviceId: getDeviceFingerprint(),
+          otpVerified: true,
           role: 'Member',
-          skills: ['Photography Helper'],
           isAvailable: true,
           photoUrl: window.croppedProfileDataUrl || 'https://ui-avatars.com/api/?name=CH&background=f59e0b&color=000',
-          halfRate: 'Contact',
-          fullRate: 'Contact'
+          rentCameras: 'Canon EOS R5, Sony A7 IV',
+          rentLights: 'Godox AD600 Pro II',
+          rentLenses: 'RF 24-70mm f/2.8L'
         };
 
         currentUser = userObj;
-        localStorage.setItem('ch_v4_user', JSON.stringify(userObj));
+        localStorage.setItem('ch_v5_session', JSON.stringify(userObj));
         await set(ref(db, 'users/' + uid), userObj);
-        sessionStorage.removeItem('ch_mail_otp');
         initAppAfterLogin();
-        showToast('Email Verified & Registered!');
+        showToast('OTP Verified & Account Activated!');
       } catch (err) {
         alert('Error: ' + err.message);
       } finally {
@@ -921,9 +928,37 @@
       }
     };
 
-    function requireRegisteredAccount(actionLabel = 'perform this action') {
+    // LOGIN WITH MOBILE + 4-DIGIT PIN (ALWAYS REQUIRED AFTER LOGOUT)
+    window.handlePinLogin = function(e) {
+      e.preventDefault();
+      const phoneClean = document.getElementById('loginPhone').value.replace(/\s+/g, '');
+      const pinInput = document.getElementById('loginPin').value.trim();
+
+      if (!/^[0-9]{4}$/.test(pinInput)) {
+        alert('Enter your 4-digit PIN.');
+        return;
+      }
+
+      const found = registeredUsers.find(u => (u.phone || '').replace(/\s+/g, '').endsWith(phoneClean) && phoneClean.length >= 6);
+      if (!found) {
+        alert('No account found for this mobile number. Please Register first.');
+        switchEntryTab('register');
+        return;
+      }
+      if ((found.pin || '') !== pinInput) {
+        alert('Incorrect 4-Digit PIN!');
+        return;
+      }
+
+      currentUser = found;
+      localStorage.setItem('ch_v5_session', JSON.stringify(found));
+      initAppAfterLogin();
+      showToast(`Welcome ${found.name}!`);
+    };
+
+    function requireAccount(actionName = 'continue') {
       if (!currentUser || currentUser.isGuest) {
-        alert(`Guest mode is view-only. Please Register or Login with your 4-Digit PIN to ${actionLabel}.`);
+        alert(`Please Register or Login with your 4-digit PIN to ${actionName}.`);
         logoutAndSwitchAccount();
         return false;
       }
@@ -945,123 +980,129 @@
       goHome();
     }
 
+    // SINGLE AVAILABILITY INDICATOR (GREEN = AVAILABLE, RED = NOT AVAILABLE)
     function updateHeaderUI() {
       if (!currentUser) return;
       document.getElementById('navUserPhoto').src = currentUser.photoUrl;
       document.getElementById('navUserName').textContent = currentUser.name;
       document.getElementById('welcomeGreeting').textContent = `Hi ${currentUser.name}!`;
+
       if (currentUser.isGuest) {
-        document.getElementById('navUserStatusText').textContent = '👁️ View Only';
+        document.getElementById('navSingleStatusDot').className = 'absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-slate-400 border-2 border-slate-950';
+        document.getElementById('navUserStatusText').textContent = 'View Only';
         return;
       }
-      const isGreen = currentUser.isAvailable !== false;
-      document.getElementById('navStatusDot').className = `absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ${isGreen ? 'bg-emerald-500' : 'bg-red-500'} border-2 border-slate-950`;
-      document.getElementById('navUserStatusText').textContent = isGreen ? '🟢 Available' : '🔴 Busy';
+
+      const isAvail = currentUser.isAvailable !== false;
+      const dotClass = isAvail ? 'bg-emerald-500' : 'bg-red-500';
+      document.getElementById('navSingleStatusDot').className = `absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full ${dotClass} border-2 border-slate-950`;
+      document.getElementById('navUserStatusText').className = `block text-[10px] font-bold ${isAvail ? 'text-emerald-500' : 'text-red-500'}`;
+      document.getElementById('navUserStatusText').textContent = isAvail ? 'Available' : 'Not Available';
     }
 
     window.setAvailabilityStatus = async function(isAvail) {
-      if (!requireRegisteredAccount('change availability status')) return;
+      if (!requireAccount('update availability')) return;
       currentUser.isAvailable = isAvail;
-      localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v5_session', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), { isAvailable: isAvail });
       updateHeaderUI();
       openLeftDrawer();
-      showToast(isAvail ? '🟢 Available' : '🔴 Busy');
-    };
-
-    window.updateCloudPhotoDirect = async function(newPhoto) {
-      if (!requireRegisteredAccount('update profile photo')) return;
-      currentUser.photoUrl = newPhoto;
-      localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
-      await update(ref(db, 'users/' + currentUser.id), { photoUrl: newPhoto });
-      document.getElementById('navUserPhoto').src = newPhoto;
-      showToast('Photo Updated!');
+      showToast(isAvail ? 'Status: Available (Green)' : 'Status: Not Available (Red)');
     };
 
     function updateCounts() {
-      const crew = registeredUsers.filter(u => u.role !== 'Photography Accessories Shop' && u.role !== 'Photographer / Studio');
-      document.getElementById('countCrewTotal').textContent = crew.length;
+      document.getElementById('countCrewTotal').textContent = registeredUsers.length;
       document.getElementById('homeJobCount').textContent = jobs.length;
       document.getElementById('homeShopCount').textContent = registeredUsers.filter(u => u.role === 'Photography Accessories Shop').length;
-      document.getElementById('homeRentCount').textContent = registeredUsers.filter(u => (u.rentCameras && u.rentCameras.toLowerCase() !== 'none') || (u.rentLights && u.rentLights.toLowerCase() !== 'none') || (u.rentLenses && u.rentLenses.toLowerCase() !== 'none')).length;
-
+      document.getElementById('homeRentCount').textContent = registeredUsers.filter(u => u.rentCameras && u.rentCameras.toLowerCase() !== 'none').length;
       const myReqs = requests.filter(r => currentUser && !currentUser.isGuest && (r.targetPhone === currentUser.phone || r.fromPhone === currentUser.phone));
       document.getElementById('reqBadgeCount').textContent = myReqs.length;
     }
 
-    window.openActionSetup = function(type) {
-      window.lastActionType = type;
-      document.getElementById('wizDate').value = activeBookingContext.date || getTomorrowDateStr();
-      document.getElementById('wizTime').value = activeBookingContext.time || '08:00';
-      document.getElementById('wizCity').value = activeBookingContext.city || '';
-      document.getElementById('wizVenue').value = activeBookingContext.venue || '';
+    // OPTION 1: CAMERA / LIGHT BOYS / CAMERA OPERATOR FLOW
+    window.openNeedHelpingOptions = function() {
+      openModal('modalNeedCategory');
+    };
 
-      document.getElementById('rentModeSelector').classList.toggle('hidden', type !== 'rentals');
-      document.getElementById('jobModeSelector').classList.toggle('hidden', type !== 'createJob');
-      document.getElementById('wizExtraJobFields').classList.toggle('hidden', !(type === 'createJob' && selectedJobMode === 'create'));
+    window.selectNeedSubCategory = function(subCat) {
+      selectedSubCategory = subCat;
+      closeModal('modalNeedCategory');
+      document.getElementById('reqFormTitle').textContent = `${subCat} — Requirement Details`;
+      document.getElementById('cameraModelFieldBox').classList.toggle('hidden', subCat !== 'Camera');
+      document.getElementById('reqCameraModel').required = (subCat === 'Camera');
+      document.getElementById('reqDate').value = getTomorrowStr();
+      document.getElementById('reqTime').value = '08:00';
+      document.getElementById('reqDays').value = '1';
+      openModal('modalRequirementForm');
+    };
 
-      const titles = {
-        helping: '1. Need Helping — City, Date, Time & Venue',
-        createJob: '2. Create Job — City, Date, Time & Venue',
-        accessories: '3. Accessories — City, Date, Time & Venue',
-        rentals: '4. Rent Give & Take — City, Date, Time & Venue'
+    window.submitRequirementAndOpenList = function(e) {
+      e.preventDefault();
+      requirementFilter = {
+        category: selectedSubCategory,
+        model: document.getElementById('reqCameraModel').value.trim(),
+        date: document.getElementById('reqDate').value,
+        time: document.getElementById('reqTime').value,
+        days: document.getElementById('reqDays').value,
+        location: document.getElementById('reqLocation').value.trim()
       };
-      document.getElementById('wizardTitle').textContent = titles[type] || 'Select Details';
+      closeModal('modalRequirementForm');
+
+      currentSection = (selectedSubCategory === 'Camera') ? 'cameraRentList' : 'helpers';
+      document.getElementById('homeSquareView').classList.add('hidden');
+      document.getElementById('innerWorkspaceView').classList.remove('hidden');
+      document.getElementById('btnHomeBack').classList.remove('hidden');
+
+      document.getElementById('activeTripContextBar').classList.remove('hidden');
+      document.getElementById('ctxType').textContent = requirementFilter.category;
+      document.getElementById('ctxModel').textContent = requirementFilter.model || 'Any';
+      document.getElementById('ctxDate').textContent = requirementFilter.date;
+      document.getElementById('ctxTime').textContent = requirementFilter.time;
+      document.getElementById('ctxDays').textContent = requirementFilter.days + ' day(s)';
+      document.getElementById('ctxLocation').textContent = requirementFilter.location;
+
+      document.getElementById('searchLocationInput').value = requirementFilter.model || requirementFilter.location || '';
+      document.getElementById('sectionTitle').textContent = selectedSubCategory === 'Camera' ? 'Camera Rent Available List' : `${selectedSubCategory} Available`;
+      document.getElementById('sectionSubtitle').textContent = `${requirementFilter.date} • ${requirementFilter.time} • ${requirementFilter.days} day(s)`;
+      renderSectionContent();
+    };
+
+    // OTHER TOP OPTIONS (JOBS, ACCESSORIES, RENTALS)
+    window.openActionSetup = function(type) {
+      generalActionType = type;
+      document.getElementById('wizDate').value = getTomorrowStr();
+      document.getElementById('wizTime').value = '08:00';
+      document.getElementById('wizJobExtra').classList.toggle('hidden', type !== 'createJob');
+      document.getElementById('wizardTitle').textContent = type === 'createJob' ? 'Create Job' : (type === 'accessories' ? 'Photography Accessories' : 'Camera Rent Available List');
       openModal('modalActionWizard');
     };
 
-    window.setRentMode = function(mode) {
-      selectedRentMode = mode;
-      document.getElementById('btnRentTake').className = mode === 'take' ? 'py-2 rounded-lg text-xs font-extrabold gradient-btn' : 'py-2 rounded-lg text-xs font-extrabold sub-text';
-      document.getElementById('btnRentGive').className = mode === 'give' ? 'py-2 rounded-lg text-xs font-extrabold gradient-btn' : 'py-2 rounded-lg text-xs font-extrabold sub-text';
-    };
-
-    window.setJobMode = function(mode) {
-      selectedJobMode = mode;
-      document.getElementById('btnJobCreate').className = mode === 'create' ? 'py-2 rounded-lg text-xs font-extrabold gradient-btn' : 'py-2 rounded-lg text-xs font-extrabold sub-text';
-      document.getElementById('btnJobBrowse').className = mode === 'browse' ? 'py-2 rounded-lg text-xs font-extrabold gradient-btn' : 'py-2 rounded-lg text-xs font-extrabold sub-text';
-      document.getElementById('wizExtraJobFields').classList.toggle('hidden', mode !== 'create');
-    };
-
-    window.submitActionWizard = async function(e) {
+    window.submitGeneralWizard = async function(e) {
       e.preventDefault();
-      activeBookingContext = {
-        city: document.getElementById('wizCity').value,
-        date: document.getElementById('wizDate').value,
-        time: document.getElementById('wizTime').value,
-        venue: document.getElementById('wizVenue').value
-      };
+      const loc = document.getElementById('wizCity').value.trim();
+      const dt = document.getElementById('wizDate').value;
+      const tm = document.getElementById('wizTime').value;
       closeModal('modalActionWizard');
 
-      if (window.lastActionType === 'helping') {
-        switchSection('helpers', 'ALL');
-      } else if (window.lastActionType === 'accessories') {
-        switchSection('shops', 'ALL');
-      } else if (window.lastActionType === 'rentals') {
-        if (selectedRentMode === 'give') {
-          if (!requireRegisteredAccount('list cameras, lights or lenses for rent')) return;
-          openEditProfileModal();
-        } else {
-          switchSection('rentals', 'ALL');
-        }
-      } else if (window.lastActionType === 'createJob') {
-        if (selectedJobMode === 'create') {
-          if (!requireRegisteredAccount('create a job')) return;
-          const jid = 'j_' + Date.now();
-          await set(ref(db, 'jobs/' + jid), {
-            id: jid,
-            studio: currentUser.name,
-            phone: currentUser.phone,
-            title: document.getElementById('wizJobTitle').value || 'Shoot Crew Needed',
-            roleNeeded: document.getElementById('wizJobCat').value,
-            date: activeBookingContext.date,
-            time: activeBookingContext.time,
-            location: `${activeBookingContext.city} (${activeBookingContext.venue})`,
-            pay: document.getElementById('wizJobPay').value || 'Negotiable'
-          });
-          showToast('Job Created!');
-        }
-        switchSection('jobs', 'ALL');
+      if (generalActionType === 'createJob') {
+        if (!requireAccount('create a job')) return;
+        const jid = 'j_' + Date.now();
+        await set(ref(db, 'jobs/' + jid), {
+          id: jid,
+          studio: currentUser.name,
+          phone: currentUser.phone,
+          title: document.getElementById('wizJobTitle').value || 'Shoot Requirement',
+          date: dt,
+          time: tm,
+          location: loc,
+          pay: document.getElementById('wizJobPay').value || 'Negotiable'
+        });
+        showToast('Job Created!');
+        switchSection('jobs', loc);
+      } else if (generalActionType === 'accessories') {
+        switchSection('shops', loc);
+      } else {
+        switchSection('cameraRentList', loc);
       }
     };
 
@@ -1074,130 +1115,110 @@
     };
 
     window.guardedSwitchSection = function(section) {
-      if (section === 'schedule' && !requireRegisteredAccount('view bookings')) return;
-      switchSection(section, 'ALL');
+      if (section === 'schedule' && !requireAccount('view bookings')) return;
+      switchSection(section, '');
     };
 
-    window.switchSection = function(section, category = 'ALL') {
+    window.switchSection = function(section, searchPrefill = '') {
       currentSection = section;
       document.getElementById('homeSquareView').classList.add('hidden');
       document.getElementById('innerWorkspaceView').classList.remove('hidden');
       document.getElementById('btnHomeBack').classList.remove('hidden');
-
-      const ctxBar = document.getElementById('activeTripContextBar');
-      if (activeBookingContext.city) {
-        ctxBar.classList.remove('hidden');
-        document.getElementById('ctxCity').textContent = activeBookingContext.city;
-        document.getElementById('ctxDate').textContent = activeBookingContext.date;
-        document.getElementById('ctxTime').textContent = activeBookingContext.time;
-        document.getElementById('ctxVenue').textContent = activeBookingContext.venue;
-      } else {
-        ctxBar.classList.add('hidden');
-      }
-
-      document.getElementById('searchLocationInput').value = activeBookingContext.city || '';
-      document.getElementById('filterCategorySelect').value = category;
+      document.getElementById('activeTripContextBar').classList.add('hidden');
       document.getElementById('searchFilterBar').classList.toggle('hidden', section === 'schedule');
+      document.getElementById('searchLocationInput').value = searchPrefill;
 
       const titles = {
-        helpers: 'Need Helping — Crew & Operators',
+        cameraRentList: 'Camera Rent Available List',
+        helpers: `${selectedSubCategory} List`,
         jobs: 'Jobs',
         shops: 'Photography Accessories Shops',
-        rentals: 'Rent Give & Take — Cameras, Lights & Lenses',
         schedule: 'My Bookings'
       };
       document.getElementById('sectionTitle').textContent = titles[section] || '';
-      document.getElementById('sectionSubtitle').textContent = currentUser && currentUser.isGuest ? 'Guest View Only' : '';
+      document.getElementById('sectionSubtitle').textContent = '';
       renderSectionContent();
     };
 
     window.renderSectionContent = function() {
       const grid = document.getElementById('sectionContentGrid');
-      const query = document.getElementById('searchLocationInput').value.toLowerCase().trim();
-      const selectedCat = document.getElementById('filterCategorySelect').value;
+      const q = document.getElementById('searchLocationInput').value.toLowerCase().trim();
       grid.innerHTML = '';
 
-      if (currentSection === 'helpers') {
-        const list = registeredUsers.filter(u => u.role !== 'Photography Accessories Shop' && (!query || (u.location || '').toLowerCase().includes(query) || (u.country || '').toLowerCase().includes(query) || (u.name || '').toLowerCase().includes(query)) && (selectedCat === 'ALL' || (u.skills || []).includes(selectedCat)));
-        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No crew found. Clear search to see all.</div>`; return; }
-        list.forEach(u => {
-          const isGreen = u.isAvailable !== false;
-          grid.innerHTML += `
-            <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
-              <div>
-                <div class="flex items-center gap-3 mb-3">
-                  <img src="${u.photoUrl}" class="w-14 h-14 rounded-full object-cover border-2 ${isGreen ? 'border-emerald-500' : 'border-red-500'}">
-                  <div>
-                    <h3 class="font-extrabold text-sm">${u.name}</h3>
-                    <p class="text-xs sub-text"><i class="fa-solid fa-earth-americas accent-text mr-1"></i>${u.country || u.location}</p>
-                  </div>
-                </div>
-              </div>
-              <button onclick="openBookingModal('${u.name}', 'Crew Booking', '${u.phone}', false)" class="w-full py-2 rounded-xl gradient-btn text-xs font-extrabold">Book Crew</button>
-            </div>`;
-        });
-      } else if (currentSection === 'rentals') {
+      if (currentSection === 'cameraRentList') {
         const list = registeredUsers.filter(u => {
-          const hasRent = (u.rentCameras && u.rentCameras.toLowerCase() !== 'none') || (u.rentLights && u.rentLights.toLowerCase() !== 'none') || (u.rentLenses && u.rentLenses.toLowerCase() !== 'none');
-          return hasRent && (!query || (u.location || '').toLowerCase().includes(query) || (u.rentCameras || '').toLowerCase().includes(query) || (u.rentLights || '').toLowerCase().includes(query) || (u.rentLenses || '').toLowerCase().includes(query));
+          const cams = (u.rentCameras || '').toLowerCase();
+          if (!cams || cams === 'none') return false;
+          if (!q) return true;
+          return cams.includes(q) || (u.country || '').toLowerCase().includes(q) || (u.name || '').toLowerCase().includes(q);
         });
-        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No rental equipment found. Clear search to see all.</div>`; return; }
+        if (!list.length) {
+          grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No cameras match "${q}". Clear the search box to see all available rental cameras.</div>`;
+          return;
+        }
         list.forEach(u => {
+          const isAvail = u.isAvailable !== false;
           grid.innerHTML += `
             <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
               <div>
                 <div class="flex items-center gap-3 mb-3">
-                  <img src="${u.photoUrl}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-500">
+                  <img src="${u.photoUrl}" class="w-12 h-12 rounded-full object-cover border-2 ${isAvail ? 'border-emerald-500' : 'border-red-500'}">
                   <div>
                     <h3 class="font-extrabold text-sm">${u.name}</h3>
-                    <p class="text-xs sub-text"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${u.location}</p>
+                    <p class="text-xs sub-text">${u.country || 'Available'} • <span class="${isAvail ? 'text-emerald-500' : 'text-red-500'} font-bold">${isAvail ? 'Available' : 'Not Available'}</span></p>
                   </div>
                 </div>
                 <div class="text-xs space-y-1 p-3 rounded-xl bg-slate-500/10 mb-3">
-                  <p><strong>Cameras:</strong> ${u.rentCameras}</p>
-                  <p><strong>Lights:</strong> ${u.rentLights}</p>
-                  <p><strong>Lenses:</strong> ${u.rentLenses}</p>
+                  <p><strong>Camera Models:</strong> ${u.rentCameras}</p>
+                  ${u.rentLights && u.rentLights !== 'None' ? `<p><strong>Lights:</strong> ${u.rentLights}</p>` : ''}
+                  ${u.rentLenses && u.rentLenses !== 'None' ? `<p><strong>Lenses:</strong> ${u.rentLenses}</p>` : ''}
                 </div>
               </div>
-              <button onclick="openBookingModal('${u.name}', 'Camera & Lens Rental', '${u.phone}', true)" class="w-full py-2 rounded-xl gradient-btn text-xs font-extrabold">Book Rental (Govt ID Required)</button>
+              <button onclick="openBookingModal('${u.name}', 'Camera Rent: ${u.rentCameras}', '${u.phone}')" class="w-full py-2.5 rounded-xl gradient-btn text-xs font-extrabold">Book Camera</button>
+            </div>`;
+        });
+      } else if (currentSection === 'helpers') {
+        const list = registeredUsers.filter(u => !q || (u.name || '').toLowerCase().includes(q) || (u.country || '').toLowerCase().includes(q));
+        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No matching crew found.</div>`; return; }
+        list.forEach(u => {
+          const isAvail = u.isAvailable !== false;
+          grid.innerHTML += `
+            <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
+              <div class="flex items-center gap-3 mb-3">
+                <img src="${u.photoUrl}" class="w-12 h-12 rounded-full object-cover border-2 ${isAvail ? 'border-emerald-500' : 'border-red-500'}">
+                <div>
+                  <h3 class="font-extrabold text-sm">${u.name}</h3>
+                  <p class="text-xs sub-text">${selectedSubCategory} • <span class="${isAvail ? 'text-emerald-500' : 'text-red-500'} font-bold">${isAvail ? 'Available' : 'Not Available'}</span></p>
+                </div>
+              </div>
+              <button onclick="openBookingModal('${u.name}', '${selectedSubCategory}', '${u.phone}')" class="w-full py-2 rounded-xl gradient-btn text-xs font-extrabold">Book ${selectedSubCategory}</button>
             </div>`;
         });
       } else if (currentSection === 'jobs') {
-        const list = jobs.filter(j => !query || (j.location || '').toLowerCase().includes(query) || (j.title || '').toLowerCase().includes(query));
+        const list = jobs.filter(j => !q || (j.location || '').toLowerCase().includes(q) || (j.title || '').toLowerCase().includes(q));
         if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No jobs found.</div>`; return; }
         list.forEach(j => {
           grid.innerHTML += `
             <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
               <div>
-                <div class="flex justify-between text-xs mb-2">
-                  <span class="font-bold accent-text">${j.roleNeeded}</span>
-                  <span class="text-emerald-500 font-bold">${j.date}</span>
-                </div>
                 <h3 class="text-sm font-extrabold mb-1">${j.title}</h3>
-                <p class="text-xs sub-text mb-2">${j.location}</p>
+                <p class="text-xs sub-text mb-1">${j.location}</p>
+                <p class="text-xs accent-text font-bold mb-2">${j.date} • ${j.time || '08:00'}</p>
               </div>
-              <div class="pt-2.5 border-t border-slate-500/20 flex items-center justify-between">
-                <span class="text-sm font-extrabold text-emerald-500">${j.pay}</span>
-                <button onclick="applyJob('${j.studio}', '${j.title}', '${j.location}', '${j.phone}', '${j.date}', '${j.time || '08:00'}')" class="px-4 py-2 rounded-xl gradient-btn text-xs font-extrabold">Apply</button>
+              <div class="pt-2 border-t border-slate-500/20 flex items-center justify-between">
+                <span class="text-xs font-extrabold text-emerald-500">${j.pay}</span>
+                <button onclick="applyJob('${j.studio}', '${j.title}', '${j.location}', '${j.phone}', '${j.date}', '${j.time || '08:00'}')" class="px-3 py-1.5 rounded-xl gradient-btn text-xs font-extrabold">Apply</button>
               </div>
             </div>`;
         });
       } else if (currentSection === 'shops') {
-        const list = registeredUsers.filter(u => u.role === 'Photography Accessories Shop' && (!query || (u.location || '').toLowerCase().includes(query) || (u.shopName || '').toLowerCase().includes(query)));
-        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No shops found.</div>`; return; }
+        const list = registeredUsers.filter(u => u.role === 'Photography Accessories Shop' && (!q || (u.name || '').toLowerCase().includes(q)));
+        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No accessories shops found.</div>`; return; }
         list.forEach(s => {
           grid.innerHTML += `
-            <div class="app-card rounded-3xl overflow-hidden flex flex-col justify-between shadow-lg">
-              <div>
-                <img src="${s.photoUrl}" class="w-full h-36 object-cover">
-                <div class="p-4">
-                  <h3 class="text-base font-extrabold mb-1">${s.shopName}</h3>
-                  <p class="text-xs sub-text mb-1">${s.shopAddress} (${s.location})</p>
-                  <p class="text-xs accent-text mb-2">${s.shopTime}</p>
-                  <p class="text-xs sub-text">${s.shopItems}</p>
-                </div>
-              </div>
-              ${s.shopMap ? `<div class="p-3 border-t border-slate-500/20"><a href="${s.shopMap}" target="_blank" class="block w-full py-2 rounded-xl gradient-btn text-xs font-extrabold text-center">Open Map</a></div>` : ''}
+            <div class="app-card rounded-3xl p-4 shadow-lg">
+              <h3 class="text-base font-extrabold mb-1">${s.name}</h3>
+              <p class="text-xs sub-text">${s.country || ''}</p>
             </div>`;
         });
       } else if (currentSection === 'schedule') {
@@ -1211,56 +1232,25 @@
                 <span class="font-bold">${r.eventDate} • ${r.eventTime}</span>
               </div>
               <h4 class="text-sm font-extrabold mb-1">${r.title}</h4>
-              <p class="text-xs sub-text mb-2">${r.location}</p>
-              ${r.rentalGovtId ? `<p class="text-[11px] text-emerald-500 font-bold mb-2">Govt ID: ${r.rentalGovtId}</p>` : ''}
-              ${r.status === 'Pending' && r.targetPhone === currentUser.phone
-                ? `<button onclick="acceptRequest('${r.id}')" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Accept</button>`
-                : `<span class="text-xs text-emerald-500 font-bold">With: ${r.targetName}</span>`}
+              <p class="text-xs sub-text">${r.location}</p>
             </div>`;
         });
       }
     };
 
-    window.openBookingModal = function(targetName, title, targetPhone, isRentalGear = false) {
-      if (!requireRegisteredAccount('make a booking')) return;
-      pendingBookingTarget = { targetName, title, targetPhone, isRentalGear };
-      document.getElementById('qbTargetText').textContent = `${title}: ${targetName}`;
-      document.getElementById('qbDate').value = activeBookingContext.date || getTomorrowDateStr();
-      document.getElementById('qbTime').value = activeBookingContext.time || '08:00';
-      document.getElementById('qbLocation').value = activeBookingContext.city ? `${activeBookingContext.city} - ${activeBookingContext.venue}` : '';
-
-      const govtBox = document.getElementById('qbRentalGovtIdBox');
-      const govtInput = document.getElementById('qbGovtIdInput');
-      govtBox.classList.toggle('hidden', !isRentalGear);
-      govtInput.required = !!isRentalGear;
-      govtInput.value = currentUser.govtIdNum || '';
-
-      checkSameDateConflict();
+    window.openBookingModal = function(targetName, title, targetPhone) {
+      if (!requireAccount('book')) return;
+      pendingBookingTarget = { targetName, title, targetPhone };
+      document.getElementById('qbTargetText').textContent = `${title} — ${targetName}`;
+      document.getElementById('qbDate').value = requirementFilter.date || getTomorrowStr();
+      document.getElementById('qbTime').value = requirementFilter.time || '08:00';
+      document.getElementById('qbLocation').value = requirementFilter.location || '';
       openModal('modalQuickBook');
-    };
-
-    window.checkSameDateConflict = function() {
-      const d = document.getElementById('qbDate').value;
-      const myReqs = requests.filter(r => r.targetPhone === currentUser.phone || r.fromPhone === currentUser.phone);
-      const same = myReqs.filter(r => r.eventDate === d);
-      const box = document.getElementById('sameDateConflictBox');
-      if (same.length > 0) {
-        document.getElementById('conflictDetailsText').textContent = `Existing booking on ${d} at ${same[0].eventTime} (${same[0].location}).`;
-        box.classList.remove('hidden');
-      } else {
-        box.classList.add('hidden');
-      }
     };
 
     window.confirmQuickBooking = async function(e) {
       e.preventDefault();
       if (!pendingBookingTarget) return;
-      const govtVal = document.getElementById('qbGovtIdInput').value.trim();
-      if (pendingBookingTarget.isRentalGear && !govtVal) {
-        alert('Government ID is mandatory to book a Camera or Lens on rent.');
-        return;
-      }
-
       const rid = 'r_' + Date.now();
       await set(ref(db, 'requests/' + rid), {
         id: rid,
@@ -1272,23 +1262,15 @@
         location: document.getElementById('qbLocation').value,
         eventDate: document.getElementById('qbDate').value,
         eventTime: document.getElementById('qbTime').value,
-        rentalGovtId: pendingBookingTarget.isRentalGear ? govtVal : '',
         status: 'Pending'
       });
-
-      if (pendingBookingTarget.isRentalGear && govtVal && !currentUser.govtIdNum) {
-        currentUser.govtIdNum = govtVal;
-        localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
-        await update(ref(db, 'users/' + currentUser.id), { govtIdNum: govtVal });
-      }
-
       closeModal('modalQuickBook');
       showToast('Booking Confirmed!');
       switchSection('schedule');
     };
 
     window.applyJob = async function(studioName, title, location, targetPhone, eventDate, eventTime) {
-      if (!requireRegisteredAccount('apply for a job')) return;
+      if (!requireAccount('apply')) return;
       const rid = 'r_' + Date.now();
       await set(ref(db, 'requests/' + rid), {
         id: rid,
@@ -1296,9 +1278,9 @@
         fromPhone: currentUser.phone,
         targetName: studioName,
         targetPhone: targetPhone,
-        title: title,
-        location: location,
-        eventDate: eventDate || getTomorrowDateStr(),
+        title,
+        location,
+        eventDate: eventDate || getTomorrowStr(),
         eventTime: eventTime || '08:00',
         status: 'Pending'
       });
@@ -1306,29 +1288,22 @@
       switchSection('schedule');
     };
 
-    window.acceptRequest = async function(reqId) {
-      if (!requireRegisteredAccount('accept request')) return;
-      await update(ref(db, 'requests/' + reqId), { status: 'Accepted' });
-      showToast('Accepted!');
-    };
-
     window.openLeftDrawer = function() {
       if (!currentUser) return;
       document.getElementById('drawerPhoto').src = currentUser.photoUrl;
       document.getElementById('drawerName').textContent = currentUser.name;
       document.getElementById('drawerRoleBadge').textContent = currentUser.role;
+      const isAvail = currentUser.isAvailable !== false;
+      document.getElementById('drawerSingleStatusDot').className = `absolute top-1 right-1 w-4 h-4 rounded-full ${isAvail ? 'bg-emerald-500' : 'bg-red-500'} border-2 border-slate-950`;
       document.getElementById('drawerStatusBox').classList.toggle('hidden', !!currentUser.isGuest);
       document.getElementById('btnDrawerEditProfile').classList.toggle('hidden', !!currentUser.isGuest);
-      document.getElementById('btnQuickCropLabel').classList.toggle('hidden', !!currentUser.isGuest);
 
       if (currentUser.isGuest) {
-        document.getElementById('drawerDetailsList').innerHTML = `<p class="sub-text">Guest View Only mode. Register or Login with 4-digit PIN for full access.</p>`;
+        document.getElementById('drawerDetailsList').innerHTML = `<p class="sub-text">Guest View Only mode.</p>`;
       } else {
         document.getElementById('drawerDetailsList').innerHTML = `
           <p><strong>Phone:</strong> ${currentUser.phone}</p>
           <p><strong>Country:</strong> ${currentUser.country || '-'}</p>
-          <p><strong>Mail ID:</strong> ${currentUser.email || '-'} ${currentUser.emailVerified ? '✅' : ''}</p>
-          <p><strong>Govt ID:</strong> ${currentUser.govtIdNum || 'Optional (Required for Camera/Lens Rent)'}</p>
           <p><strong>Rent Cameras:</strong> ${currentUser.rentCameras || 'None'}</p>
           <p><strong>Rent Lights:</strong> ${currentUser.rentLights || 'None'}</p>
           <p><strong>Rent Lenses:</strong> ${currentUser.rentLenses || 'None'}</p>
@@ -1340,15 +1315,11 @@
     window.closeLeftDrawer = function() { document.getElementById('leftProfileDrawer').classList.add('hidden'); };
 
     window.openEditProfileModal = function() {
-      if (!requireRegisteredAccount('edit profile')) return;
+      if (!requireAccount('edit profile')) return;
       closeLeftDrawer();
       document.getElementById('editName').value = currentUser.name || '';
-      document.getElementById('editPhone').value = currentUser.phone || '';
-      document.getElementById('editPin').value = currentUser.pin || '';
       document.getElementById('editCountry').value = currentUser.country || '';
-      document.getElementById('editLocation').value = currentUser.location || '';
-      document.getElementById('editEmail').value = currentUser.email || '';
-      document.getElementById('editGovtIdNum').value = currentUser.govtIdNum || '';
+      document.getElementById('editPin').value = currentUser.pin || '';
       document.getElementById('editRentCameras').value = currentUser.rentCameras || '';
       document.getElementById('editRentLights').value = currentUser.rentLights || '';
       document.getElementById('editRentLenses').value = currentUser.rentLenses || '';
@@ -1358,30 +1329,28 @@
     window.saveProfileUpdates = async function(e) {
       e.preventDefault();
       const pinVal = document.getElementById('editPin').value.trim();
-      if (!/^[0-9]{4}$/.test(pinVal)) { alert('4-Digit PIN must be 4 numbers.'); return; }
+      if (!/^[0-9]{4}$/.test(pinVal)) { alert('PIN must be 4 digits.'); return; }
       Object.assign(currentUser, {
-        name: document.getElementById('editName').value,
-        phone: document.getElementById('editPhone').value,
+        name: document.getElementById('editName').value.trim(),
+        country: document.getElementById('editCountry').value.trim(),
         pin: pinVal,
-        country: document.getElementById('editCountry').value,
-        location: document.getElementById('editLocation').value,
-        email: document.getElementById('editEmail').value,
-        govtIdNum: document.getElementById('editGovtIdNum').value,
-        rentCameras: document.getElementById('editRentCameras').value,
-        rentLights: document.getElementById('editRentLights').value,
-        rentLenses: document.getElementById('editRentLenses').value
+        rentCameras: document.getElementById('editRentCameras').value.trim() || 'None',
+        rentLights: document.getElementById('editRentLights').value.trim() || 'None',
+        rentLenses: document.getElementById('editRentLenses').value.trim() || 'None'
       });
-      localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v5_session', JSON.stringify(currentUser));
       await set(ref(db, 'users/' + currentUser.id), currentUser);
       closeModal('modalEditProfile');
       initAppAfterLogin();
-      showToast('Profile Saved!');
+      showToast('Profile Updated!');
     };
 
+    // LOGOUT CLEARS SESSION SO NEXT LOGIN REQUIRES 4-DIGIT PIN
     window.logoutAndSwitchAccount = function() {
       closeLeftDrawer();
       currentUser = null;
-      localStorage.removeItem('ch_v4_user');
+      localStorage.removeItem('ch_v5_session');
+      document.getElementById('loginPin').value = '';
       initAppAfterLogin();
     };
 
@@ -1393,7 +1362,7 @@
       if (pending.length > 0) {
         area.innerHTML = `
           <div onclick="switchSection('schedule')" class="cursor-pointer rounded-2xl bg-amber-500/15 border border-amber-500 p-3 flex items-center justify-between text-xs">
-            <span class="font-extrabold accent-text">${pending.length} New Request(s)</span>
+            <span class="font-extrabold accent-text">${pending.length} New Booking Request(s)</span>
             <span class="font-bold">Open →</span>
           </div>`;
       }

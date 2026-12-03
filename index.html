@@ -126,13 +126,13 @@
     </div>
   </div>
 
-  <!-- SCREEN 1: MOBILE + 4-DIGIT PIN LOGIN (4 WRONG ATTEMPTS = 1 DAY BLOCK) & REGISTER -->
+  <!-- SCREEN 1: PAIRED MOBILE + 4-DIGIT PIN LOGIN (4 WRONG ATTEMPTS = 1 DAY BLOCK) & REGISTER -->
   <div id="entryGateView" class="flex-1 flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-6 shadow-2xl my-3 border border-slate-500/20">
       <div class="text-center mb-5">
         <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=f59e0b&color=0b0f19&bold=true'" alt="ClickHelper Logo" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 shadow-lg border-2 border-amber-500">
         <h1 class="text-2xl sm:text-3xl font-extrabold">Click<span class="accent-text">Helper</span></h1>
-        <p class="text-xs sub-text mt-1">Mobile & 4-Digit PIN Login</p>
+        <p class="text-xs sub-text mt-1">Mobile Number & 4-Digit PIN Access</p>
       </div>
 
       <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-500/10 mb-4">
@@ -157,7 +157,7 @@
 
         <div id="loginErrorAlert" class="hidden p-3 rounded-xl bg-red-500/15 border border-red-500 text-red-500 text-xs font-bold"></div>
 
-        <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
+        <button type="submit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
           Login <i class="fa-solid fa-arrow-right ml-1.5"></i>
         </button>
       </form>
@@ -181,11 +181,12 @@
             <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="4 digits" class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold tracking-[0.4em] text-center">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">Work Type *</label>
+            <label class="block text-xs font-bold mb-1">Role *</label>
             <select id="regRole" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold">
-              <option value="Freelancing">Freelancing</option>
+              <option value="Freelancers">Freelancers</option>
               <option value="Lighting Boys">Lighting Boys</option>
-              <option value="Helping Boys">Helping Boys</option>
+              <option value="Camera Assistants">Camera Assistants</option>
+              <option value="Helpers">Helpers</option>
             </select>
           </div>
         </div>
@@ -224,7 +225,7 @@
     </div>
   </div>
 
-  <!-- SCREEN 2: MAIN APP WORKSPACE (STAYS OPEN UNTIL LOGOUT) -->
+  <!-- SCREEN 2: MAIN APP WORKSPACE -->
   <div id="mainAppShell" class="hidden flex-1 flex flex-col">
     <nav class="app-card border-b px-3 py-2.5">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
@@ -251,23 +252,38 @@
       </div>
     </nav>
 
-    <!-- HOME: FIRST OPTION = FREELANCERS, LIGHTING BOYS & HELPERS -->
-    <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex flex-col justify-center items-center">
-      <div class="text-center max-w-md mx-auto mb-6">
+    <!-- HOME: OPTION 1 (FREELANCERS, LIGHTING BOYS & HELPERS) + OPTION 2 (REGISTER AS HELPER / FREELANCER / LIGHTING BOY / CAMERA ASSISTANT) -->
+    <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
+      <div class="text-center max-w-xl mx-auto mb-6">
         <h1 id="welcomeGreeting" class="text-2xl sm:text-3xl font-extrabold mb-1">Welcome!</h1>
-        <p class="text-xs sm:text-sm sub-text">Tap Option 1 to select Freelancers, Lighting Boys & Helpers</p>
+        <p class="text-xs sm:text-sm sub-text">Choose Option 1 to search or Option 2 to register your work & availability</p>
       </div>
 
-      <div class="max-w-md w-full">
-        <button onclick="openFirstOptionExplorer()" class="w-full app-card rounded-3xl p-6 flex items-center gap-4 text-left border-2 border-amber-500/40 hover:border-amber-500 transition shadow-2xl">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
+        <!-- OPTION 1: FREELANCERS, LIGHTING BOYS & HELPERS -->
+        <button onclick="openFirstOptionExplorer()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-amber-500/40 hover:border-amber-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-amber-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-users text-3xl text-amber-500"></i>
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">1. Freelancers, Lighting Boys & Helpers</h2>
             <p class="text-xs sub-text mt-1">India → State → District → Town / Village → Date</p>
-            <span class="inline-block mt-2.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-500 text-xs font-extrabold">
+            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-xs font-extrabold">
               <span id="countAvailUsers">0</span> Available →
+            </span>
+          </div>
+        </button>
+
+        <!-- OPTION 2: REGISTER AS HELPER / FREELANCER / LIGHTING BOY / CAMERA ASSISTANT -->
+        <button onclick="openSecondOptionRegisterModal()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-emerald-500/40 hover:border-emerald-500 transition shadow-xl">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-id-badge text-3xl text-emerald-500"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">2. Register as Crew & Availability</h2>
+            <p class="text-xs sub-text mt-1">Helper, Freelancer, Lighting Boys & Camera Assistants</p>
+            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">
+              Set Location & Dates →
             </span>
           </div>
         </button>
@@ -297,7 +313,7 @@
     </footer>
   </div>
 
-  <!-- MODAL: FIRST OPTION (FREELANCERS / LIGHTING BOYS / HELPERS + COUNTRY INDIA + STATE + DISTRICT + TOWN + DATE) -->
+  <!-- MODAL: OPTION 1 (FREELANCERS / LIGHTING BOYS / HELPERS + INDIA STATES, DISTRICTS, TOWNS/MANDALS/VILLAGES + CALENDAR DATE) -->
   <div id="modalFirstOption" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
@@ -309,9 +325,10 @@
         <div>
           <label class="block text-xs font-bold mb-1">1. Category *</label>
           <select id="optRole" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold">
-            <option value="Freelancing">Freelancers</option>
+            <option value="Freelancers">Freelancers</option>
             <option value="Lighting Boys">Lighting Boys</option>
-            <option value="Helping Boys">Helpers</option>
+            <option value="Camera Assistants">Camera Assistants</option>
+            <option value="Helpers">Helpers</option>
           </select>
         </div>
 
@@ -340,6 +357,11 @@
         </div>
 
         <div>
+          <label class="block text-xs font-bold mb-1">Village / Mandal / Town Search (Optional)</label>
+          <input id="optVillageSearch" type="text" autocomplete="off" placeholder="Type any town, mandal or village" class="w-full app-input rounded-xl px-3.5 py-2 text-xs">
+        </div>
+
+        <div>
           <label class="block text-xs font-bold mb-1">6. Select Date (Calendar) *</label>
           <input id="optDate" required type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer">
         </div>
@@ -351,7 +373,75 @@
     </div>
   </div>
 
-  <!-- LEFT PROFILE DRAWER: NAME, AVAILABILITY, PROFILE DETAILS & FULL SETTINGS -->
+  <!-- MODAL: OPTION 2 (REGISTER AS HELPER / FREELANCER / LIGHTING BOYS / CAMERA ASSISTANTS + WORK LOCATION + DATES / ALL DATES) -->
+  <div id="modalSecondOptionCrew" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-base font-extrabold">Register Role, Work Location & Availability</h3>
+        <button onclick="closeModal('modalSecondOptionCrew')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form onsubmit="saveSecondOptionCrewProfile(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold mb-1">1. Register As *</label>
+          <select id="secRoleSelect" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold">
+            <option value="Helpers">Helpers</option>
+            <option value="Freelancers">Freelancers</option>
+            <option value="Lighting Boys">Lighting Boys</option>
+            <option value="Camera Assistants">Camera Assistants</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">2. State You Live In *</label>
+            <select id="secState" onchange="populateSecDistricts()" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">3. District You Live In *</label>
+            <select id="secDistrict" onchange="populateSecTowns()" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">4. Town You Live In *</label>
+            <select id="secTown" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">5. Village You Want to Work In *</label>
+            <input id="secWorkVillage" required type="text" autocomplete="off" placeholder="Enter work village" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+        </div>
+
+        <!-- AVAILABILITY DATES: SPECIFIC DATE / MULTIPLE DATES / ALL DATES AVAILABLE -->
+        <div class="p-3 rounded-2xl border border-slate-500/20 space-y-2.5">
+          <label class="block text-xs font-extrabold accent-text">6. Availability Mode</label>
+          <select id="secAvailMode" onchange="toggleSecDateInputs()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="all_dates">All Dates Available</option>
+            <option value="specific_date">Specific Date Available</option>
+            <option value="multiple_dates">Multiple Dates Available</option>
+          </select>
+
+          <div id="secSingleDateBox" class="hidden">
+            <label class="block text-xs font-bold mb-1">Select Available Date</label>
+            <input id="secSingleDate" type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
+          </div>
+
+          <div id="secMultiDatesBox" class="hidden">
+            <label class="block text-xs font-bold mb-1">Available Dates (comma separated)</label>
+            <input id="secMultiDates" type="text" autocomplete="off" placeholder="e.g. 2026-12-10, 2026-12-12, 2026-12-15" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
+          Save Location & Profile <i class="fa-solid fa-check-circle ml-1.5"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LEFT PROFILE DRAWER: NAME, AVAILABILITY, PROFILE DETAILS & SETTINGS -->
   <div id="leftProfileDrawer" class="fixed inset-0 z-50 hidden modal-backdrop flex">
     <div class="w-80 sm:w-96 max-w-[88vw] app-card border-r h-full p-5 flex flex-col justify-between shadow-2xl overflow-y-auto">
       <div>
@@ -410,7 +500,6 @@
 
           <div id="generatedPinPreview" class="hidden p-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-center font-extrabold text-amber-400"></div>
 
-          <!-- PIN RESET FORM (OLD PIN -> NEW PIN -> AUTO LOGOUT) -->
           <form id="resetPinForm" onsubmit="submitPinResetAndLogout(event)" class="hidden space-y-2 pt-2 border-t border-slate-500/20">
             <input id="oldPinInput" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Enter Old 4-Digit PIN" class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold text-center">
             <input id="newPinInput" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Enter New 4-Digit PIN" class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold text-center">
@@ -421,7 +510,7 @@
         </div>
       </div>
 
-      <button onclick="logoutSession()" class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-xs font-extrabold">
+      <button onclick="logoutSession()" class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-xs font-extrabold mt-3">
         Logout
       </button>
     </div>
@@ -450,84 +539,119 @@
 
   <!-- ALL INDIA STATES, DISTRICTS, TOWNS / MANDALS / VILLAGES & CALENDAR PICKER -->
   <script>
-    const INDIA_STATES_GEO = {
+    const INDIA_GEO_CATALOG = {
       "Andhra Pradesh": {
-        "Alluri Sitharama Raju": ["Paderu Town", "Chintapalli Mandal", "Rampachodavaram Town", "Araku Valley Village"],
-        "Anakapalli": ["Anakapalli Town", "Narsipatnam Town", "Yelamanchili Mandal", "Payakaraopeta Village"],
-        "Ananthapuramu": ["Ananthapuramu City", "Guntakal Town", "Tadipatri Town", "Rayadurg Mandal", "Kalyandurg Village"],
-        "Annamayya": ["Rayachoti Town", "Madanapalle Town", "Rajampet Mandal", "Tamballapalle Village"],
-        "Bapatla": ["Bapatla Town", "Chirala Town", "Repalle Mandal", "Addanki Town", "Vetapalem Village"],
-        "Chittoor": ["Chittoor City", "Palamaner Town", "Nagari Mandal", "Kuppam Town", "Punganur Village"],
-        "Dr. B.R. Ambedkar Konaseema": ["Amalapuram Town", "Razole Mandal", "Kothapeta Town", "Mummidivaram Village", "Mandapeta Town"],
-        "East Godavari": ["Rajahmundry City", "Kovvur Town", "Nidadavole Town", "Gokavaram Mandal"],
-        "Eluru": ["Eluru City", "Nuzvid Town", "Jangareddygudem Town", "Kaikalur Mandal", "Chintalapudi Village"],
-        "Guntur": ["Guntur City", "Tenali Town", "Tenali Mandal", "Mangalagiri Town", "Ponnur Town", "Angalakuduru Village"],
-        "Kakinada": ["Kakinada City", "Peddapuram Town", "Tuni Town", "Pithapuram Mandal", "Gollaprolu Village"],
-        "Krishna": ["Machilipatnam Town", "Gudivada Town", "Penamaluru Mandal", "Chodavaram Village", "Avanigadda Town", "Vuyyuru Town"],
-        "Kurnool": ["Kurnool City", "Adoni Town", "Yemmiganur Town", "Pattikonda Mandal", "Kodumur Village"],
-        "Nandyal": ["Nandyal Town", "Allagadda Town", "Dhone Town", "Atmakur Mandal", "Banganapalle Village"],
-        "NTR": ["Vijayawada City", "Nandigama Town", "Jaggayyapeta Town", "Mylavaram Mandal", "Tiruvuru Village"],
-        "Palnadu": ["Narasaraopet Town", "Gurazala Town", "Macherla Town", "Vinukonda Mandal", "Sattenapalle Town"],
-        "Parvathipuram Manyam": ["Parvathipuram Town", "Palakonda Town", "Salur Mandal", "Kurupam Village"],
-        "Prakasam": ["Ongole City", "Markapur Town", "Kandukur Town", "Giddalur Mandal", "Kanigiri Village"],
-        "Sri Potti Sriramulu Nellore": ["Nellore City", "Kavali Town", "Gudur Town", "Atmakur Mandal", "Udayagiri Village"],
-        "Sri Sathya Sai": ["Puttaparthi Town", "Hindupur Town", "Dharmavaram Town", "Kadiri Mandal", "Penukonda Village"],
-        "Srikakulam": ["Srikakulam City", "Palasa Town", "Tekkali Mandal", "Amadalavalasa Town", "Ichchapuram Village"],
-        "Tirupati": ["Tirupati City", "Srikalahasti Town", "Sullurpeta Mandal", "Venkatagiri Town", "Naidupeta Village"],
-        "Visakhapatnam": ["Visakhapatnam City", "Gajuwaka Town", "Bheemili Mandal", "Anandapuram Village"],
-        "Vizianagaram": ["Vizianagaram City", "Bobbili Town", "Cheepurupalli Mandal", "Gajapathinagaram Village"],
-        "West Godavari": ["Bhimavaram Town", "Tadepalligudem Town", "Palakollu Town", "Narsapuram Mandal", "Akividu Village"],
-        "YSR Kadapa": ["Kadapa City", "Proddatur Town", "Jammalamadugu Town", "Badvel Mandal", "Pulivendula Town", "Mydukur Village"]
+        "Alluri Sitharama Raju": ["Paderu Town", "Chintapalli Mandal", "Rampachodavaram Town", "Araku Valley Village", "Munchingiputtu Village", "G. Madugula Village", "Koyyuru Village", "Ananthagiri Village", "Hukumpeta Village", "Dumbriguda Village", "Gangavaram Village", "Y. Ramavaram Village", "Devipatnam Village"],
+        "Anakapalli": ["Anakapalli Town", "Narsipatnam Town", "Yelamanchili Mandal", "Payakaraopeta Village", "Chodavaram Town", "Madugula Village", "Nakkapalli Village", "Kasimkota Village", "Rambilli Village", "Paravada Village", "Atchutapuram Village", "Rolugunta Village", "Kotauratla Village"],
+        "Ananthapuramu": ["Ananthapuramu City", "Guntakal Town", "Tadipatri Town", "Rayadurg Town", "Kalyandurg Town", "Uravakonda Town", "Gooty Town", "Pamidi Village", "Singanamala Village", "Bukkapatnam Village", "Kudair Village", "Bommanahal Village"],
+        "Annamayya": ["Rayachoti Town", "Madanapalle Town", "Rajampet Town", "Tamballapalle Village", "Kodur Town", "Vayalpad Village", "Gurramkonda Village", "Pileru Town", "Kalikiri Village", "Galiveedu Village", "Lakkireddipalli Village"],
+        "Bapatla": ["Bapatla Town", "Chirala Town", "Repalle Town", "Addanki Town", "Vetapalem Village", "Parchur Village", "Martur Village", "Karamchedu Village", "Cherukupalli Village", "Bhattiprolu Village", "Pittalavanipalem Village", "Nagaram Village"],
+        "Chittoor": ["Chittoor City", "Palamaner Town", "Nagari Town", "Kuppam Town", "Punganur Town", "Gangadhara Nellore Village", "Bangarupalem Village", "Karvetinagar Village", "GD Nellore Village", "Vadamalapeta Village", "Ramakuppam Village"],
+        "Dr. B.R. Ambedkar Konaseema": ["Amalapuram Town", "Razole Town", "Kothapeta Town", "Mummidivaram Village", "Mandapeta Town", "Ramachandrapuram Town", "Allavaram Village", "Ainavilli Village", "P. Gannavaram Village", "Katrenikona Village", "Uppalaguptam Village", "Malikipuram Village"],
+        "East Godavari": ["Rajahmundry City", "Kovvur Town", "Nidadavole Town", "Gokavaram Village", "Rajanagaram Village", "Korukonda Village", "Seethanagaram Village", "Devarapalli Village", "Chagallu Village", "Tallapudi Village", "Biccavolu Village", "Anaparthi Town"],
+        "Eluru": ["Eluru City", "Nuzvid Town", "Jangareddygudem Town", "Kaikalur Town", "Chintalapudi Village", "Kamavarapukota Village", "Dwaraka Tirumala Village", "Denduluru Village", "Pedavegi Village", "Unguturu Village", "Agiripalli Village", "Musunuru Village"],
+        "Guntur": ["Guntur City", "Tenali Town", "Tenali Mandal", "Mangalagiri Town", "Ponnur Town", "Angalakuduru Village", "Tadikonda Village", "Pedakakani Village", "Chebrolu Village", "Duggirala Village", "Kollipara Village", "Prathipadu Village", "Vatticherukuru Village"],
+        "Kakinada": ["Kakinada City", "Peddapuram Town", "Tuni Town", "Pithapuram Town", "Gollaprolu Village", "Jaggampeta Village", "Kirlampudi Village", "Rowthulapudi Village", "Sankhavaram Village", "U. Kothapalli Village", "Thondangi Village", "Yeleswaram Town"],
+        "Krishna": ["Machilipatnam Town", "Gudivada Town", "Penamaluru Mandal", "Chodavaram Village", "Avanigadda Town", "Vuyyuru Town", "Pedana Town", "Gannavaram Town", "Kankipadu Village", "Pamarru Village", "Movva Village", "Nagayalanka Village", "Ghantasala Village", "Mopidevi Village"],
+        "Kurnool": ["Kurnool City", "Adoni Town", "Yemmiganur Town", "Pattikonda Town", "Kodumur Village", "Mantralayam Village", "Kosigi Village", "Alur Village", "Aspari Village", "Holagunda Village", "Nandavaram Village", "C. Belagal Village"],
+        "Nandyal": ["Nandyal Town", "Allagadda Town", "Dhone Town", "Atmakur Town", "Banganapalle Village", "Koikuntla Village", "Banaganapalli Village", "Srisailam Village", "Velugodu Village", "Rudravaram Village", "Dornala Village", "Mahanandi Village"],
+        "NTR": ["Vijayawada City", "Nandigama Town", "Jaggayyapeta Town", "Mylavaram Town", "Tiruvuru Town", "Kanchikacherla Village", "Vatsavai Village", "Penuganchiprolu Village", "Ibrahimpatnam Village", "Gampalagudem Village", "Reddigudem Village", "A. Konduru Village"],
+        "Palnadu": ["Narasaraopet Town", "Gurazala Town", "Macherla Town", "Vinukonda Town", "Sattenapalle Town", "Piduguralla Town", "Rentachintala Village", "Dachepalli Village", "Karempudi Village", "Ipuru Village", "Rompicherla Village", "Muppalla Village"],
+        "Parvathipuram Manyam": ["Parvathipuram Town", "Palakonda Town", "Salur Town", "Kurupam Village", "Komarada Village", "Seethampeta Village", "Bhamini Village", "Veeraghattam Village", "Makkuva Village", "Pachipenta Village", "Garugubilli Village"],
+        "Prakasam": ["Ongole City", "Markapur Town", "Kandukur Town", "Giddalur Town", "Kanigiri Town", "Podili Village", "Chimakurthy Town", "Addanki Town", "Darsi Village", "Yerragondapalem Village", "Cumbum Village", "Tarlupadu Village"],
+        "Sri Potti Sriramulu Nellore": ["Nellore City", "Kavali Town", "Gudur Town", "Atmakur Town", "Udayagiri Village", "Buchireddypalem Village", "Kovur Town", "Allur Village", "Venkatachalam Village", "Indukurpet Village", "Podalakur Village", "Vinjamur Village"],
+        "Sri Sathya Sai": ["Puttaparthi Town", "Hindupur Town", "Dharmavaram Town", "Kadiri Town", "Penukonda Town", "Madakasira Town", "Lepakshi Village", "Gorantla Village", "Tanakal Village", "Nallamada Village", "Mudigubba Village", "Roddam Village"],
+        "Srikakulam": ["Srikakulam City", "Palasa Town", "Tekkali Town", "Amadalavalasa Town", "Ichchapuram Town", "Narasannapeta Town", "Ponduru Village", "Kotabommali Village", "Hiramandalam Village", "Pathapatnam Village", "Kaviti Village", "Sompeta Village"],
+        "Tirupati": ["Tirupati City", "Srikalahasti Town", "Sullurpeta Town", "Venkatagiri Town", "Naidupeta Town", "Chandragiri Village", "Renigunta Town", "Yerpedu Village", "Varadaiahpalem Village", "Kota Village", "Vakadu Village", "Balayapalli Village"],
+        "Visakhapatnam": ["Visakhapatnam City", "Gajuwaka Town", "Bheemili Town", "Anandapuram Village", "Padmanabham Village", "Pendurthi Town", "Madhurawada Town"],
+        "Vizianagaram": ["Vizianagaram City", "Bobbili Town", "Cheepurupalli Town", "Gajapathinagaram Village", "Nellimarla Town", "Srungavarapukota Town", "Badangi Village", "Mentada Village", "Dattirajeru Village", "Pusapatirega Village"],
+        "West Godavari": ["Bhimavaram Town", "Tadepalligudem Town", "Palakollu Town", "Narsapuram Town", "Akividu Village", "Tanuku Town", "Attili Village", "Veeravasaram Village", "Undi Village", "Mogaltur Village", "Achanta Village", "Penugonda Village"],
+        "YSR Kadapa": ["Kadapa City", "Proddatur Town", "Jammalamadugu Town", "Badvel Town", "Pulivendula Town", "Mydukur Town", "Kamalapuram Village", "Vempalli Village", "Chapad Village", "Chakrayapet Village", "Atlur Village", "Porumamilla Village"]
       },
       "Telangana": {
-        "Hyderabad": ["Hyderabad City", "Secunderabad Town", "Ameerpet", "Kukatpally"],
-        "Rangareddy": ["Shamshabad", "Ibrahimpatnam Town", "Chevella Mandal"],
-        "Medchal-Malkajgiri": ["Malkajgiri", "Medchal Town", "Ghatkesar Mandal"],
-        "Warangal": ["Warangal City", "Narsampet Town", "Wardhannapet Mandal"],
-        "Hanumakonda": ["Hanumakonda", "Kazipet Town", "Parkal Mandal"],
-        "Karimnagar": ["Karimnagar City", "Huzurabad Town", "Jammikunta Mandal"],
-        "Nizamabad": ["Nizamabad City", "Bodhan Town", "Armoor Mandal"],
-        "Khammam": ["Khammam City", "Sathupalli Town", "Madhira Mandal"]
+        "Adilabad": ["Adilabad Town", "Utnoor Mandal", "Boath Village", "Ichoda Village"],
+        "Bhadradri Kothagudem": ["Kothagudem Town", "Palwancha Town", "Bhadrachalam Town", "Yellandu Town"],
+        "Hanumakonda": ["Hanumakonda City", "Kazipet Town", "Parkal Town", "Narsampet"],
+        "Hyderabad": ["Hyderabad City", "Secunderabad Town", "Ameerpet", "Kukatpally", "LB Nagar", "Miyapur"],
+        "Jagtial": ["Jagtial Town", "Metpally Town", "Korutla Town", "Raikal Village"],
+        "Jangaon": ["Jangaon Town", "Station Ghanpur Mandal", "Palakurthi Village"],
+        "Jayashankar Bhupalpally": ["Bhupalpally Town", "Mahadevpur Mandal"],
+        "Jogulamba Gadwal": ["Gadwal Town", "Alampur Village"],
+        "Kamareddy": ["Kamareddy Town", "Banswada Town", "Yellareddy Town"],
+        "Karimnagar": ["Karimnagar City", "Huzurabad Town", "Jammikunta Town", "Choppadandi Village"],
+        "Khammam": ["Khammam City", "Sathupalli Town", "Madhira Town", "Wyra Village"],
+        "Komaram Bheem Asifabad": ["Asifabad Town", "Kaghaznagar Town", "Sirpur Town"],
+        "Mahabubabad": ["Mahabubabad Town", "Thorrur Town", "Dornakal Village"],
+        "Mahabubnagar": ["Mahabubnagar Town", "Jadcherla Town", "Bhootpur Village"],
+        "Mancherial": ["Mancherial Town", "Bellampalli Town", "Luxettipet Town"],
+        "Medak": ["Medak Town", "Narsapur Town", "Ramayampet Village"],
+        "Medchal-Malkajgiri": ["Malkajgiri", "Medchal Town", "Ghatkesar Town", "Keesara Village"],
+        "Mulugu": ["Mulugu Town", "Eturnagaram Village", "Venkatapur Village"],
+        "Nagarkurnool": ["Nagarkurnool Town", "Kalwakurthy Town", "Achampet Town"],
+        "Nalgonda": ["Nalgonda Town", "Miryalaguda Town", "Devarakonda Town", "Chityal Village"],
+        "Narayanpet": ["Narayanpet Town", "Makthal Village", "Kosgi Village"],
+        "Nirmal": ["Nirmal Town", "Bhainsa Town", "Khanapur Town"],
+        "Nizamabad": ["Nizamabad City", "Bodhan Town", "Armoor Town", "Balkonda Village"],
+        "Peddapalli": ["Peddapalli Town", "Ramagundam City", "Manthani Town", "Sulthanabad Village"],
+        "Rajanna Sircilla": ["Sircilla Town", "Vemulawada Town", "Gambhiraopet Village"],
+        "Rangareddy": ["Shamshabad", "Ibrahimpatnam Town", "Chevella Town", "Shadnagar Town"],
+        "Sangareddy": ["Sangareddy Town", "Zaheerabad Town", "Patancheru Town", "Narayankhed Town"],
+        "Siddipet": ["Siddipet Town", "Husnabad Town", "Gajwel Town", "Dubbak Village"],
+        "Suryapet": ["Suryapet Town", "Kodad Town", "Huzurnagar Town", "Nereducherla Village"],
+        "Vikarabad": ["Vikarabad Town", "Tandur Town", "Pargi Town", "Kodangal Town"],
+        "Wanaparthy": ["Wanaparthy Town", "Atmakur Village", "Pebbair Village"],
+        "Warangal": ["Warangal City", "Narsampet Town", "Wardhannapet Town", "Parkal"],
+        "Yadadri Bhuvanagiri": ["Bhuvanagiri Town", "Choutuppal Town", "Alair Town", "Ramannapet Village"]
       },
-      "Karnataka": {
-        "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"],
-        "Mysuru": ["Mysuru City", "Nanjangud Town"],
-        "Mangaluru": ["Mangaluru City", "Puttur Town"]
-      },
-      "Tamil Nadu": {
-        "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"],
-        "Coimbatore": ["Coimbatore City", "Pollachi Town"],
-        "Madurai": ["Madurai City", "Melur Town"]
-      },
-      "Maharashtra": {
-        "Mumbai City": ["Mumbai City", "Colaba", "Dadar"],
-        "Pune": ["Pune City", "Baramati Town", "Junnar Mandal"],
-        "Nagpur": ["Nagpur City", "Kamptee Town"]
-      },
-      "Kerala": {
-        "Ernakulam": ["Kochi City", "Aluva Town"],
-        "Thiruvananthapuram": ["Thiruvananthapuram City", "Varkala Town"]
-      },
-      "Gujarat": { "Ahmedabad": ["Ahmedabad City", "Sanand Town"], "Surat": ["Surat City", "Bardoli Town"] },
-      "Rajasthan": { "Jaipur": ["Jaipur City", "Amber", "Chomu Town"], "Jodhpur": ["Jodhpur City", "Phalodi Town"] },
-      "Uttar Pradesh": { "Lucknow": ["Lucknow City", "Malihabad Mandal"], "Varanasi": ["Varanasi City", "Ramnagar Town"] },
-      "West Bengal": { "Kolkata": ["Kolkata City", "Salt Lake", "Howrah"], "Darjeeling": ["Darjeeling Town", "Siliguri City"] },
-      "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka"] }
+      "Arunachal Pradesh": { "Itanagar Capital Complex": ["Itanagar Town", "Naharlagun Town"], "Tawang": ["Tawang Town", "Lumla Village"] },
+      "Assam": { "Kamrup Metropolitan": ["Guwahati City", "Dispur"], "Dibrugarh": ["Dibrugarh Town", "Naharkatia Town"], "Silchar (Cachar)": ["Silchar City", "Lakhipur Town"] },
+      "Bihar": { "Patna": ["Patna City", "Danapur Town", "Barh Town", "Bihta Village"], "Gaya": ["Gaya Town", "Bodh Gaya Town"], "Muzaffarpur": ["Muzaffarpur City", "Motipur Town"] },
+      "Chhattisgarh": { "Raipur": ["Raipur City", "Arang Town", "Abhanpur Village"], "Bilaspur": ["Bilaspur City", "Kota Town"], "Durg": ["Bhilai City", "Durg Town"] },
+      "Goa": { "North Goa": ["Panaji City", "Mapusa Town", "Calangute Village"], "South Goa": ["Margao City", "Vasco da Gama Town"] },
+      "Gujarat": { "Ahmedabad": ["Ahmedabad City", "Sanand Town", "Dholka Town"], "Surat": ["Surat City", "Bardoli Town", "Kamrej Village"], "Vadodara": ["Vadodara City", "Savli Town"] },
+      "Haryana": { "Gurugram": ["Gurugram City", "Sohna Town", "Pataudi Town"], "Faridabad": ["Faridabad City", "Ballabhgarh Town"], "Karnal": ["Karnal City", "Gharaunda Town"] },
+      "Himachal Pradesh": { "Shimla": ["Shimla City", "Rohru Town", "Theog Village"], "Kangra": ["Dharamshala Town", "Palampur Town", "Kangra Town"] },
+      "Jharkhand": { "Ranchi": ["Ranchi City", "Bundu Town", "Ormanjhi Village"], "East Singhbhum": ["Jamshedpur City", "Ghatshila Town"], "Dhanbad": ["Dhanbad City", "Jharia Town"] },
+      "Karnataka": { "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka", "Kengeri"], "Mysuru": ["Mysuru City", "Nanjangud Town", "Hunsur Town"], "Mangaluru": ["Mangaluru City", "Puttur Town", "Moodbidri Town"], "Hubballi-Dharwad": ["Hubballi City", "Dharwad City"] },
+      "Kerala": { "Ernakulam": ["Kochi City", "Aluva Town", "Perumbavoor Town"], "Thiruvananthapuram": ["Thiruvananthapuram City", "Varkala Town", "Neyyattinkara Town"], "Kozhikode": ["Kozhikode City", "Vadakara Town", "Koyilandy Town"], "Thrissur": ["Thrissur City", "Chalakudy Town", "Guruvayur Town"] },
+      "Madhya Pradesh": { "Bhopal": ["Bhopal City", "Berasia Town"], "Indore": ["Indore City", "Mhow Town", "Sanwer Village"], "Jabalpur": ["Jabalpur City", "Sihora Town"], "Gwalior": ["Gwalior City", "Dabra Town"] },
+      "Maharashtra": { "Mumbai City": ["Mumbai City", "Colaba", "Dadar"], "Mumbai Suburban": ["Andheri", "Borivali", "Bandra", "Kurla"], "Pune": ["Pune City", "Baramati Town", "Junnar Town", "Lonavala Town"], "Nagpur": ["Nagpur City", "Kamptee Town"], "Nashik": ["Nashik City", "Malegaon Town", "Sinnar Town"] },
+      "Manipur": { "Imphal West": ["Imphal City", "Lamphelpat"], "Thoubal": ["Thoubal Town", "Lilong Village"] },
+      "Meghalaya": { "East Khasi Hills": ["Shillong City", "Sohra Village", "Mawlynnong Village"] },
+      "Mizoram": { "Aizawl": ["Aizawl City", "Lengpui Village", "Sairang Village"] },
+      "Nagaland": { "Kohima": ["Kohima City", "Tseminyu Town"], "Dimapur": ["Dimapur City", "Chumukedima Town"] },
+      "Odisha": { "Khordha": ["Bhubaneswar City", "Jatni Town", "Balipatna Village"], "Cuttack": ["Cuttack City", "Banki Town"], "Puri": ["Puri City", "Konark Village", "Nimapada Town"] },
+      "Punjab": { "Amritsar": ["Amritsar City", "Ajnala Town", "Beas Village"], "Ludhiana": ["Ludhiana City", "Khanna Town", "Jagraon Town"], "Jalandhar": ["Jalandhar City", "Phillaur Town"] },
+      "Rajasthan": { "Jaipur": ["Jaipur City", "Amber", "Chomu Town", "Shahpura Town"], "Jodhpur": ["Jodhpur City", "Phalodi Town", "Osian Village"], "Udaipur": ["Udaipur City", "Nathdwara Town"] },
+      "Sikkim": { "Gangtok": ["Gangtok City", "Rangpo Town", "Singtam Town"] },
+      "Tamil Nadu": { "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery", "Tambaram"], "Coimbatore": ["Coimbatore City", "Pollachi Town", "Mettupalayam Town"], "Madurai": ["Madurai City", "Melur Town", "Usilampatti Town"], "Tiruchirappalli": ["Trichy City", "Srirangam", "Manapparai Town"], "Salem": ["Salem City", "Mettur Town", "Attur Town"] },
+      "Tripura": { "West Tripura": ["Agartala City", "Mohanpur Town", "Jirania Village"] },
+      "Uttar Pradesh": { "Lucknow": ["Lucknow City", "Malihabad Town", "Mohanlalganj"], "Varanasi": ["Varanasi City", "Ramnagar Town", "Pindra Village"], "Gautam Buddha Nagar": ["Noida City", "Greater Noida", "Dadri Town"], "Agra": ["Agra City", "Fatehpur Sikri Town"] },
+      "Uttarakhand": { "Dehradun": ["Dehradun City", "Rishikesh Town", "Vikasnagar Town"], "Haridwar": ["Haridwar City", "Roorkee Town"] },
+      "West Bengal": { "Kolkata": ["Kolkata City", "Salt Lake", "Howrah"], "Darjeeling": ["Darjeeling Town", "Siliguri City", "Kurseong Town"] },
+      "Andaman and Nicobar Islands": { "South Andaman": ["Port Blair Town", "Havelock Village"] },
+      "Chandigarh": { "Chandigarh": ["Chandigarh City", "Manimajra"] },
+      "Dadra and Nagar Haveli and Daman and Diu": { "Daman": ["Daman Town"], "Silvassa": ["Silvassa Town"] },
+      "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka", "Rohini"] },
+      "Jammu and Kashmir": { "Srinagar": ["Srinagar City", "Ganderbal Village"], "Jammu": ["Jammu City", "RS Pura Town"] },
+      "Ladakh": { "Leh": ["Leh Town", "Diskit Village"], "Kargil": ["Kargil Town"] },
+      "Lakshadweep": { "Lakshadweep": ["Kavaratti Village", "Agatti Village"] },
+      "Puducherry": { "Puducherry": ["Puducherry Town", "Villianur Village"], "Karaikal": ["Karaikal Town"] }
     };
 
-    function bindGeoDropdowns(stateId, distId, townId) {
+    function bindGeoGroup(stateId, distId, townId) {
       const stEl = document.getElementById(stateId);
-      stEl.innerHTML = Object.keys(INDIA_STATES_GEO).map(s => `<option value="${s}">${s}</option>`).join('');
+      stEl.innerHTML = Object.keys(INDIA_GEO_CATALOG).map(s => `<option value="${s}">${s}</option>`).join('');
 
       const updateDistricts = () => {
-        const dMap = INDIA_STATES_GEO[stEl.value] || {};
+        const dMap = INDIA_GEO_CATALOG[stEl.value] || {};
         const dEl = document.getElementById(distId);
         dEl.innerHTML = Object.keys(dMap).map(d => `<option value="${d}">${d}</option>`).join('');
         updateTowns();
       };
 
       const updateTowns = () => {
-        const dMap = INDIA_STATES_GEO[stEl.value] || {};
+        const dMap = INDIA_GEO_CATALOG[stEl.value] || {};
         const towns = dMap[document.getElementById(distId).value] || [];
         document.getElementById(townId).innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
       };
@@ -536,13 +660,17 @@
       return { updateDistricts, updateTowns };
     }
 
-    const regBinder = bindGeoDropdowns('regState', 'regDistrict', 'regTown');
-    window.populateRegDistricts = regBinder.updateDistricts;
-    window.populateRegTowns = regBinder.updateTowns;
+    const regGroup = bindGeoGroup('regState', 'regDistrict', 'regTown');
+    window.populateRegDistricts = regGroup.updateDistricts;
+    window.populateRegTowns = regGroup.updateTowns;
 
-    const optBinder = bindGeoDropdowns('optState', 'optDistrict', 'optTown');
-    window.populateOptDistricts = optBinder.updateDistricts;
-    window.populateOptTowns = optBinder.updateTowns;
+    const optGroup = bindGeoGroup('optState', 'optDistrict', 'optTown');
+    window.populateOptDistricts = optGroup.updateDistricts;
+    window.populateOptTowns = optGroup.updateTowns;
+
+    const secGroup = bindGeoGroup('secState', 'secDistrict', 'secTown');
+    window.populateSecDistricts = secGroup.updateDistricts;
+    window.populateSecTowns = secGroup.updateTowns;
 
     window.openCalendarPicker = function(el) {
       try { if (typeof el.showPicker === 'function') el.showPicker(); } catch (e) {}
@@ -585,7 +713,7 @@
     applyTheme();
   </script>
 
-  <!-- FIREBASE + PAIRED LOGIN + 4 WRONG PIN = 1 DAY BLOCK + PIN GENERATE/RESET + AVAILABILITY LIST -->
+  <!-- FIREBASE + PAIRED LOGIN + 4 WRONG PIN = 1 DAY BLOCK + OPTION 1 & OPTION 2 -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -607,7 +735,7 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     let currentUser = JSON.parse(localStorage.getItem('ch_active_session')) || null;
     let usersList = [];
-    let currentFilter = { role: 'Freelancing', country: 'India', state: 'Andhra Pradesh', district: 'Guntur', town: 'Tenali Town', date: '' };
+    let currentFilter = { role: 'Freelancers', country: 'India', state: 'Andhra Pradesh', district: 'Guntur', town: 'Tenali Town', villageSearch: '', date: '' };
 
     function cleanPhone(p) {
       return (p || '').replace(/[^0-9]/g, '');
@@ -662,6 +790,7 @@
 
       const uid = 'u_' + Date.now();
       const nameVal = document.getElementById('regName').value.trim();
+      const townVal = document.getElementById('regTown').value;
       const userObj = {
         id: uid,
         mobile: mob,
@@ -672,7 +801,10 @@
         country: document.getElementById('regCountry').value.trim() || 'India',
         state: document.getElementById('regState').value,
         district: document.getElementById('regDistrict').value,
-        town: document.getElementById('regTown').value,
+        town: townVal,
+        workVillage: townVal,
+        availabilityMode: 'all_dates',
+        availableDates: [],
         isAvailable: true,
         settings: { notifications: true, sound: true, silent: false },
         photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nameVal)}&background=f59e0b&color=0b0f19&bold=true`
@@ -685,7 +817,6 @@
       showToast('Registered & App Opened!');
     };
 
-    // LOGIN: MOBILE + PIN MATCH; WRONG PIN = ALERT + 4 WRONG ATTEMPTS = 1 DAY BLOCK
     window.handleAccountLogin = function(e) {
       e.preventDefault();
       const mob = cleanPhone(document.getElementById('loginMobile').value);
@@ -727,7 +858,6 @@
         return;
       }
 
-      // Reset wrong attempts on successful login
       delete lockMap[mob];
       saveLockStore(lockMap);
       errBox.classList.add('hidden');
@@ -771,6 +901,7 @@
       showToast(avail ? 'Status: Available' : 'Status: Not Available');
     };
 
+    // OPTION 1: INDIA STATES, DISTRICTS, TOWNS/MANDALS/VILLAGES & DATE
     window.openFirstOptionExplorer = function() {
       document.getElementById('optCountry').value = 'India';
       if (!document.getElementById('optDate').value) {
@@ -787,6 +918,7 @@
         state: document.getElementById('optState').value,
         district: document.getElementById('optDistrict').value,
         town: document.getElementById('optTown').value,
+        villageSearch: document.getElementById('optVillageSearch').value.trim(),
         date: document.getElementById('optDate').value
       };
       closeModal('modalFirstOption');
@@ -795,43 +927,118 @@
       document.getElementById('resultsWorkspaceView').classList.remove('hidden');
       document.getElementById('btnHomeBack').classList.remove('hidden');
 
-      document.getElementById('resultsTitle').textContent = `${currentFilter.role} — ${currentFilter.town}`;
-      document.getElementById('resultsSummary').textContent = `${currentFilter.country} • ${currentFilter.state} • ${currentFilter.district} • ${currentFilter.town} | Date: ${currentFilter.date}`;
+      const placeLabel = currentFilter.villageSearch ? `${currentFilter.villageSearch} (${currentFilter.town})` : currentFilter.town;
+      document.getElementById('resultsTitle').textContent = `${currentFilter.role} — ${placeLabel}`;
+      document.getElementById('resultsSummary').textContent = `${currentFilter.country} • ${currentFilter.state} • ${currentFilter.district} • ${placeLabel} | Date: ${currentFilter.date}`;
 
       renderAvailableList();
     };
+
+    function isUserAvailableForDate(u, selectedDate) {
+      if (u.isAvailable === false) return false;
+      const mode = u.availabilityMode || 'all_dates';
+      if (mode === 'all_dates') return true;
+      if (mode === 'specific_date') return (u.singleAvailableDate || '') === selectedDate;
+      if (mode === 'multiple_dates') {
+        const list = (u.availableDates || []).map(d => d.trim());
+        return list.includes(selectedDate);
+      }
+      return true;
+    }
 
     window.renderAvailableList = function() {
       const grid = document.getElementById('resultsCardsGrid');
       grid.innerHTML = '';
 
       const availableUsers = usersList.filter(u => {
-        if (u.isAvailable === false) return false;
+        if (!isUserAvailableForDate(u, currentFilter.date)) return false;
         const roleMatch = u.role === currentFilter.role;
         const stateMatch = (u.state || '').toLowerCase() === currentFilter.state.toLowerCase();
         const distMatch = (u.district || '').toLowerCase() === currentFilter.district.toLowerCase();
-        const townMatch = (u.town || '').toLowerCase() === currentFilter.town.toLowerCase();
-        return roleMatch && stateMatch && distMatch && (townMatch || distMatch);
+        if (!roleMatch || !stateMatch || !distMatch) return false;
+
+        if (currentFilter.villageSearch) {
+          const vq = currentFilter.villageSearch.toLowerCase();
+          return (u.workVillage || '').toLowerCase().includes(vq) || (u.town || '').toLowerCase().includes(vq);
+        }
+        return true;
       });
 
       if (!availableUsers.length) {
-        grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No Available ${currentFilter.role} in ${currentFilter.town}, ${currentFilter.district}, ${currentFilter.state} on ${currentFilter.date}.</div>`;
+        grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No Available ${currentFilter.role} in ${currentFilter.district}, ${currentFilter.state} on ${currentFilter.date}.</div>`;
         return;
       }
 
       availableUsers.forEach(p => {
+        const availText = (p.availabilityMode === 'all_dates') ? 'All Dates Available' : `Available on ${currentFilter.date}`;
         grid.innerHTML += `
           <div class="app-card rounded-3xl p-4 shadow-lg border border-emerald-500/40">
             <div class="flex items-center justify-between mb-2">
               <h3 class="font-extrabold text-sm">${p.name}</h3>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500 text-slate-950">🟢 Available</span>
             </div>
-            <p class="text-xs sub-text"><strong>Work:</strong> ${p.role}</p>
-            <p class="text-xs sub-text"><strong>Cameras:</strong> ${p.cameras || '-'}</p>
-            <p class="text-xs sub-text mt-1">${p.town}, ${p.district}, ${p.state}, ${p.country || 'India'}</p>
-            <p class="text-[11px] text-emerald-500 font-bold mt-2">Available Date: ${currentFilter.date}</p>
+            <p class="text-xs sub-text"><strong>Role:</strong> ${p.role}</p>
+            <p class="text-xs sub-text"><strong>State:</strong> ${p.state || '-'} • <strong>District:</strong> ${p.district || '-'}</p>
+            <p class="text-xs sub-text"><strong>Town:</strong> ${p.town || '-'} • <strong>Work Village:</strong> ${p.workVillage || p.town || '-'}</p>
+            <p class="text-[11px] text-emerald-500 font-bold mt-2">${availText}</p>
           </div>`;
       });
+    };
+
+    // OPTION 2: REGISTER AS HELPER / FREELANCER / LIGHTING BOYS / CAMERA ASSISTANTS + STATE/DISTRICT/TOWN/WORK VILLAGE + DATES
+    window.openSecondOptionRegisterModal = function() {
+      if (!currentUser) return;
+      document.getElementById('secRoleSelect').value = currentUser.role || 'Helpers';
+      if (currentUser.state && INDIA_GEO_CATALOG[currentUser.state]) {
+        document.getElementById('secState').value = currentUser.state;
+        window.populateSecDistricts();
+        if (currentUser.district && INDIA_GEO_CATALOG[currentUser.state][currentUser.district]) {
+          document.getElementById('secDistrict').value = currentUser.district;
+          window.populateSecTowns();
+        }
+      }
+      document.getElementById('secWorkVillage').value = currentUser.workVillage || currentUser.town || '';
+      const mode = currentUser.availabilityMode || 'all_dates';
+      document.getElementById('secAvailMode').value = mode;
+      document.getElementById('secSingleDate').value = currentUser.singleAvailableDate || new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      document.getElementById('secMultiDates').value = (currentUser.availableDates || []).join(', ');
+      toggleSecDateInputs();
+      openModal('modalSecondOptionCrew');
+    };
+
+    window.toggleSecDateInputs = function() {
+      const mode = document.getElementById('secAvailMode').value;
+      document.getElementById('secSingleDateBox').classList.toggle('hidden', mode !== 'specific_date');
+      document.getElementById('secMultiDatesBox').classList.toggle('hidden', mode !== 'multiple_dates');
+    };
+
+    window.saveSecondOptionCrewProfile = async function(e) {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const mode = document.getElementById('secAvailMode').value;
+      const singleDate = document.getElementById('secSingleDate').value;
+      const multiRaw = document.getElementById('secMultiDates').value;
+      const multiList = multiRaw ? multiRaw.split(',').map(x => x.trim()).filter(Boolean) : [];
+
+      const updatedFields = {
+        role: document.getElementById('secRoleSelect').value,
+        state: document.getElementById('secState').value,
+        district: document.getElementById('secDistrict').value,
+        town: document.getElementById('secTown').value,
+        workVillage: document.getElementById('secWorkVillage').value.trim(),
+        availabilityMode: mode,
+        singleAvailableDate: singleDate,
+        availableDates: multiList,
+        isAvailable: true
+      };
+
+      Object.assign(currentUser, updatedFields);
+      localStorage.setItem('ch_active_session', JSON.stringify(currentUser));
+      await update(ref(db, 'users/' + currentUser.id), updatedFields);
+      closeModal('modalSecondOptionCrew');
+      renderTopNav();
+      showToast('Role, Location & Availability Saved!');
     };
 
     window.goHome = function() {
@@ -847,14 +1054,22 @@
       const avail = currentUser.isAvailable !== false;
       document.getElementById('drawerSingleDot').className = `absolute top-0.5 right-0.5 w-4 h-4 rounded-full ${avail ? 'bg-emerald-500' : 'bg-red-500'} border-2 border-slate-950`;
 
+      const availSummary = (currentUser.availabilityMode === 'specific_date')
+        ? `Date: ${currentUser.singleAvailableDate || '-'}`
+        : (currentUser.availabilityMode === 'multiple_dates')
+          ? `Dates: ${(currentUser.availableDates || []).join(', ') || '-'}`
+          : 'All Dates Available';
+
       document.getElementById('drawerProfileDetails').innerHTML = `
+        <p><strong>Role:</strong> ${currentUser.role || '-'}</p>
         <p><strong>Country:</strong> ${currentUser.country || 'India'}</p>
         <p><strong>State:</strong> ${currentUser.state || '-'}</p>
         <p><strong>District:</strong> ${currentUser.district || '-'}</p>
         <p><strong>Town:</strong> ${currentUser.town || '-'}</p>
-        <p><strong>Work Type:</strong> ${currentUser.role || '-'}</p>
+        <p><strong>Work Village:</strong> ${currentUser.workVillage || currentUser.town || '-'}</p>
         <p><strong>Phone:</strong> ${currentUser.mobile || '-'}</p>
         <p><strong>Cameras:</strong> ${currentUser.cameras || '-'}</p>
+        <p><strong>Schedule:</strong> ${availSummary}</p>
       `;
 
       const st = currentUser.settings || { notifications: true, sound: true, silent: false };

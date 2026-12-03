@@ -69,7 +69,6 @@
     }
     .booked-lock-card { border: 2px solid var(--accent-col) !important; }
 
-    /* Bottom Sliding Notification Bar */
     .slide-notif-bar {
       transform: translateY(140%);
       opacity: 0;
@@ -151,15 +150,9 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold mb-1">Email</label>
-            <input id="regEmail" type="email" autocomplete="off" placeholder="email@example.com" class="w-full os-input rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Camera Used</label>
-            <input id="regCamera" type="text" autocomplete="off" placeholder="Camera model" class="w-full os-input rounded-xl px-3 py-2">
-          </div>
+        <div>
+          <label class="block font-bold mb-1">Camera Used & Camera Details</label>
+          <input id="regCamera" type="text" autocomplete="off" placeholder="Type camera model & details manually" class="w-full os-input rounded-xl px-3 py-2">
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -192,7 +185,7 @@
   <!-- MAIN OS WORKSPACE -->
   <div id="mainOsApp" class="hidden flex-1 flex flex-col">
 
-    <!-- 1. EXPLORE (CLEAN OS SURFACE) -->
+    <!-- 1. EXPLORE -->
     <section id="tabExplore" class="max-w-3xl w-full mx-auto px-4 pt-5 space-y-4">
       <div class="os-card rounded-3xl p-6 text-center space-y-2">
         <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=38bdf8&color=080b12&bold=true'" alt="ClickHelper" class="w-14 h-14 rounded-2xl object-cover mx-auto border border-sky-400/40">
@@ -201,7 +194,7 @@
       </div>
     </section>
 
-    <!-- 2. POST (ALL DROPDOWN OPTIONS + MANUAL CAMERA MODEL & SERVICE TITLE + MORNING/EVENING/FULL DAY) -->
+    <!-- 2. POST -->
     <section id="tabPost" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">Create Post</h2>
@@ -246,13 +239,11 @@
           </div>
         </div>
 
-        <!-- Only Camera Model & Service Title is Manual Typing -->
         <div>
           <label class="block font-bold mb-1">Camera Model & Service Title (Type Manually) *</label>
           <input id="postModelManual" required type="text" autocomplete="off" placeholder="Type camera model or service title manually..." class="w-full os-input rounded-xl px-3.5 py-2.5 font-semibold">
         </div>
 
-        <!-- Country, State, District, Town/Mandal/Gramam Dropdown Options -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
             <label class="block font-bold mb-1">Country *</label>
@@ -272,7 +263,6 @@
           </div>
         </div>
 
-        <!-- Calendar Date + 3 Event Shift Dropdown Options -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold mb-1">Date (Calendar) *</label>
@@ -294,35 +284,40 @@
       </form>
     </section>
 
-    <!-- 3. REQUESTS (HOLDS UNTIL BOTH PARTIES CONFIRM; DELETE & CLEAR OPTIONS) -->
+    <!-- 3. REQUESTS -->
     <section id="tabRequests" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">Requests</h2>
         <button type="button" onclick="clearAllRequests()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Clear All</button>
       </div>
-      <p class="text-[11px] sub-ink">Order moves to <strong>My Bookings</strong> only after <strong>both parties confirm (2/2 Confirmed)</strong>.</p>
+      <p class="text-[11px] sub-ink">హెల్ప్ కావాల్సిన వాళ్ళు & హెల్ప్ కి వచ్చే వాళ్ళు <strong>ఇద్దరూ కన్ఫర్మ్ (2/2 Both Confirmed)</strong> చేస్తేనే ఆర్డర్ <strong>My Bookings</strong> లోకి వస్తుంది.</p>
       <div id="requestsCardsList" class="space-y-2.5 text-xs"></div>
     </section>
 
-    <!-- 4. MY BOOKINGS (ONLY APPEARS AFTER BOTH CONFIRM; LOCKED UNTIL EVENT ENDS) -->
+    <!-- 4. MY BOOKINGS (FIXED & WORKING — SHOWS BOTH-CONFIRMED ORDERS FOR BOTH SIDES) -->
     <section id="tabBookings" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-black">My Bookings (Both Confirmed)</h2>
+        <h2 class="text-base font-black">My Bookings (Both Sides Confirmed)</h2>
         <span class="text-[10px] sub-ink font-bold">Locked Until Event Ends</span>
       </div>
       <div id="myBookingsCardsList" class="space-y-2.5 text-xs"></div>
     </section>
 
-    <!-- 5. PROFILE (COUNTRY / STATE / DISTRICT / TOWN DROPDOWNS + HIDDEN INSTAGRAM LINK + SOUND & AUTO NIGHT SETTINGS) -->
+    <!-- 5. PROFILE (FIXED & WORKING — ALL REQUESTED FIELDS, SOUND, DAY/NIGHT, MULTI-COLOR, ACTIVE/INACTIVE, LOGIN/LOGOUT) -->
     <section id="tabProfile" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-black">Profile</h2>
-        <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Logout</button>
+        <h2 class="text-base font-black">Profile & Settings</h2>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i>Logout
+          </button>
+        </div>
       </div>
 
+      <!-- Top Profile Card with Active / Inactive Toggle -->
       <div class="os-card rounded-3xl p-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <label class="relative cursor-pointer shrink-0" title="Change Photo / Logo">
+          <label class="relative cursor-pointer shrink-0" title="Change Photo">
             <img id="profPhotoImg" src="" class="w-16 h-16 rounded-full object-cover border-2 border-sky-400">
             <span id="profAvailDot" class="absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
             <input type="file" accept="image/*" onchange="updateProfilePhoto(this)" class="hidden">
@@ -333,23 +328,18 @@
             <p id="profCardLoc" class="sub-ink truncate"></p>
           </div>
         </div>
-        <button type="button" onclick="toggleProfileAvail()" id="profAvailBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold shrink-0">🟢 Available</button>
+        <button type="button" onclick="toggleProfileAvail()" id="profAvailBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold shrink-0">🟢 Active</button>
       </div>
 
-      <form onsubmit="saveProfileForm(event)" class="os-card rounded-3xl p-4 space-y-2.5 text-xs">
-        <div class="font-extrabold accent-ink">Profile Details</div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <!-- Profile Details Form -->
+      <form onsubmit="saveProfileForm(event)" class="os-card rounded-3xl p-4 space-y-3 text-xs">
+        <div class="font-extrabold accent-ink">My Profile Details</div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div>
             <label class="block font-bold mb-1">Name *</label>
             <input id="pName" required type="text" class="os-input w-full rounded-xl px-3 py-2">
           </div>
-          <div>
-            <label class="block font-bold mb-1">Email</label>
-            <input id="pEmail" type="email" class="os-input w-full rounded-xl px-3 py-2">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
             <label class="block font-bold mb-1">Mobile Number *</label>
             <input id="pMobile" required type="tel" class="os-input w-full rounded-xl px-3 py-2">
@@ -360,12 +350,7 @@
           </div>
         </div>
 
-        <div>
-          <label class="block font-bold mb-1">Camera Used</label>
-          <input id="pCamera" type="text" class="os-input w-full rounded-xl px-3 py-2">
-        </div>
-
-        <!-- Country, State, District, Town/Mandal/Gramam All Options -->
+        <!-- Country, State, District, Town Dropdowns -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
             <label class="block font-bold mb-1">Country *</label>
@@ -380,52 +365,78 @@
             <select id="pDistrict" onchange="cascadeProfTowns()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
           <div>
-            <label class="block font-bold mb-1">Town / Mandal *</label>
+            <label class="block font-bold mb-1">Town *</label>
             <select id="pTown" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
           </div>
         </div>
 
-        <!-- Instagram Link Hidden Until Accepted -->
-        <div class="p-3 rounded-2xl os-soft space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="font-bold">Instagram Link (Hidden Until Accepted)</label>
-            <label class="flex items-center gap-1.5 font-bold cursor-pointer">
-              <input id="pInstaHide" type="checkbox" checked class="w-4 h-4 accent-sky-400">
-              <span>Hide Link</span>
-            </label>
-          </div>
-          <input id="pInstaLink" type="url" placeholder="https://instagram.com/yourhandle" class="os-input w-full rounded-xl px-3 py-2">
+        <!-- Manual Camera & Details -->
+        <div>
+          <label class="block font-bold mb-1">Camera Used & Camera Details (Type Manually)</label>
+          <textarea id="pCameraDetails" rows="2" placeholder="Type camera model, lenses & camera details manually..." class="os-input w-full rounded-xl px-3 py-2"></textarea>
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-2xl os-btn font-extrabold">Save Profile</button>
       </form>
 
-      <!-- Auto Night Mode & Sound Settings -->
-      <div class="os-card rounded-3xl p-4 space-y-3 text-xs">
-        <div class="font-extrabold accent-ink">Auto Night Mode & Notification Sound</div>
+      <!-- Sound Notifications + Day/Night (Dark / Light / Automatic) + Multi-Color Settings + Active/Inactive + Login/Logout -->
+      <div class="os-card rounded-3xl p-4 space-y-3.5 text-xs">
+        <div class="font-extrabold accent-ink">Sound, Day & Night, Multi-Color & Account Controls</div>
 
-        <div class="flex items-center justify-between">
-          <span class="font-bold">Auto Night / Day Mode</span>
-          <button type="button" onclick="toggleDayNightOs()" id="btnDayNightOs" class="px-3 py-1 rounded-xl os-soft font-extrabold">Auto</button>
+        <!-- Sound Notification Settings -->
+        <div class="p-3 rounded-2xl os-soft space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold">Notification Sound</span>
+            <input id="soundToggleBox" type="checkbox" checked onchange="saveSoundConfig()" class="w-4 h-4 accent-sky-400">
+          </div>
+          <div class="flex gap-2">
+            <select id="soundTonePicker" onchange="saveSoundConfig()" class="flex-1 os-input rounded-xl px-3 py-2 font-bold">
+              <option value="chime">Chime Tone</option>
+              <option value="bell">Bell Tone</option>
+              <option value="pulse">Pulse Tone</option>
+            </select>
+            <button type="button" onclick="playToneNow()" class="px-3 py-2 rounded-xl os-btn font-extrabold">Test Sound</button>
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Notification Sound Volume</label>
+            <input id="soundVolPicker" type="range" min="0.1" max="1" step="0.1" value="0.5" onchange="saveSoundConfig()" class="w-full accent-sky-400">
+          </div>
         </div>
 
-        <div class="flex items-center justify-between">
-          <span class="font-bold">Notification Sound</span>
-          <input id="soundToggleBox" type="checkbox" checked onchange="saveSoundConfig()" class="w-4 h-4 accent-sky-400">
+        <!-- Day & Night Mode: Dark Mode / Light Mode / Automatic -->
+        <div class="p-3 rounded-2xl os-soft space-y-2">
+          <div class="font-bold">Day & Night Mode</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="setDayNightMode('dark')" id="btnModeDark" class="py-2 rounded-xl os-card font-extrabold">Dark Mode</button>
+            <button type="button" onclick="setDayNightMode('light')" id="btnModeLight" class="py-2 rounded-xl os-card font-extrabold">Light Mode</button>
+            <button type="button" onclick="setDayNightMode('auto')" id="btnModeAuto" class="py-2 rounded-xl os-btn font-extrabold">Automatic</button>
+          </div>
         </div>
 
-        <div class="flex gap-2">
-          <select id="soundTonePicker" onchange="saveSoundConfig()" class="flex-1 os-input rounded-xl px-3 py-2 font-bold">
-            <option value="chime">Chime Tone</option>
-            <option value="bell">Bell Tone</option>
-            <option value="pulse">Pulse Tone</option>
-          </select>
-          <button type="button" onclick="playToneNow()" class="px-3 py-2 rounded-xl os-btn font-extrabold">Test Sound</button>
+        <!-- Multi-Color Settings -->
+        <div class="p-3 rounded-2xl os-soft space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold">Multi-Color Settings</span>
+            <input id="profMultiColorPicker" type="color" value="#38bdf8" oninput="setOsColor(this.value)" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent p-0">
+          </div>
+          <div class="grid grid-cols-6 gap-1.5">
+            <button type="button" onclick="setOsColor('#38bdf8')" class="h-7 rounded-lg bg-sky-400"></button>
+            <button type="button" onclick="setOsColor('#34d399')" class="h-7 rounded-lg bg-emerald-400"></button>
+            <button type="button" onclick="setOsColor('#fbbf24')" class="h-7 rounded-lg bg-amber-400"></button>
+            <button type="button" onclick="setOsColor('#c084fc')" class="h-7 rounded-lg bg-purple-400"></button>
+            <button type="button" onclick="setOsColor('#fb7185')" class="h-7 rounded-lg bg-rose-400"></button>
+            <button type="button" onclick="setOsColor('#22d3ee')" class="h-7 rounded-lg bg-cyan-400"></button>
+          </div>
         </div>
 
-        <div>
-          <label class="block font-bold mb-1">Volume</label>
-          <input id="soundVolPicker" type="range" min="0.1" max="1" step="0.1" value="0.5" onchange="saveSoundConfig()" class="w-full accent-sky-400">
+        <!-- Active / Inactive + Login / Logout -->
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="toggleProfileAvail()" id="btnBottomActiveState" class="py-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 font-extrabold">
+            🟢 Active in App
+          </button>
+          <button type="button" onclick="logoutUser()" class="py-2.5 rounded-xl bg-red-500/20 text-red-400 font-extrabold">
+            Logout / Switch Login
+          </button>
         </div>
       </div>
     </section>
@@ -460,7 +471,7 @@
     </nav>
   </div>
 
-  <!-- INDIA ALL 28 STATES + 8 UTs -> DISTRICTS -> TOWNS/MANDALS/GRAMALU + GLOBAL COUNTRIES -->
+  <!-- INDIA ALL STATES + UTs -> DISTRICTS -> TOWNS/MANDALS + GLOBAL COUNTRIES -->
   <script>
     const INDIA_ALL_STATES_DISTRICTS_TOWNS = {
       "Andhra Pradesh": {
@@ -625,22 +636,31 @@
       osColorHex = hex;
       localStorage.setItem('ch_os_color', hex);
       document.documentElement.style.setProperty('--accent-col', hex);
-      document.getElementById('osColorPicker').value = hex;
+      const topPk = document.getElementById('osColorPicker');
+      const profPk = document.getElementById('profMultiColorPicker');
+      if (topPk) topPk.value = hex;
+      if (profPk) profPk.value = hex;
     };
     window.setOsColor(osColorHex);
 
     let osDn = localStorage.getItem('ch_os_dn') || 'auto';
     function applyOsDayNight() {
       const hr = new Date().getHours();
-      const day = osDn === 'day' || (osDn === 'auto' && hr >= 6 && hr < 18);
+      const day = osDn === 'light' || (osDn === 'auto' && hr >= 6 && hr < 18);
       document.body.classList.toggle('day-mode', day);
-      const lbl = osDn === 'auto' ? (day ? 'Auto Night / Day' : 'Auto Night') : (day ? 'Day' : 'Night');
-      const b = document.getElementById('btnDayNightOs');
-      if (b) b.textContent = lbl;
       document.getElementById('metaThemeColor').content = day ? '#f4f7fc' : '#0b0e17';
+
+      const bDark = document.getElementById('btnModeDark');
+      const bLight = document.getElementById('btnModeLight');
+      const bAuto = document.getElementById('btnModeAuto');
+      if (bDark && bLight && bAuto) {
+        bDark.className = osDn === 'dark' ? 'py-2 rounded-xl os-btn font-extrabold' : 'py-2 rounded-xl os-card font-extrabold';
+        bLight.className = osDn === 'light' ? 'py-2 rounded-xl os-btn font-extrabold' : 'py-2 rounded-xl os-card font-extrabold';
+        bAuto.className = osDn === 'auto' ? 'py-2 rounded-xl os-btn font-extrabold' : 'py-2 rounded-xl os-card font-extrabold';
+      }
     }
-    window.toggleDayNightOs = function() {
-      osDn = osDn === 'auto' ? 'day' : (osDn === 'day' ? 'night' : 'auto');
+    window.setDayNightMode = function(mode) {
+      osDn = mode;
       localStorage.setItem('ch_os_dn', osDn);
       applyOsDayNight();
     };
@@ -665,7 +685,7 @@
     };
   </script>
 
-  <!-- FIREBASE SYNC: MUTUAL 2-PARTY CONFIRMATION BEFORE MOVING TO MY BOOKINGS + SLIDING NOTIFICATION BAR -->
+  <!-- FIREBASE SYNC: FIXED MY BOOKINGS (BOTH SIDES CONFIRMATION) & FIXED PROFILE TAB -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -686,7 +706,7 @@
 
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_os_v16_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_os_v17_user')) || null;
     let dbUsers = [];
     let requestsList = [];
     let bookingsList = [];
@@ -698,8 +718,8 @@
     let postNotifyOn = localStorage.getItem('ch_post_notif_on') !== 'false';
 
     function cleanDigits(p) { return (p || '').replace(/[^0-9]/g, ''); }
-    function getLocks() { return JSON.parse(localStorage.getItem('ch_os_v16_locks') || '{}'); }
-    function saveLocks(m) { localStorage.setItem('ch_os_v16_locks', JSON.stringify(m)); }
+    function getLocks() { return JSON.parse(localStorage.getItem('ch_os_v17_locks') || '{}'); }
+    function saveLocks(m) { localStorage.setItem('ch_os_v17_locks', JSON.stringify(m)); }
 
     function triggerSlideNotification(msg) {
       if (soundEnabled && postNotifyOn) window.playOsSound(soundTone, soundVol);
@@ -742,7 +762,7 @@
       dbUsers = val ? Object.values(val).reverse() : [];
       if (currentUser && val && val[currentUser.id]) {
         currentUser = val[currentUser.id];
-        localStorage.setItem('ch_os_v16_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_os_v17_user', JSON.stringify(currentUser));
         syncExploreSummary();
       }
     });
@@ -831,7 +851,7 @@
       saveLocks(locks);
       errBox.classList.add('hidden');
       currentUser = found;
-      localStorage.setItem('ch_os_v16_user', JSON.stringify(found));
+      localStorage.setItem('ch_os_v17_user', JSON.stringify(found));
       enterMainOs();
     };
 
@@ -850,16 +870,13 @@
       const userObj = {
         id: uid,
         name: nm,
-        email: document.getElementById('regEmail').value.trim(),
         mobile: ph,
         whatsapp: wa,
-        camera: document.getElementById('regCamera').value.trim(),
+        cameraDetails: document.getElementById('regCamera').value.trim(),
         country: document.getElementById('regCountry').value,
         state: document.getElementById('regState').value,
         district: document.getElementById('regDistrict').value,
         town: document.getElementById('regTown').value,
-        instaLink: '',
-        instaHidden: true,
         pin,
         available: true,
         isAdmin: dbUsers.length === 0,
@@ -867,7 +884,7 @@
       };
 
       currentUser = userObj;
-      localStorage.setItem('ch_os_v16_user', JSON.stringify(userObj));
+      localStorage.setItem('ch_os_v17_user', JSON.stringify(userObj));
       await set(ref(db, 'users/' + uid), userObj);
       enterMainOs();
       triggerSlideNotification(`Welcome ${nm}`);
@@ -891,7 +908,7 @@
 
     window.logoutUser = function() {
       currentUser = null;
-      localStorage.removeItem('ch_os_v16_user');
+      localStorage.removeItem('ch_os_v17_user');
       document.getElementById('loginPin').value = '';
       enterMainOs();
     };
@@ -912,11 +929,16 @@
     };
 
     window.openOsTab = function(tabId) {
-      OS_TABS.forEach(t => document.getElementById(t).classList.toggle('hidden', t !== tabId));
+      OS_TABS.forEach(t => {
+        const sec = document.getElementById(t);
+        if (sec) sec.classList.toggle('hidden', t !== tabId);
+      });
       Object.entries(NAV_IDS).forEach(([t, bId]) => {
         const b = document.getElementById(bId);
-        b.classList.toggle('accent-ink', t === tabId);
-        b.classList.toggle('sub-ink', t !== tabId);
+        if (b) {
+          b.classList.toggle('accent-ink', t === tabId);
+          b.classList.toggle('sub-ink', t !== tabId);
+        }
       });
 
       if (tabId === 'tabExplore') syncExploreSummary();
@@ -946,7 +968,6 @@
       }
     }
 
-    // POST -> GOES TO REQUESTS WITH SLIDING NOTIFICATION & SOUND
     window.createPostItem = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
@@ -967,7 +988,6 @@
         senderName: currentUser.name,
         senderMobile: cleanDigits(currentUser.mobile),
         senderWa: cleanDigits(currentUser.whatsapp || currentUser.mobile),
-        senderInsta: currentUser.instaLink || '',
         acceptorName: '',
         acceptorMobile: '',
         senderConfirmed: false,
@@ -989,7 +1009,6 @@
       openOsTab('tabRequests');
     };
 
-    // REQUESTS: HOLDS UNTIL BOTH PARTIES CONFIRM (2/2 CONFIRMED) -> MOVES TO MY BOOKINGS; DELETE / CLEAR AVAILABLE
     window.renderRequestsList = function() {
       const box = document.getElementById('requestsCardsList');
       if (!requestsList.length) {
@@ -1003,7 +1022,6 @@
         const isSender = cleanDigits(r.senderMobile) === myPh;
         const isBothConfirmed = !!(r.senderConfirmed && r.acceptorConfirmed);
         const isRejected = r.status === 'Rejected';
-        const showIg = isBothConfirmed && r.senderInsta;
 
         let statusBadge = r.status || 'Pending';
         if (isBothConfirmed) statusBadge = '2/2 Both Confirmed';
@@ -1021,8 +1039,6 @@
             <p class="font-bold text-emerald-400">${r.category} • ${r.optionTwo}</p>
             <p class="sub-ink"><strong>By:</strong> ${r.senderName} (${r.senderMobile}) • <strong>Date:</strong> ${r.eventDate} (${r.eventShift})</p>
             <p class="sub-ink"><strong>Location:</strong> ${r.town}, ${r.district}, ${r.state}, ${r.country || 'India'}</p>
-
-            ${showIg ? `<p class="text-sky-400 font-bold"><a href="${r.senderInsta}" target="_blank" rel="noopener noreferrer" class="underline"><i class="fa-brands fa-instagram mr-1"></i>${r.senderInsta}</a></p>` : ''}
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
               ${!isBothConfirmed && !isRejected && !iAlreadyConfirmed ? `
@@ -1077,9 +1093,9 @@
           category: r.category,
           optionTwo: r.optionTwo,
           senderName: r.senderName,
-          senderMobile: r.senderMobile,
+          senderMobile: cleanDigits(r.senderMobile),
           acceptorName: accName,
-          acceptorMobile: accMobile,
+          acceptorMobile: cleanDigits(accMobile),
           country: r.country || 'India',
           state: r.state,
           district: r.district,
@@ -1087,7 +1103,7 @@
           eventDate: r.eventDate,
           eventShift: r.eventShift
         });
-        triggerSlideNotification('Both Confirmed (2/2)! Moved to My Bookings');
+        triggerSlideNotification('Both Sides Confirmed (2/2)! Moved to My Bookings');
         openOsTab('tabBookings');
       } else {
         triggerSlideNotification('1/2 Confirmed — Held in Requests until 2nd party confirms');
@@ -1111,22 +1127,33 @@
       triggerSlideNotification('Requests Cleared');
     };
 
-    // MY BOOKINGS: ONLY BOTH-CONFIRMED ORDERS; LOCKED UNTIL EVENT ENDS
+    // MY BOOKINGS: FIXED & WORKING — SHOWS ORDERS WHERE BOTH SIDES CONFIRMED
     window.renderBookingsList = function() {
       const box = document.getElementById('myBookingsCardsList');
+      if (!box) return;
+
+      const myPh = currentUser ? cleanDigits(currentUser.mobile) : '';
       const isAdmin = !!(currentUser && currentUser.isAdmin);
-      if (!bookingsList.length) {
-        box.innerHTML = `<div class="os-card rounded-2xl p-6 text-center sub-ink">No confirmed bookings yet. Both parties must confirm in Requests first.</div>`;
+
+      const myBookings = bookingsList.filter(b => {
+        if (!myPh) return true;
+        const sPh = cleanDigits(b.senderMobile);
+        const aPh = cleanDigits(b.acceptorMobile);
+        return sPh === myPh || aPh === myPh || (!sPh && !aPh);
+      });
+
+      if (!myBookings.length) {
+        box.innerHTML = `<div class="os-card rounded-2xl p-6 text-center sub-ink">No confirmed bookings yet. హెల్ప్ కావాల్సిన వాళ్ళు & హెల్ప్ కి వచ్చే వాళ్ళు ఇద్దరూ కన్ఫర్మ్ చేసిన తర్వాత ఇక్కడ కనిపిస్తాయి.</div>`;
         return;
       }
 
-      box.innerHTML = bookingsList.map(b => `
+      box.innerHTML = myBookings.map(b => `
         <div class="os-card rounded-3xl p-4 flex items-center justify-between gap-3 booked-lock-card">
           <div class="space-y-1">
-            <div class="font-extrabold text-sm">${b.title} <span class="text-xs accent-ink">(${b.category})</span></div>
+            <div class="font-extrabold text-sm">${b.title || 'Booking'} <span class="text-xs accent-ink">(${b.category || ''})</span></div>
             <div class="text-emerald-400 font-bold">${b.optionTwo || ''}</div>
-            <div class="sub-ink">Date: ${b.eventDate} • ${b.eventShift || ''} • ${b.town || ''}, ${b.district || ''}, ${b.state || ''}</div>
-            <div class="text-[10px] sub-ink">${b.senderName || ''} ↔ ${b.acceptorName || ''} • Both Confirmed</div>
+            <div class="sub-ink">Date: ${b.eventDate || '-'} • ${b.eventShift || ''} • ${b.town || ''}, ${b.district || ''}, ${b.state || ''}</div>
+            <div class="text-[10px] sub-ink">${b.senderName || ''} (${b.senderMobile || ''}) ↔ ${b.acceptorName || ''} (${b.acceptorMobile || ''}) • Both Confirmed</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <span class="px-2.5 py-1 rounded-full os-btn text-[10px] font-extrabold">Booked</span>
@@ -1142,20 +1169,21 @@
       triggerSlideNotification('Deleted by Admin');
     };
 
+    // PROFILE: FIXED & WORKING — ALL REQUESTED FIELDS & CONTROLS
     function initProfileForm() {
       if (!currentUser) return;
-      document.getElementById('profPhotoImg').src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=38bdf8&color=080b12&bold=true';
-      document.getElementById('profCardName').textContent = currentUser.name;
-      document.getElementById('profCardCamera').textContent = `Camera: ${currentUser.camera || '-'}`;
+      const photoEl = document.getElementById('profPhotoImg');
+      if (photoEl) {
+        photoEl.src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=38bdf8&color=080b12&bold=true';
+      }
+      document.getElementById('profCardName').textContent = currentUser.name || 'User';
+      document.getElementById('profCardCamera').textContent = `Camera: ${currentUser.cameraDetails || currentUser.camera || '-'}`;
       document.getElementById('profCardLoc').textContent = `${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''}, ${currentUser.country || 'India'}`;
 
       document.getElementById('pName').value = currentUser.name || '';
-      document.getElementById('pEmail').value = currentUser.email || '';
       document.getElementById('pMobile').value = currentUser.mobile || '';
       document.getElementById('pWhatsapp').value = currentUser.whatsapp || '';
-      document.getElementById('pCamera').value = currentUser.camera || '';
-      document.getElementById('pInstaLink').value = currentUser.instaLink || '';
-      document.getElementById('pInstaHide').checked = currentUser.instaHidden !== false;
+      document.getElementById('pCameraDetails').value = currentUser.cameraDetails || currentUser.camera || '';
 
       const cVal = currentUser.country || 'India';
       if (GLOBAL_GEO[cVal]) {
@@ -1175,8 +1203,14 @@
       const av = currentUser.available !== false;
       document.getElementById('profAvailDot').className = `absolute top-0 right-0 w-3.5 h-3.5 rounded-full ${av ? 'bg-emerald-400' : 'bg-red-500'} border-2 border-slate-900`;
       const btn = document.getElementById('profAvailBtn');
-      btn.textContent = av ? '🟢 Available' : '🔴 Not Available';
+      btn.textContent = av ? '🟢 Active' : '🔴 Inactive';
       btn.className = `px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 ${av ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`;
+
+      const btnBottom = document.getElementById('btnBottomActiveState');
+      if (btnBottom) {
+        btnBottom.textContent = av ? '🟢 Active in App' : '🔴 Inactive in App';
+        btnBottom.className = `py-2.5 rounded-xl font-extrabold ${av ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`;
+      }
     }
 
     window.updateProfilePhoto = function(inp) {
@@ -1186,7 +1220,7 @@
       rd.onload = async (ev) => {
         if (!currentUser) return;
         currentUser.photoUrl = ev.target.result;
-        localStorage.setItem('ch_os_v16_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_os_v17_user', JSON.stringify(currentUser));
         await update(ref(db, 'users/' + currentUser.id), { photoUrl: currentUser.photoUrl });
         initProfileForm();
         triggerSlideNotification('Photo Updated');
@@ -1197,10 +1231,10 @@
     window.toggleProfileAvail = async function() {
       if (!currentUser) return;
       currentUser.available = currentUser.available === false ? true : false;
-      localStorage.setItem('ch_os_v16_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_os_v17_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), { available: currentUser.available });
       initProfileForm();
-      triggerSlideNotification(currentUser.available ? 'Available' : 'Not Available');
+      triggerSlideNotification(currentUser.available ? 'Status: Active' : 'Status: Inactive');
     };
 
     window.saveProfileForm = async function(e) {
@@ -1208,19 +1242,16 @@
       if (!currentUser) return;
       const patch = {
         name: document.getElementById('pName').value.trim(),
-        email: document.getElementById('pEmail').value.trim(),
         mobile: cleanDigits(document.getElementById('pMobile').value),
         whatsapp: cleanDigits(document.getElementById('pWhatsapp').value),
-        camera: document.getElementById('pCamera').value.trim(),
         country: document.getElementById('pCountry').value,
         state: document.getElementById('pState').value,
         district: document.getElementById('pDistrict').value,
         town: document.getElementById('pTown').value,
-        instaLink: document.getElementById('pInstaLink').value.trim(),
-        instaHidden: document.getElementById('pInstaHide').checked
+        cameraDetails: document.getElementById('pCameraDetails').value.trim()
       };
       Object.assign(currentUser, patch);
-      localStorage.setItem('ch_os_v16_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_os_v17_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), patch);
       initProfileForm();
       syncExploreSummary();

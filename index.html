@@ -133,7 +133,7 @@
     </div>
   </div>
 
-  <!-- SCREEN 1: WHATSAPP OTP LOGIN / REGISTER / GUEST VIEW-ONLY -->
+  <!-- SCREEN 1: WHATSAPP OTP LOGIN / REGISTER / GUEST -->
   <div id="entryGateView" class="flex-1 flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-lg w-full p-6 shadow-2xl my-3 border border-slate-500/20">
       <div class="text-center mb-4">
@@ -144,7 +144,7 @@
 
       <div class="mb-4 p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] flex items-start gap-2">
         <i class="fa-brands fa-whatsapp text-emerald-500 text-base mt-0.5"></i>
-        <span><strong>WhatsApp OTP:</strong> Enter mobile number, send 6-digit OTP to WhatsApp, copy OTP & verify to Login or Register. Never share your OTP.</span>
+        <span><strong>Security Alert:</strong> Enter mobile number, send 6-digit OTP to WhatsApp, copy OTP & verify to enter. Never share your OTP with anyone.</span>
       </div>
 
       <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-500/10 mb-4">
@@ -159,7 +159,6 @@
         </button>
       </div>
 
-      <!-- STEP 1: MOBILE NUMBER + SEND OTP TO WHATSAPP -->
       <div class="space-y-3 mb-4 p-3.5 rounded-2xl border border-slate-500/20">
         <div id="regExtraFields" class="hidden space-y-2.5 pb-2 border-b border-slate-500/20">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -168,7 +167,7 @@
           </div>
           <div class="grid grid-cols-3 gap-2">
             <select id="authCountry" onchange="populateAuthStates()" class="app-input rounded-xl px-2 py-2 text-xs font-bold">
-              <option value="India">India</option>
+              <option value="India" selected>India</option>
               <option value="United States">United States</option>
               <option value="UAE">UAE</option>
             </select>
@@ -187,7 +186,7 @@
 
         <label class="block text-xs font-bold">Mobile Number (WhatsApp) *</label>
         <div class="flex gap-2">
-          <input id="authPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number (e.g. 919876543210)" class="flex-1 app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold">
+          <input id="authPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="flex-1 app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold">
           <button type="button" onclick="sendOtpToWhatsApp()" id="btnSendWaOtp" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0">
             <i class="fa-brands fa-whatsapp mr-1"></i>Send OTP
           </button>
@@ -199,19 +198,17 @@
             <span id="waOtpCodeDisplay" class="px-2 py-0.5 rounded bg-slate-900 text-amber-400 font-extrabold select-all">------</span>
           </div>
           <div class="flex items-center justify-between text-[11px]">
-            <span id="waOtpExpiryLabel" class="sub-text">Expires in 5m • Single-use</span>
+            <span class="sub-text">Expires in 5m • Single-use</span>
             <a id="waOtpDirectLink" href="#" target="_blank" class="underline font-bold text-emerald-400">Open WhatsApp OTP →</a>
           </div>
         </div>
       </div>
 
-      <!-- STEP 2: ENTER OTP FROM WHATSAPP & VERIFY -->
       <form onsubmit="verifyOtpAndProceed(event)" class="space-y-3">
         <div>
           <label class="block text-xs font-bold mb-1">Enter 6-Digit OTP Copied from WhatsApp *</label>
           <input id="authOtpInput" required type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Enter 6-digit OTP" class="w-full app-input rounded-xl px-4 py-3 text-base font-extrabold tracking-[0.4em] text-center">
         </div>
-
         <button type="submit" id="btnVerifyOtpSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
           Verify OTP & Enter App <i class="fa-solid fa-check-circle ml-1.5"></i>
         </button>
@@ -223,6 +220,7 @@
   <div id="mainAppShell" class="hidden flex-1 flex flex-col">
     <nav class="app-card border-b px-3 py-2.5">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+        <!-- SINGLE AVAILABILITY INDICATOR (GREEN = AVAILABLE, RED = NOT AVAILABLE) -->
         <button onclick="openLeftDrawer()" class="flex items-center gap-2.5 app-card rounded-2xl pr-3 pl-1.5 py-1 shadow-sm">
           <div class="relative">
             <img id="navUserPhoto" src="" class="w-10 h-10 rounded-full object-cover border-2 border-amber-500">
@@ -260,24 +258,23 @@
       </div>
     </div>
 
-    <!-- HOME VIEW -->
+    <!-- HOME VIEW: OPTION 1 (FREELANCERS, LIGHT BOYS, HELPERS) -->
     <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
       <div class="text-center max-w-xl mx-auto mb-6">
         <h1 id="welcomeGreeting" class="text-2xl sm:text-3xl font-extrabold mb-1">Welcome!</h1>
-        <p class="text-xs sm:text-sm sub-text">Select Option 1 for Freelancers, Light Boys & Helpers</p>
+        <p class="text-xs sm:text-sm sub-text">Tap Option 1 for Freelancers, Light Boys & Helpers</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
-        <!-- OPTION 1: FREELANCERS, LIGHT BOYS, HELPERS -->
-        <button onclick="openOptionOneRolePicker()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-amber-500/40 hover:border-amber-500 transition shadow-xl">
+        <button onclick="openOptionOneRolePicker('Freelancers')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-amber-500/40 hover:border-amber-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-amber-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-users text-3xl text-amber-500"></i>
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">1. Freelancers, Light Boys & Helpers</h2>
-            <p class="text-xs sub-text mt-0.5">Filter by Country, State, District, Town, Date & Time</p>
+            <p class="text-xs sub-text mt-0.5">Select Country, State, District, Town & Date</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[11px] font-bold">
-              <span id="countRegisteredCrew">0</span> Registered →
+              <span id="countAvailableCrew">0</span> Available →
             </span>
           </div>
         </button>
@@ -287,8 +284,8 @@
             <i class="fa-solid fa-camera text-3xl text-emerald-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">2. Freelancers</h2>
-            <p class="text-xs sub-text mt-0.5">Find freelancers by District & Town</p>
+            <h2 class="text-base sm:text-lg font-extrabold">Freelancers</h2>
+            <p class="text-xs sub-text mt-0.5">Available freelancers in your Town & District</p>
           </div>
         </button>
 
@@ -297,8 +294,8 @@
             <i class="fa-solid fa-lightbulb text-3xl text-sky-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">3. Light Boys</h2>
-            <p class="text-xs sub-text mt-0.5">Find light boys by Country, State, District & Town</p>
+            <h2 class="text-base sm:text-lg font-extrabold">Light Boys</h2>
+            <p class="text-xs sub-text mt-0.5">Available light boys by State, District & Town</p>
           </div>
         </button>
 
@@ -307,14 +304,14 @@
             <i class="fa-solid fa-hands-helping text-3xl text-purple-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">4. Helpers</h2>
-            <p class="text-xs sub-text mt-0.5">Find helpers with Date & Time availability</p>
+            <h2 class="text-base sm:text-lg font-extrabold">Helpers</h2>
+            <p class="text-xs sub-text mt-0.5">Available helpers by Date, District & Town</p>
           </div>
         </button>
       </div>
     </section>
 
-    <!-- FILTERED RESULTS & PROFILE REVEAL VIEW -->
+    <!-- AVAILABLE LIST & PROFILE REVEAL VIEW -->
     <section id="resultsWorkspaceView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
@@ -325,7 +322,7 @@
           <p id="resultsFilterSummary" class="text-xs sub-text"></p>
         </div>
         <button onclick="openOptionOneRolePicker(activeSearchFilter.role)" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
-          Change Filters
+          Change Selection
         </button>
       </div>
 
@@ -337,11 +334,11 @@
     </footer>
   </div>
 
-  <!-- MODAL 1: SELECT FREELANCERS / LIGHT BOYS / HELPERS + COUNTRY / STATE / DISTRICT / TOWN / DATE / TIME -->
+  <!-- MODAL: CATEGORY + DEFAULT COUNTRY + ADJUSTABLE STATE/DISTRICT/TOWN + CALENDAR DATE (NO TIME) -->
   <div id="modalOptionOneFilter" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold">Option 1 — Select Category & Location</h3>
+        <h3 class="text-base font-extrabold">Select Crew, Location & Date</h3>
         <button onclick="closeModal('modalOptionOneFilter')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
@@ -355,14 +352,11 @@
           </select>
         </div>
 
+        <!-- Country defaults to user's registered country, while State/District/Town are freely adjustable -->
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">2. Country *</label>
-            <select id="fltCountry" required onchange="onFilterCountryChange()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold">
-              <option value="India">India</option>
-              <option value="United States">United States</option>
-              <option value="UAE">UAE</option>
-            </select>
+            <label class="block text-xs font-bold mb-1">2. Country (Default from Profile)</label>
+            <input id="fltCountry" type="text" readonly class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold opacity-85">
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">3. State *</label>
@@ -376,37 +370,31 @@
             <select id="fltDistrict" required onchange="onFilterDistrictChange()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">5. Town / City *</label>
+            <label class="block text-xs font-bold mb-1">5. Town *</label>
             <select id="fltTown" required class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold"></select>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold mb-1">6. Date *</label>
-            <input id="fltDate" required type="date" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">7. Time *</label>
-            <input id="fltTime" required type="time" value="08:00" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
+        <!-- 6th: Date only (No Time required; tapping/clicking opens calendar immediately) -->
+        <div>
+          <label class="block text-xs font-bold mb-1">6. Select Date (Calendar)</label>
+          <input id="fltDate" required type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer">
         </div>
 
         <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Show Available List <i class="fa-solid fa-magnifying-glass ml-1.5"></i>
+          Show Available List <i class="fa-solid fa-check ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 2: REVEALED PROFILE & WHATSAPP REQUEST -->
+  <!-- MODAL: REVEALED PROFILE & WHATSAPP REQUEST -->
   <div id="modalRevealedProfile" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
       <div class="flex justify-between items-center mb-3">
         <h3 class="text-base font-extrabold text-emerald-500"><i class="fa-solid fa-circle-check mr-1.5"></i>Available Profile Details</h3>
         <button onclick="closeModal('modalRevealedProfile')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-
       <div id="revealedProfileCardBody" class="space-y-3 text-xs"></div>
     </div>
   </div>
@@ -467,103 +455,96 @@
   </script>
   <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
-  <!-- LOCATION HIERARCHY (COUNTRY -> STATE -> DISTRICT -> TOWN) + DATE/TIME + THEME -->
+  <!-- ALL 26 ANDHRA PRADESH DISTRICTS & TOWNS + STATES + CALENDAR PICKER -->
   <script>
-    const LOCATION_TREE = {
-      "India": {
-        "Andhra Pradesh": {
-          "Guntur": ["Tenali", "Guntur City", "Mangalagiri", "Ponnur"],
-          "Krishna": ["Vijayawada", "Machilipatnam", "Gudivada", "Nuzvid"],
-          "Visakhapatnam": ["Visakhapatnam City", "Gajuwaka", "Bheemili"],
-          "East Godavari": ["Rajahmundry", "Kakinada", "Amalapuram"],
-          "Tirupati": ["Tirupati City", "Srikalahasti", "Gudur"]
-        },
-        "Telangana": {
-          "Hyderabad": ["Secunderabad", "Gachibowli", "Ameerpet", "Kukatpally"],
-          "Warangal": ["Warangal City", "Hanamkonda", "Kazipet"],
-          "Nizamabad": ["Nizamabad City", "Bodhan"]
-        },
-        "Tamil Nadu": {
-          "Chennai": ["T. Nagar", "Anna Nagar", "Velachery"],
-          "Coimbatore": ["Coimbatore City", "Pollachi"]
-        },
-        "Karnataka": {
-          "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"],
-          "Mysuru": ["Mysuru City"]
-        }
+    const STATE_DISTRICT_TOWN_DATA = {
+      "Andhra Pradesh": {
+        "Alluri Sitharama Raju": ["Paderu", "Chintapalli", "Rampachodavaram", "Addateegala"],
+        "Anakapalli": ["Anakapalli", "Narsipatnam", "Yelamanchili", "Payakaraopeta"],
+        "Ananthapuramu": ["Ananthapuramu", "Guntakal", "Tadipatri", "Rayadurg", "Kalyandurg"],
+        "Annamayya": ["Rayachoti", "Madanapalle", "Rajampet", "Tamballapalle"],
+        "Bapatla": ["Bapatla", "Chirala", "Repalle", "Addanki", "Vetapalem"],
+        "Chittoor": ["Chittoor", "Palamaner", "Nagari", "Kuppam", "Punganur"],
+        "Dr. B.R. Ambedkar Konaseema": ["Amalapuram", "Razole", "Kothapeta", "Mummidivaram", "Mandapeta"],
+        "East Godavari": ["Kakinada", "Rajahmundry", "Samalkot", "Pithapuram", "Nidadavole", "Kovvur"],
+        "Eluru": ["Eluru", "Nuzvid", "Jangareddygudem", "Kaikalur", "Chintalapudi"],
+        "Guntur": ["Guntur", "Tenali", "Mangalagiri", "Ponnur", "Tadikonda"],
+        "Kakinada": ["Kakinada", "Peddapuram", "Tuni", "Gollaprolu", "Prathipadu"],
+        "Krishna": ["Machilipatnam", "Gudivada", "Pedana", "Avanigadda", "Vuyyuru"],
+        "Kurnool": ["Kurnool", "Adoni", "Yemmiganur", "Pattikonda", "Kodumur"],
+        "Nandyal": ["Nandyal", "Allagadda", "Dhone", "Atmakur", "Banganapalle"],
+        "NTR": ["Vijayawada", "Jaggayyapeta", "Nandigama", "Tiruvuru", "Mylavaram"],
+        "Palnadu": ["Narasaraopet", "Gurazala", "Macherla", "Vinukonda", "Sattenapalle"],
+        "Parvathipuram Manyam": ["Parvathipuram", "Palakonda", "Salur", "Kurupam"],
+        "Prakasam": ["Ongole", "Markapur", "Kandukur", "Giddalur", "Kanigiri", "Podili"],
+        "Sri Potti Sriramulu Nellore": ["Nellore", "Kavali", "Gudur", "Atmakur", "Udayagiri"],
+        "Sri Sathya Sai": ["Puttaparthi", "Hindupur", "Dharmavaram", "Kadiri", "Penukonda"],
+        "Srikakulam": ["Srikakulam", "Palasa", "Tekkali", "Amadalavalasa", "Ichchapuram"],
+        "Tirupati": ["Tirupati", "Srikalahasti", "Sullurpeta", "Venkatagiri", "Naidupeta"],
+        "Visakhapatnam": ["Visakhapatnam", "Gajuwaka", "Bheemili", "Madhurawada"],
+        "Vizianagaram": ["Vizianagaram", "Bobbili", "Cheepurupalli", "Gajapathinagaram"],
+        "West Godavari": ["Bhimavaram", "Tadepalligudem", "Palakollu", "Narsapuram", "Akividu"],
+        "YSR Kadapa": ["Kadapa", "Proddatur", "Jammalamadugu", "Badvel", "Pulivendula", "Mydukur"]
       },
-      "United States": {
-        "Texas": {
-          "Dallas County": ["Dallas", "Irving"],
-          "Harris County": ["Houston", "Katy"]
-        },
-        "California": {
-          "Los Angeles County": ["Los Angeles", "Burbank"]
-        }
-      },
-      "UAE": {
-        "Dubai": {
-          "Dubai": ["Deira", "Bur Dubai", "Marina"]
-        }
+      "Telangana": {
+        "Hyderabad": ["Hyderabad", "Secunderabad", "Gachibowli", "Ameerpet", "Kukatpally"],
+        "Warangal": ["Warangal", "Hanamkonda", "Kazipet", "Narsampet"],
+        "Nizamabad": ["Nizamabad", "Bodhan", "Armoor"],
+        "Karimnagar": ["Karimnagar", "Huzurabad", "Jammikunta"],
+        "Khammam": ["Khammam", "Sathupalli", "Madhira"]
       }
     };
 
-    function fillLocationDropdowns(countryId, stateId, distId, townId) {
-      const cVal = document.getElementById(countryId).value;
-      const statesObj = LOCATION_TREE[cVal] || {};
-      const stateSel = document.getElementById(stateId);
-      stateSel.innerHTML = Object.keys(statesObj).map(s => `<option value="${s}">${s}</option>`).join('');
-
-      const sVal = stateSel.value;
-      const distsObj = statesObj[sVal] || {};
-      const distSel = document.getElementById(distId);
-      distSel.innerHTML = Object.keys(distsObj).map(d => `<option value="${d}">${d}</option>`).join('');
-
-      const dVal = distSel.value;
-      const townsArr = distsObj[dVal] || [];
-      document.getElementById(townId).innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
+    function populateFilterStates() {
+      const stateSel = document.getElementById('fltState');
+      stateSel.innerHTML = Object.keys(STATE_DISTRICT_TOWN_DATA).map(st => `<option value="${st}">${st}</option>`).join('');
+      onFilterStateChange();
     }
 
-    window.populateAuthStates = () => fillLocationDropdowns('authCountry', 'authState', 'authDistrict', 'authTown');
-    window.populateAuthDistricts = () => {
-      const cVal = document.getElementById('authCountry').value;
-      const sVal = document.getElementById('authState').value;
-      const distsObj = (LOCATION_TREE[cVal] && LOCATION_TREE[cVal][sVal]) || {};
-      const distSel = document.getElementById('authDistrict');
-      distSel.innerHTML = Object.keys(distsObj).map(d => `<option value="${d}">${d}</option>`).join('');
-      const townsArr = distsObj[distSel.value] || [];
-      document.getElementById('authTown').innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
-    };
-    window.populateAuthTowns = () => {
-      const cVal = document.getElementById('authCountry').value;
-      const sVal = document.getElementById('authState').value;
-      const dVal = document.getElementById('authDistrict').value;
-      const townsArr = (LOCATION_TREE[cVal] && LOCATION_TREE[cVal][sVal] && LOCATION_TREE[cVal][sVal][dVal]) || [];
-      document.getElementById('authTown').innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
-    };
-
-    window.onFilterCountryChange = () => fillLocationDropdowns('fltCountry', 'fltState', 'fltDistrict', 'fltTown');
-    window.onFilterStateChange = () => {
-      const cVal = document.getElementById('fltCountry').value;
-      const sVal = document.getElementById('fltState').value;
-      const distsObj = (LOCATION_TREE[cVal] && LOCATION_TREE[cVal][sVal]) || {};
+    window.onFilterStateChange = function() {
+      const st = document.getElementById('fltState').value;
+      const distMap = STATE_DISTRICT_TOWN_DATA[st] || {};
       const distSel = document.getElementById('fltDistrict');
-      distSel.innerHTML = Object.keys(distsObj).map(d => `<option value="${d}">${d}</option>`).join('');
-      const townsArr = distsObj[distSel.value] || [];
-      document.getElementById('fltTown').innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
-    };
-    window.onFilterDistrictChange = () => {
-      const cVal = document.getElementById('fltCountry').value;
-      const sVal = document.getElementById('fltState').value;
-      const dVal = document.getElementById('fltDistrict').value;
-      const townsArr = (LOCATION_TREE[cVal] && LOCATION_TREE[cVal][sVal] && LOCATION_TREE[cVal][sVal][dVal]) || [];
-      document.getElementById('fltTown').innerHTML = townsArr.map(t => `<option value="${t}">${t}</option>`).join('');
+      distSel.innerHTML = Object.keys(distMap).map(d => `<option value="${d}">${d}</option>`).join('');
+      onFilterDistrictChange();
     };
 
-    populateAuthStates();
-    onFilterCountryChange();
+    window.onFilterDistrictChange = function() {
+      const st = document.getElementById('fltState').value;
+      const dt = document.getElementById('fltDistrict').value;
+      const towns = (STATE_DISTRICT_TOWN_DATA[st] && STATE_DISTRICT_TOWN_DATA[st][dt]) || [];
+      document.getElementById('fltTown').innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
+    };
 
-    // Live Date & Time
+    window.openCalendarPicker = function(el) {
+      try {
+        if (typeof el.showPicker === 'function') {
+          el.showPicker();
+        }
+      } catch (e) {}
+    };
+
+    populateFilterStates();
+    window.populateAuthStates = function() {
+      const stSel = document.getElementById('authState');
+      stSel.innerHTML = Object.keys(STATE_DISTRICT_TOWN_DATA).map(st => `<option value="${st}">${st}</option>`).join('');
+      window.populateAuthDistricts();
+    };
+    window.populateAuthDistricts = function() {
+      const st = document.getElementById('authState').value;
+      const distMap = STATE_DISTRICT_TOWN_DATA[st] || {};
+      const distSel = document.getElementById('authDistrict');
+      distSel.innerHTML = Object.keys(distMap).map(d => `<option value="${d}">${d}</option>`).join('');
+      window.populateAuthTowns();
+    };
+    window.populateAuthTowns = function() {
+      const st = document.getElementById('authState').value;
+      const dt = document.getElementById('authDistrict').value;
+      const towns = (STATE_DISTRICT_TOWN_DATA[st] && STATE_DISTRICT_TOWN_DATA[st][dt]) || [];
+      document.getElementById('authTown').innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
+    };
+    window.populateAuthStates();
+
     function updateClock() {
       const now = new Date();
       document.getElementById('liveDeviceDate').textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -572,7 +553,6 @@
     updateClock();
     setInterval(updateClock, 1000);
 
-    // Language & Theme
     window.applyQuickLanguage = function(code) {
       localStorage.setItem('ch_lang', code);
       document.cookie = `googtrans=/en/${code}; path=/`;
@@ -602,7 +582,7 @@
     applyTheme();
   </script>
 
-  <!-- FIREBASE + WHATSAPP OTP + OPTION 1 FILTER & PROFILE REVEAL -->
+  <!-- FIREBASE + WHATSAPP OTP + DEFAULT COUNTRY + ONLY AVAILABLE LIST -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -626,7 +606,7 @@
     let requests = [];
     let authMode = 'login';
     let otpData = { code: '', phone: '', expiresAt: 0, used: false, attempts: 0, lockedUntil: 0, lastSent: 0 };
-    let activeSearchFilter = { role: 'Freelancers', country: 'India', state: 'Andhra Pradesh', district: 'Guntur', town: 'Tenali', date: '', time: '08:00' };
+    let activeSearchFilter = { role: 'Freelancers', country: 'India', state: 'Andhra Pradesh', district: 'Guntur', town: 'Tenali', date: '' };
 
     onValue(ref(db, 'users'), (snap) => {
       const val = snap.val();
@@ -636,9 +616,10 @@
         localStorage.setItem('ch_wa_session', JSON.stringify(currentUser));
         updateHeaderStatus();
       }
-      document.getElementById('countRegisteredCrew').textContent = registeredUsers.length;
+      const availCount = registeredUsers.filter(u => !u.isGuest && u.isAvailable !== false).length;
+      document.getElementById('countAvailableCrew').textContent = availCount;
       if (!document.getElementById('resultsWorkspaceView').classList.contains('hidden')) {
-        renderFilteredCrewList();
+        renderOnlyAvailableList();
       }
     });
 
@@ -663,6 +644,7 @@
         isGuest: true,
         name: 'Guest User',
         phone: '',
+        country: 'India',
         role: 'Guest',
         photoUrl: 'https://ui-avatars.com/api/?name=Guest&background=10b981&color=fff&bold=true',
         isAvailable: true
@@ -671,11 +653,10 @@
       showMainShell();
     };
 
-    // SEND 6-DIGIT OTP TO WHATSAPP
     window.sendOtpToWhatsApp = function() {
       const now = Date.now();
       if (now < otpData.lockedUntil) {
-        alert('Too many wrong OTP attempts. Try again in a few minutes.');
+        alert('Too many wrong OTP attempts. Try again later.');
         return;
       }
       if (now - otpData.lastSent < 20000) {
@@ -685,19 +666,19 @@
 
       const rawPhone = document.getElementById('authPhone').value.replace(/[^0-9]/g, '');
       if (rawPhone.length < 8) {
-        alert('Please enter a valid mobile number with country code (e.g. 919876543210).');
+        alert('Please enter a valid mobile number.');
         return;
       }
       const waDigits = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
-
       const existing = registeredUsers.find(u => (u.phone || '').replace(/[^0-9]/g, '') === rawPhone || (u.phone || '').replace(/[^0-9]/g, '') === waDigits);
+
       if (authMode === 'login' && !existing) {
-        alert('Number not registered yet. Tap "Register" to create your account first.');
+        alert('Number not registered yet. Tap "Register" first.');
         switchAuthMode('register');
         return;
       }
       if (authMode === 'register' && existing) {
-        alert('This mobile number is already registered. Tap "Login" instead.');
+        alert('Already registered. Tap "Login" instead.');
         switchAuthMode('login');
         return;
       }
@@ -719,16 +700,15 @@
       document.getElementById('waOtpSentBox').classList.remove('hidden');
       document.getElementById('waOtpCodeDisplay').textContent = code;
       document.getElementById('waOtpDirectLink').href = waUrl;
-      showToast('6-Digit OTP Ready for WhatsApp!');
+      showToast('6-Digit OTP Sent to WhatsApp!');
       window.open(waUrl, '_blank');
     };
 
-    // VERIFY WHATSAPP OTP & LOGIN OR REGISTER
     window.verifyOtpAndProceed = async function(e) {
       e.preventDefault();
       const now = Date.now();
       if (now < otpData.lockedUntil) {
-        alert('Account OTP verification temporarily locked due to 5 wrong attempts.');
+        alert('Locked due to 5 wrong OTP attempts.');
         return;
       }
 
@@ -737,15 +717,15 @@
       const waDigits = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
 
       if (!otpData.code || otpData.phone !== waDigits) {
-        alert('Please tap "Send OTP" to send the 6-digit code to WhatsApp first.');
+        alert('Tap "Send OTP" first.');
         return;
       }
       if (otpData.used) {
-        alert('This OTP was already used. Please request a new OTP.');
+        alert('OTP already used. Request a new OTP.');
         return;
       }
       if (now > otpData.expiresAt) {
-        alert('OTP expired. Please request a new OTP.');
+        alert('OTP expired. Request a new OTP.');
         return;
       }
       if (enteredOtp !== otpData.code) {
@@ -754,7 +734,7 @@
           otpData.lockedUntil = now + 10 * 60 * 1000;
           alert('5 wrong OTP attempts! Locked for 10 minutes.');
         } else {
-          alert(`Wrong OTP! ${5 - otpData.attempts} attempt(s) remaining.`);
+          alert(`Wrong OTP! ${5 - otpData.attempts} attempt(s) left.`);
         }
         return;
       }
@@ -771,36 +751,33 @@
         currentUser = found;
         localStorage.setItem('ch_wa_session', JSON.stringify(found));
         showMainShell();
-        showToast(`Logged in as ${found.name}`);
       } else {
         const nameVal = document.getElementById('authName').value.trim();
         const camVal = document.getElementById('authCamera').value.trim();
         if (!nameVal || !camVal) {
-          alert('Please enter your Name and Camera.');
+          alert('Please enter Name and Camera.');
           return;
         }
         const uid = 'u_' + Date.now();
+        const countryChosen = document.getElementById('authCountry').value;
         const newUser = {
           id: uid,
           isGuest: false,
           name: nameVal,
           phone: waDigits,
           camera: camVal,
-          country: document.getElementById('authCountry').value,
+          country: countryChosen,
           state: document.getElementById('authState').value,
           district: document.getElementById('authDistrict').value,
           town: document.getElementById('authTown').value,
           role: document.getElementById('authCrewType').value,
           isAvailable: true,
-          availableDate: new Date(Date.now() + 86400000).toISOString().split('T')[0],
-          availableTime: '08:00 AM - 08:00 PM',
           photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nameVal)}&background=f59e0b&color=0b0f19&bold=true`
         };
         currentUser = newUser;
         localStorage.setItem('ch_wa_session', JSON.stringify(newUser));
         await set(ref(db, 'users/' + uid), newUser);
         showMainShell();
-        showToast('Registered & Verified!');
       }
     };
 
@@ -840,12 +817,14 @@
       await update(ref(db, 'users/' + currentUser.id), { isAvailable: avail });
       updateHeaderStatus();
       openLeftDrawer();
-      showToast(avail ? 'Marked Available (Green)' : 'Marked Not Available (Red)');
+      showToast(avail ? 'Status: Available' : 'Status: Not Available');
     };
 
-    // OPTION 1: FREELANCERS / LIGHT BOYS / HELPERS + COUNTRY / STATE / DISTRICT / TOWN / DATE / TIME
+    // OPEN FILTER MODAL WITH DEFAULT COUNTRY FROM REGISTRATION
     window.openOptionOneRolePicker = function(presetRole = 'Freelancers') {
       document.getElementById('fltRole').value = presetRole;
+      const defaultCountry = (currentUser && currentUser.country) ? currentUser.country : 'India';
+      document.getElementById('fltCountry').value = defaultCountry;
       if (!document.getElementById('fltDate').value) {
         document.getElementById('fltDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
       }
@@ -860,8 +839,7 @@
         state: document.getElementById('fltState').value,
         district: document.getElementById('fltDistrict').value,
         town: document.getElementById('fltTown').value,
-        date: document.getElementById('fltDate').value,
-        time: document.getElementById('fltTime').value
+        date: document.getElementById('fltDate').value
       };
       closeModal('modalOptionOneFilter');
 
@@ -869,67 +847,66 @@
       document.getElementById('resultsWorkspaceView').classList.remove('hidden');
       document.getElementById('btnHomeBack').classList.remove('hidden');
 
-      document.getElementById('resultsTitle').textContent = `${activeSearchFilter.role} — ${activeSearchFilter.town}`;
-      document.getElementById('resultsFilterSummary').textContent = `${activeSearchFilter.country} • ${activeSearchFilter.state} • ${activeSearchFilter.district} • ${activeSearchFilter.town} | Date: ${activeSearchFilter.date} | Time: ${activeSearchFilter.time}`;
+      document.getElementById('resultsTitle').textContent = `Available ${activeSearchFilter.role} — ${activeSearchFilter.town}`;
+      document.getElementById('resultsFilterSummary').textContent = `${activeSearchFilter.country} • ${activeSearchFilter.state} • ${activeSearchFilter.district} • ${activeSearchFilter.town} | Date: ${activeSearchFilter.date}`;
 
-      renderFilteredCrewList();
+      renderOnlyAvailableList();
     };
 
-    window.renderFilteredCrewList = function() {
+    // SHOW ONLY AVAILABLE USERS
+    window.renderOnlyAvailableList = function() {
       const grid = document.getElementById('resultsCardsGrid');
       grid.innerHTML = '';
 
-      const matches = registeredUsers.filter(u => {
+      const availableMatches = registeredUsers.filter(u => {
         if (u.isGuest) return false;
-        const roleOk = !activeSearchFilter.role || u.role === activeSearchFilter.role;
-        const townOk = !activeSearchFilter.town || (u.town || '').toLowerCase() === activeSearchFilter.town.toLowerCase();
-        const distOk = !activeSearchFilter.district || (u.district || '').toLowerCase() === activeSearchFilter.district.toLowerCase();
-        return roleOk && (townOk || distOk);
+        if (u.isAvailable === false) return false; // ONLY AVAILABLE USERS SHOWN
+        const roleMatch = !activeSearchFilter.role || u.role === activeSearchFilter.role;
+        const townMatch = !activeSearchFilter.town || (u.town || '').toLowerCase() === activeSearchFilter.town.toLowerCase();
+        const distMatch = !activeSearchFilter.district || (u.district || '').toLowerCase() === activeSearchFilter.district.toLowerCase();
+        return roleMatch && (townMatch || distMatch);
       });
 
-      if (!matches.length) {
-        grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No registered ${activeSearchFilter.role} found yet for ${activeSearchFilter.town}, ${activeSearchFilter.district}. Register a test profile in ${activeSearchFilter.town} to test availability & WhatsApp request!</div>`;
+      if (!availableMatches.length) {
+        grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No Available ${activeSearchFilter.role} found for ${activeSearchFilter.town}, ${activeSearchFilter.district} on ${activeSearchFilter.date}.</div>`;
         return;
       }
 
-      matches.forEach(person => {
-        const isAvail = person.isAvailable !== false;
+      availableMatches.forEach(person => {
         grid.innerHTML += `
-          <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg border ${isAvail ? 'border-emerald-500/40' : 'border-red-500/40'}">
+          <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg border border-emerald-500/40">
             <div>
               <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-extrabold accent-text">${person.role}</span>
-                <button onclick="revealPersonProfile('${person.id}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold ${isAvail ? 'bg-emerald-500 text-slate-950' : 'bg-red-500/20 text-red-500'}">
-                  ${isAvail ? '🟢 Available (Tap to View)' : '🔴 Not Available'}
+                <button onclick="revealPersonProfile('${person.id}')" class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-slate-950">
+                  🟢 Available
                 </button>
               </div>
               <p class="text-xs sub-text"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${person.town}, ${person.district}, ${person.state}</p>
-              <p class="text-[11px] sub-text mt-1">Check Date: <strong>${activeSearchFilter.date}</strong> • Time: <strong>${activeSearchFilter.time}</strong></p>
+              <p class="text-[11px] sub-text mt-1">Date: <strong>${activeSearchFilter.date}</strong></p>
             </div>
-            <button onclick="revealPersonProfile('${person.id}')" class="mt-4 w-full py-2.5 rounded-xl ${isAvail ? 'gradient-btn' : 'bg-slate-700 text-slate-300'} text-xs font-extrabold">
-              ${isAvail ? 'View Full Profile & Send Request' : 'Status: Not Available'}
+            <button onclick="revealPersonProfile('${person.id}')" class="mt-4 w-full py-2.5 rounded-xl gradient-btn text-xs font-extrabold">
+              View Profile & Send Request
             </button>
           </div>`;
       });
     };
 
-    // REVEAL NAME, CONTACT NUMBER, CAMERA, AVAILABLE DATE & TIME + SEND WHATSAPP REQUEST
     window.revealPersonProfile = function(userId) {
       const person = registeredUsers.find(u => u.id === userId);
       if (!person) return;
 
-      const isAvail = person.isAvailable !== false;
       const waDigits = (person.phone || '').replace(/[^0-9]/g, '');
       const reqText = encodeURIComponent(
-        `Hello ${person.name}, I found you on ClickHelper for ${activeSearchFilter.role} in ${activeSearchFilter.town} (${activeSearchFilter.district}) on ${activeSearchFilter.date} at ${activeSearchFilter.time}. Are you available?`
+        `Hello ${person.name}, I found you on ClickHelper for ${activeSearchFilter.role} in ${activeSearchFilter.town} (${activeSearchFilter.district}) on ${activeSearchFilter.date}. Are you available?`
       );
 
       document.getElementById('revealedProfileCardBody').innerHTML = `
         <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-500/10">
-          <img src="${person.photoUrl}" class="w-16 h-16 rounded-full object-cover border-2 ${isAvail ? 'border-emerald-500' : 'border-red-500'}">
+          <img src="${person.photoUrl}" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-500">
           <div>
             <h4 class="text-base font-extrabold">${person.name}</h4>
-            <p class="text-xs ${isAvail ? 'text-emerald-500' : 'text-red-500'} font-bold">${isAvail ? '🟢 Available' : '🔴 Not Available'}</p>
+            <p class="text-xs text-emerald-500 font-bold">🟢 Available</p>
             <p class="text-[11px] sub-text">${person.town}, ${person.district}, ${person.state}, ${person.country}</p>
           </div>
         </div>
@@ -937,8 +914,7 @@
         <div class="p-3 rounded-2xl border border-slate-500/20 space-y-1.5">
           <p><strong>Contact Number:</strong> ${person.phone}</p>
           <p><strong>Camera Used:</strong> ${person.camera || 'Not specified'}</p>
-          <p><strong>Available Date:</strong> ${activeSearchFilter.date || person.availableDate || '-'}</p>
-          <p><strong>Available Time:</strong> ${activeSearchFilter.time || person.availableTime || '-'}</p>
+          <p><strong>Selected Date:</strong> ${activeSearchFilter.date || '-'}</p>
         </div>
 
         <div class="flex gap-2 pt-1">
@@ -965,7 +941,6 @@
         town: activeSearchFilter.town,
         district: activeSearchFilter.district,
         date: activeSearchFilter.date,
-        time: activeSearchFilter.time,
         status: 'Sent via WhatsApp'
       });
       showToast('WhatsApp Request Sent!');
@@ -997,7 +972,7 @@
       document.getElementById('drawerStatusToggleBox').classList.toggle('hidden', !!currentUser.isGuest);
       document.getElementById('drawerInfoLines').innerHTML = currentUser.isGuest
         ? `<p class="sub-text">Guest view-only mode.</p>`
-        : `<p><strong>Role:</strong> ${currentUser.role}</p><p><strong>Location:</strong> ${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''}</p><p><strong>Camera:</strong> ${currentUser.camera || '-'}</p>`;
+        : `<p><strong>Role:</strong> ${currentUser.role}</p><p><strong>Country:</strong> ${currentUser.country || '-'}</p><p><strong>Location:</strong> ${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''}</p><p><strong>Camera:</strong> ${currentUser.camera || '-'}</p>`;
       document.getElementById('leftProfileDrawer').classList.remove('hidden');
     };
 

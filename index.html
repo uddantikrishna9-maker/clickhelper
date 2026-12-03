@@ -258,28 +258,20 @@
           <button id="btnHomeBack" onclick="goHome()" class="hidden px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
             <i class="fa-solid fa-house"></i>
           </button>
-          <button onclick="openRequestsDashboard()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
+          <button onclick="openSeparateDashboardsView()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
             <i class="fa-solid fa-bell text-amber-500 text-sm"></i>
-            <span class="hidden sm:inline">Requests</span>
-            <span id="reqBadgeCount" class="px-1.5 py-0.5 text-[10px] rounded-full gradient-btn font-extrabold">0</span>
+            <span class="hidden sm:inline">Notifications</span>
+            <span id="notifBadgeCount" class="px-1.5 py-0.5 text-[10px] rounded-full gradient-btn font-extrabold">0</span>
           </button>
         </div>
       </div>
     </nav>
 
-    <!-- REQUEST ACCEPT NOTIFICATION BANNER -->
-    <div id="acceptedNotificationBanner" class="hidden max-w-5xl w-full mx-auto px-4 pt-3">
-      <div onclick="openRequestsDashboard()" class="cursor-pointer rounded-2xl bg-emerald-500/15 border border-emerald-500 p-3 flex items-center justify-between gap-2 text-xs">
-        <span id="acceptedNotificationText" class="font-extrabold text-emerald-500"><i class="fa-solid fa-circle-check mr-1.5"></i>Request Accepted! Tap to confirm & view contact details.</span>
-        <span class="font-extrabold underline text-emerald-400">Open Dashboard →</span>
-      </div>
-    </div>
-
-    <!-- HOME: OPTION 1 & OPTION 2 + QUICK REQUESTS DASHBOARD ENTRY -->
-    <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
+    <!-- HOME VIEW: OPTION 1, OPTION 2, ACCEPT REQUESTS & SEPARATE NOTIFICATIONS -->
+    <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-7 flex flex-col justify-center">
       <div class="text-center max-w-xl mx-auto mb-6">
         <h1 id="welcomeGreeting" class="text-2xl sm:text-3xl font-extrabold mb-1">Welcome!</h1>
-        <p class="text-xs sm:text-sm sub-text">Option 1: Search Crew & Requests • Option 2: Register Crew & Manage Requests</p>
+        <p class="text-xs sm:text-sm sub-text">Option 1 for Freelancers & Lighting Boys • Separate Panels for Requests & Notifications</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
@@ -290,40 +282,53 @@
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">1. Freelancers, Lighting Boys & Helpers</h2>
-            <p class="text-xs sub-text mt-1">Search Crew, Send Request & View Requests</p>
+            <p class="text-xs sub-text mt-1">Search Available Crew & Send New Request</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-xs font-extrabold">
               <span id="countAvailUsers">0</span> Available →
             </span>
           </div>
         </button>
 
-        <!-- OPTION 2: REGISTER AS CREW + MANAGE / DELETE / CLEAR REQUESTS -->
+        <!-- OPTION 2: REGISTER AS CREW & AVAILABILITY -->
         <button onclick="openSecondOptionRegisterModal()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-emerald-500/40 hover:border-emerald-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-id-badge text-3xl text-emerald-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold">2. Register Crew & Work Requests</h2>
-            <p class="text-xs sub-text mt-1">Set Role, Location, Dates, Accept & Clear Requests</p>
+            <h2 class="text-base sm:text-lg font-extrabold">2. Register Crew & Availability</h2>
+            <p class="text-xs sub-text mt-1">Freelancer, Lighting Boys, Helpers & Dates</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">
-              Profile & Requests →
+              Set Profile & Dates →
             </span>
           </div>
         </button>
-      </div>
 
-      <div class="max-w-3xl mx-auto w-full mt-4">
-        <button onclick="openRequestsDashboard()" class="w-full app-card rounded-2xl p-4 flex items-center justify-between text-left border border-slate-500/20 hover:border-amber-500 transition">
-          <div class="flex items-center gap-3">
-            <i class="fa-solid fa-gauge-high text-xl accent-text"></i>
-            <div>
-              <div class="text-xs sm:text-sm font-extrabold">Requests Dashboard</div>
-              <div class="text-[11px] sub-text">Pending, Accepted Notifications, Mutual Contact Confirm & Delete/Clear</div>
-            </div>
+        <!-- FOR REQUEST SENDERS: ACCEPT REQUESTS OPTION & PREVIOUS SENT REQUESTS PANEL -->
+        <button onclick="openSeparateDashboardsView('senderAccept')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-sky-500/40 hover:border-sky-500 transition shadow-xl">
+          <div class="w-16 h-16 rounded-2xl bg-sky-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-circle-check text-3xl text-sky-500"></i>
           </div>
-          <span class="px-3 py-1 rounded-full gradient-btn text-xs font-extrabold">
-            <span id="dashCountBadge">0</span> Requests →
-          </span>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Accept Requests (Sender)</h2>
+            <p class="text-xs sub-text mt-1">Confirm worker acceptances & view previous sent requests</p>
+            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-400 text-xs font-extrabold">
+              <span id="homeSenderReqCount">0</span> Sent / Accepted →
+            </span>
+          </div>
+        </button>
+
+        <!-- FOR WORKERS WHO ACCEPT: REQUESTS PANEL & SEPARATE NOTIFICATIONS -->
+        <button onclick="openSeparateDashboardsView('workerRequests')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-purple-500/40 hover:border-purple-500 transition shadow-xl">
+          <div class="w-16 h-16 rounded-2xl bg-purple-500/15 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-inbox text-3xl text-purple-500"></i>
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold">Requests & Notifications (Acceptor)</h2>
+            <p class="text-xs sub-text mt-1">Incoming requests panel & separate notification dashboard</p>
+            <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-400 text-xs font-extrabold">
+              <span id="homeWorkerReqCount">0</span> Incoming →
+            </span>
+          </div>
         </button>
       </div>
     </section>
@@ -338,52 +343,86 @@
           <h2 id="resultsTitle" class="text-xl font-extrabold"></h2>
           <p id="resultsSummary" class="text-xs sub-text"></p>
         </div>
-        <div class="flex gap-2">
-          <button onclick="openRequestsDashboard()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold text-emerald-500">
-            Requests (<span id="resReqCount">0</span>)
-          </button>
-          <button onclick="openFirstOptionExplorer()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
-            Change Filter
-          </button>
-        </div>
+        <button onclick="openFirstOptionExplorer()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
+          Change Filter
+        </button>
       </div>
 
       <div id="resultsCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- REQUESTS DASHBOARD (PENDING, ACCEPTED NOTIFICATIONS, MUTUAL ACCEPT & DELETE/CLEAR) -->
-    <section id="requestsInboxView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- SEPARATE PANELS: SENDER "ACCEPT REQUESTS" + "PREVIOUS SENT REQUESTS" + WORKER "REQUESTS PANEL" + SEPARATE NOTIFICATION DASHBOARDS -->
+    <section id="separatePanelsView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <button onclick="goHome()" class="text-xs accent-text font-extrabold mb-1 inline-flex items-center">
             <i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Home
           </button>
-          <h2 class="text-xl font-extrabold">Requests Dashboard</h2>
-          <p class="text-xs sub-text">Notifications, Pending, Accepted & Contact Ready</p>
+          <h2 class="text-xl font-extrabold">Requests, Previous Requests & Notification Dashboards</h2>
+          <p class="text-xs sub-text">To place another new request, go back to Option 1 (Freelancers & Lighting Boys)</p>
+        </div>
+        <button onclick="openFirstOptionExplorer()" class="px-3.5 py-2 rounded-xl gradient-btn text-xs font-extrabold">
+          + New Request (Option 1)
+        </button>
+      </div>
+
+      <!-- TWO SEPARATE NOTIFICATION DASHBOARDS -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- 1. SENDER NOTIFICATION DASHBOARD -->
+        <div class="app-card rounded-3xl p-4 border-2 border-sky-500/40 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase text-sky-400"><i class="fa-solid fa-bell mr-1.5"></i>Sender Notification Dashboard</h3>
+            <span id="senderNotifBadge" class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 text-[10px] font-extrabold">0</span>
+          </div>
+          <div id="senderNotificationFeed" class="space-y-1.5 text-xs"></div>
         </div>
 
-        <div class="flex flex-wrap gap-2">
-          <button onclick="clearCompletedOrAllRequests('completed')" class="px-3 py-2 rounded-xl app-card border border-slate-500/30 text-xs font-bold">
-            <i class="fa-solid fa-broom mr-1 accent-text"></i>Clear Completed
-          </button>
-          <button onclick="clearCompletedOrAllRequests('all')" class="px-3 py-2 rounded-xl bg-red-500/15 border border-red-500/40 text-red-500 text-xs font-extrabold">
-            <i class="fa-solid fa-trash mr-1"></i>Clear All
-          </button>
+        <!-- 2. ACCEPTOR / WORKER NOTIFICATION DASHBOARD -->
+        <div class="app-card rounded-3xl p-4 border-2 border-purple-500/40 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase text-purple-400"><i class="fa-solid fa-bell mr-1.5"></i>Acceptor Notification Dashboard</h3>
+            <span id="acceptorNotifBadge" class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-400 text-[10px] font-extrabold">0</span>
+          </div>
+          <div id="acceptorNotificationFeed" class="space-y-1.5 text-xs"></div>
         </div>
       </div>
 
-      <!-- Accepted Notifications Box -->
-      <div id="dashAcceptedNotificationsBox" class="hidden p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500 space-y-1.5 text-xs">
-        <div class="font-extrabold text-emerald-500 uppercase text-[11px]"><i class="fa-solid fa-bell mr-1"></i>Accept Request Notifications</div>
-        <div id="dashAcceptedNotificationsList" class="space-y-1"></div>
+      <!-- PANEL A: REQUEST SENDER'S "ACCEPT REQUESTS" PANEL -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase accent-text">Accept Requests Panel (For Request Sender)</h3>
+          <button onclick="clearRequestsByGroup('sender_accepted')" class="px-3 py-1.5 rounded-xl app-card border border-slate-500/30 text-[11px] font-bold">
+            Clear Confirmed
+          </button>
+        </div>
+        <div id="senderAcceptRequestsPanel" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
 
-      <!-- Requests Cards -->
-      <div id="inboxRequestsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <!-- PANEL B: PREVIOUS SENT REQUESTS SEPARATE PANEL (AFTER SENDING A REQUEST) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase text-amber-400">Previous Sent Requests Panel</h3>
+          <button onclick="clearRequestsByGroup('sent_history')" class="px-3 py-1.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-[11px] font-extrabold">
+            Clear Sent History
+          </button>
+        </div>
+        <div id="previousSentRequestsPanel" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- PANEL C: ACCEPTOR'S "REQUESTS" PANEL (INCOMING REQUESTS TO ACCEPT) -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold uppercase text-emerald-500">Requests Panel (For Those Who Accept)</h3>
+          <button onclick="clearRequestsByGroup('worker_incoming')" class="px-3 py-1.5 rounded-xl app-card border border-slate-500/30 text-[11px] font-bold">
+            Clear Incoming
+          </button>
+        </div>
+        <div id="workerIncomingRequestsPanel" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
     </section>
 
     <footer class="border-t border-slate-500/20 py-4 px-4 text-center text-[11px] sub-text">
-      <strong>ClickHelper</strong> • Requests Dashboard & WhatsApp Bridge
+      <strong>ClickHelper</strong>
     </footer>
   </div>
 
@@ -391,7 +430,7 @@
   <div id="modalFirstOption" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold">Find Available Freelancers, Lighting Boys & Helpers</h3>
+        <h3 class="text-base font-extrabold">Freelancers, Lighting Boys & Helpers</h3>
         <button onclick="closeModal('modalFirstOption')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
@@ -436,7 +475,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">6. Select Date (Calendar) *</label>
+          <label class="block text-xs font-bold mb-1">6. Date (Calendar) *</label>
           <input id="optDate" required type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold cursor-pointer">
         </div>
 
@@ -447,51 +486,51 @@
     </div>
   </div>
 
-  <!-- MODAL: DETAILED REQUIREMENT REQUEST FORM -->
+  <!-- MODAL: SEND NEW REQUEST -> SAVES TO PREVIOUS SENT REQUESTS PANEL & ROUTES TO OPTION 1 FOR ANY NEW REQUEST -->
   <div id="modalDetailedRequest" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 id="reqModalTitle" class="text-base font-extrabold accent-text">Send Requirement Request</h3>
+        <h3 id="reqModalTitle" class="text-base font-extrabold accent-text">Send Request</h3>
         <button onclick="closeModal('modalDetailedRequest')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
-      <form onsubmit="submitDirectRequirementRequest(event)" class="space-y-3 text-xs">
+      <form onsubmit="submitRequestAndMoveToPreviousPanel(event)" class="space-y-3 text-xs">
         <div>
           <label class="block font-bold mb-1">Requirement Type *</label>
           <select id="drReqType" class="w-full app-input rounded-xl px-3 py-2 font-bold">
             <option value="Freelancer">Freelancer</option>
+            <option value="Lighting Boys">Lighting Boys</option>
             <option value="Helper">Helper</option>
             <option value="Camera">Camera</option>
             <option value="Lights">Lights</option>
             <option value="Lenses">Lenses</option>
-            <option value="Lighting Boys">Lighting Boys</option>
           </select>
         </div>
 
         <div>
           <label class="block font-bold mb-1">Camera / Gear / Requirement Details *</label>
-          <input id="drCameraModel" required type="text" autocomplete="off" placeholder="e.g. Canon EOS R5, Sony FX3, Godox AD600, Helper" class="w-full app-input rounded-xl px-3 py-2">
+          <input id="drCameraModel" required type="text" autocomplete="off" placeholder="e.g. Canon EOS R5, Sony FX3, Godox Light, Helper" class="w-full app-input rounded-xl px-3 py-2">
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold mb-1">State *</label>
-            <input id="drState" required type="text" autocomplete="off" placeholder="State" class="w-full app-input rounded-xl px-3 py-2">
+            <input id="drState" required type="text" autocomplete="off" class="w-full app-input rounded-xl px-3 py-2">
           </div>
           <div>
             <label class="block font-bold mb-1">District *</label>
-            <input id="drDistrict" required type="text" autocomplete="off" placeholder="District" class="w-full app-input rounded-xl px-3 py-2">
+            <input id="drDistrict" required type="text" autocomplete="off" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold mb-1">Town *</label>
-            <input id="drTown" required type="text" autocomplete="off" placeholder="Town" class="w-full app-input rounded-xl px-3 py-2">
+            <input id="drTown" required type="text" autocomplete="off" class="w-full app-input rounded-xl px-3 py-2">
           </div>
           <div>
             <label class="block font-bold mb-1">Village / ఊరు *</label>
-            <input id="drVillage" required type="text" autocomplete="off" placeholder="Village / ఊరు" class="w-full app-input rounded-xl px-3 py-2">
+            <input id="drVillage" required type="text" autocomplete="off" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
 
@@ -508,34 +547,29 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-bold mb-1">Your Contact Phone *</label>
-            <input id="drSenderPhone" required type="tel" autocomplete="off" placeholder="Contact number" class="w-full app-input rounded-xl px-3 py-2">
+            <label class="block font-bold mb-1">Your Phone *</label>
+            <input id="drSenderPhone" required type="tel" autocomplete="off" class="w-full app-input rounded-xl px-3 py-2">
           </div>
           <div>
-            <label class="block font-bold mb-1">Your WhatsApp Number *</label>
-            <input id="drSenderWhatsapp" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full app-input rounded-xl px-3 py-2">
+            <label class="block font-bold mb-1">Your WhatsApp *</label>
+            <input id="drSenderWhatsapp" required type="tel" autocomplete="off" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
 
         <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Send Request to Dashboard <i class="fa-solid fa-paper-plane ml-1.5"></i>
+          Send Request <i class="fa-solid fa-paper-plane ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: OPTION 2 CREW REGISTRATION + QUICK REQUESTS ACCESS -->
+  <!-- MODAL: OPTION 2 CREW REGISTRATION -->
   <div id="modalSecondOptionCrew" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold">Option 2 — Register Crew & Requests</h3>
+        <h3 class="text-base font-extrabold">Register Role, WhatsApp & Availability</h3>
         <button onclick="closeModal('modalSecondOptionCrew')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-
-      <button type="button" onclick="closeModal('modalSecondOptionCrew'); openRequestsDashboard();" class="w-full mb-3 py-2.5 px-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-xs font-extrabold accent-text flex items-center justify-between">
-        <span><i class="fa-solid fa-gauge-high mr-1.5"></i>Open Requests Dashboard (Accept / Delete / Clear)</span>
-        <span id="opt2ReqBadge" class="px-2 py-0.5 rounded-full gradient-btn text-[10px]">0</span>
-      </button>
 
       <form onsubmit="saveSecondOptionCrewProfile(event)" class="space-y-3 text-xs">
         <div>
@@ -551,11 +585,11 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block font-bold mb-1">2. Phone Number *</label>
-            <input id="secPhoneInput" required type="tel" autocomplete="off" placeholder="Phone number" class="w-full app-input rounded-xl px-3 py-2">
+            <input id="secPhoneInput" required type="tel" autocomplete="off" class="w-full app-input rounded-xl px-3 py-2">
           </div>
           <div>
             <label class="block font-bold mb-1 text-emerald-500">WhatsApp Number *</label>
-            <input id="secWhatsappInput" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full app-input rounded-xl px-3 py-2">
+            <input id="secWhatsappInput" required type="tel" autocomplete="off" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
 
@@ -577,7 +611,7 @@
           </div>
           <div>
             <label class="block font-bold mb-1">6. Village You Want to Work In *</label>
-            <input id="secWorkVillage" required type="text" autocomplete="off" placeholder="Work village" class="w-full app-input rounded-xl px-3 py-2">
+            <input id="secWorkVillage" required type="text" autocomplete="off" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
 
@@ -866,7 +900,7 @@
     applyTheme();
   </script>
 
-  <!-- FIREBASE + REQUESTS DASHBOARD + ACCEPT NOTIFICATIONS + MUTUAL CONFIRM + DELETE/CLEAR -->
+  <!-- FIREBASE + SEPARATE SENDER/ACCEPTOR NOTIFICATION DASHBOARDS + PREVIOUS SENT REQUESTS PANEL -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -909,29 +943,25 @@
       localStorage.setItem('ch_pin_lock_map', JSON.stringify(map));
     }
 
-    function getMyRequests() {
+    function getSentByMe() {
       if (!currentUser) return [];
       const myPhone = cleanPhone(currentUser.mobile);
-      return requestsList.filter(r => cleanPhone(r.fromMobile) === myPhone || cleanPhone(r.toMobile) === myPhone);
+      return requestsList.filter(r => cleanPhone(r.fromMobile) === myPhone);
     }
 
-    function syncRequestBadgesAndNotifications() {
-      const myReqs = getMyRequests();
-      const total = myReqs.length;
-      document.getElementById('reqBadgeCount').textContent = total;
-      document.getElementById('dashCountBadge').textContent = total;
-      const resBadge = document.getElementById('resReqCount');
-      if (resBadge) resBadge.textContent = total;
+    function getIncomingToMe() {
+      if (!currentUser) return [];
+      const myPhone = cleanPhone(currentUser.mobile);
+      return requestsList.filter(r => cleanPhone(r.toMobile) === myPhone);
+    }
 
-      const banner = document.getElementById('acceptedNotificationBanner');
-      const acceptedByWorker = myReqs.filter(r => r.status === 'Worker Accepted');
-      if (acceptedByWorker.length > 0) {
-        banner.classList.remove('hidden');
-        document.getElementById('acceptedNotificationText').innerHTML =
-          `<i class="fa-solid fa-circle-check mr-1.5"></i>${acceptedByWorker.length} Request Accepted! Tap to confirm & view contact details.`;
-      } else {
-        banner.classList.add('hidden');
-      }
+    function syncCounters() {
+      const sent = getSentByMe();
+      const incoming = getIncomingToMe();
+      const totalNotifs = sent.filter(r => r.status === 'Worker Accepted' || r.status === 'Confirmed').length + incoming.filter(r => r.status === 'Pending').length;
+      document.getElementById('notifBadgeCount').textContent = totalNotifs;
+      document.getElementById('homeSenderReqCount').textContent = sent.length;
+      document.getElementById('homeWorkerReqCount').textContent = incoming.length;
     }
 
     onValue(ref(db, 'users'), (snap) => {
@@ -952,9 +982,9 @@
     onValue(ref(db, 'requests'), (snap) => {
       const val = snap.val();
       requestsList = val ? Object.values(val).reverse() : [];
-      syncRequestBadgesAndNotifications();
-      if (!document.getElementById('requestsInboxView').classList.contains('hidden')) {
-        renderRequestsDashboard();
+      syncCounters();
+      if (!document.getElementById('separatePanelsView').classList.contains('hidden')) {
+        renderAllSeparatePanels();
       }
     });
 
@@ -1090,7 +1120,7 @@
       document.getElementById('entryGateView').classList.add('hidden');
       document.getElementById('mainAppShell').classList.remove('hidden');
       renderTopNav();
-      syncRequestBadgesAndNotifications();
+      syncCounters();
       goHome();
     }
 
@@ -1115,6 +1145,7 @@
       showToast(avail ? 'Status: Available' : 'Status: Not Available');
     };
 
+    // OPTION 1: FREELANCERS, LIGHTING BOYS & HELPERS
     window.openFirstOptionExplorer = function() {
       document.getElementById('optCountry').value = 'India';
       if (!document.getElementById('optDate').value) {
@@ -1204,8 +1235,8 @@
 
       const defaultTypeMap = {
         'Freelancers': 'Freelancer',
-        'Helpers': 'Helper',
         'Lighting Boys': 'Lighting Boys',
+        'Helpers': 'Helper',
         'Camera Assistants': 'Camera'
       };
       document.getElementById('drReqType').value = defaultTypeMap[currentFilter.role] || 'Freelancer';
@@ -1222,7 +1253,8 @@
       openModal('modalDetailedRequest');
     };
 
-    window.submitDirectRequirementRequest = async function(e) {
+    // AFTER SENDING REQUEST: SAVED IN PREVIOUS SENT REQUESTS PANEL; NEW REQUESTS GO THROUGH OPTION 1
+    window.submitRequestAndMoveToPreviousPanel = async function(e) {
       e.preventDefault();
       if (!currentUser || !targetWorkerForRequest) return;
 
@@ -1277,132 +1309,130 @@
 
       await set(ref(db, 'requests/' + rid), reqObj);
       closeModal('modalDetailedRequest');
-      showToast('Request sent to Requests Dashboard!');
-      openRequestsDashboard();
+      showToast('Sent! Moved to Previous Sent Requests Panel.');
+      openSeparateDashboardsView('senderAccept');
     };
 
-    window.openRequestsDashboard = function() {
-      showOnlySection('requestsInboxView');
-      renderRequestsDashboard();
+    window.openSeparateDashboardsView = function() {
+      showOnlySection('separatePanelsView');
+      renderAllSeparatePanels();
     };
 
-    // REQUESTS DASHBOARD: ACCEPT NOTIFICATION + TWO-STEP ACCEPT (WORKER ACCEPTS -> SENDER CONFIRMS -> CONTACT READY) + DELETE / CLEAR
-    window.renderRequestsDashboard = function() {
-      const grid = document.getElementById('inboxRequestsGrid');
-      const notifBox = document.getElementById('dashAcceptedNotificationsBox');
-      const notifList = document.getElementById('dashAcceptedNotificationsList');
-      grid.innerHTML = '';
-      notifList.innerHTML = '';
-
+    window.renderAllSeparatePanels = function() {
       if (!currentUser) return;
-      const myPhone = cleanPhone(currentUser.mobile);
-      const myReqs = getMyRequests();
+      const sentReqs = getSentByMe();
+      const incomingReqs = getIncomingToMe();
 
-      const acceptedNotifs = myReqs.filter(r => r.status === 'Worker Accepted' || r.status === 'Confirmed');
-      if (acceptedNotifs.length > 0) {
-        notifBox.classList.remove('hidden');
-        notifList.innerHTML = acceptedNotifs.map(r =>
-          `<p>• <strong>${r.toName}</strong> accepted request for <strong>${r.reqType}</strong> (${r.reqDate}) — Status: <strong>${r.status}</strong></p>`
-        ).join('');
-      } else {
-        notifBox.classList.add('hidden');
-      }
+      // 1. SENDER NOTIFICATION DASHBOARD
+      const senderNotifs = sentReqs.filter(r => r.status === 'Worker Accepted' || r.status === 'Confirmed');
+      document.getElementById('senderNotifBadge').textContent = senderNotifs.length;
+      document.getElementById('senderNotificationFeed').innerHTML = senderNotifs.length
+        ? senderNotifs.map(r => `<p class="p-2 rounded-xl bg-sky-500/10">• <strong>${r.toName}</strong> accepted your <strong>${r.reqType}</strong> request (${r.reqDate}) — <strong>${r.status}</strong></p>`).join('')
+        : `<p class="sub-text">No sender notifications yet.</p>`;
 
-      if (!myReqs.length) {
-        grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No requests in your Requests Dashboard.</div>`;
-        return;
-      }
+      // 2. ACCEPTOR NOTIFICATION DASHBOARD
+      const acceptorNotifs = incomingReqs.filter(r => r.status === 'Pending' || r.status === 'Worker Accepted' || r.status === 'Confirmed');
+      document.getElementById('acceptorNotifBadge').textContent = acceptorNotifs.length;
+      document.getElementById('acceptorNotificationFeed').innerHTML = acceptorNotifs.length
+        ? acceptorNotifs.map(r => `<p class="p-2 rounded-xl bg-purple-500/10">• Request from <strong>${r.fromName}</strong> for <strong>${r.reqType}</strong> (${r.reqVillage}, ${r.reqDate}) — <strong>${r.status}</strong></p>`).join('')
+        : `<p class="sub-text">No acceptor notifications yet.</p>`;
 
-      myReqs.forEach(r => {
-        const isWorker = cleanPhone(r.toMobile) === myPhone;
-        const isSender = cleanPhone(r.fromMobile) === myPhone;
+      // 3. SENDER'S "ACCEPT REQUESTS" PANEL
+      const senderAcceptBox = document.getElementById('senderAcceptRequestsPanel');
+      const senderActionable = sentReqs.filter(r => r.status === 'Worker Accepted' || r.status === 'Confirmed');
+      senderAcceptBox.innerHTML = senderActionable.length
+        ? senderActionable.map(r => {
+            const isConfirmed = r.status === 'Confirmed';
+            return `
+              <div class="app-card rounded-3xl p-4 space-y-2 text-xs border ${isConfirmed ? 'border-emerald-500' : 'border-sky-500'}">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-sm">${r.toName} (${r.reqType})</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isConfirmed ? 'bg-emerald-500 text-slate-950' : 'bg-sky-500/20 text-sky-400'}">${r.status}</span>
+                </div>
+                <p><strong>Gear / Detail:</strong> ${r.cameraModel || '-'}</p>
+                <p><strong>Place & Date:</strong> ${r.reqVillage}, ${r.reqTown}, ${r.reqDistrict} • ${r.reqDate} (${r.reqTime})</p>
+                <p><strong>Worker Contact:</strong> Phone ${r.toMobile || '-'} | WhatsApp ${r.toWhatsapp || r.toMobile || '-'}</p>
+                <div class="flex gap-2 pt-2">
+                  ${!isConfirmed ? `<button onclick="senderConfirmAcceptance('${r.id}')" class="px-4 py-2 rounded-xl gradient-btn font-extrabold">Accept Request</button>` : `<span class="text-emerald-500 font-extrabold">✓ Accepted & Ready</span>`}
+                  <button onclick="deleteRequestItem('${r.id}')" class="ml-auto px-3 py-2 rounded-xl bg-red-500/15 text-red-500 font-extrabold">Delete</button>
+                </div>
+              </div>`;
+          }).join('')
+        : `<div class="col-span-full app-card rounded-2xl p-5 text-center text-xs sub-text">No accepted requests to confirm yet.</div>`;
 
-        let badgeClass = 'bg-amber-500/20 text-amber-400';
-        let statusLabel = r.status;
-        if (r.status === 'Worker Accepted') {
-          badgeClass = 'bg-sky-500/20 text-sky-400';
-          statusLabel = 'Accepted by Worker (Pending Confirm)';
-        } else if (r.status === 'Confirmed') {
-          badgeClass = 'bg-emerald-500 text-slate-950';
-          statusLabel = 'Accepted & Contact Ready';
-        }
-
-        const showWorkerAcceptBtn = r.status === 'Pending' && isWorker;
-        const showSenderConfirmBtn = r.status === 'Worker Accepted' && isSender;
-        const contactsUnlocked = r.status === 'Confirmed';
-
-        grid.innerHTML += `
-          <div class="app-card rounded-3xl p-4 space-y-2 text-xs border ${contactsUnlocked ? 'border-emerald-500' : 'border-slate-500/20'}">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-sm">${r.reqType || 'Requirement'} — ${r.cameraModel || ''}</span>
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}">${statusLabel}</span>
-            </div>
-
-            <p><strong>From:</strong> ${r.fromName} (${r.fromTown || '-'}, ${r.fromDistrict || '-'}, ${r.fromState || '-'})</p>
-            <p><strong>To:</strong> ${r.toName} (${r.toRole || ''})</p>
-            <p><strong>Requirement Place:</strong> ${r.reqVillage || '-'}, ${r.reqTown || '-'}, ${r.reqDistrict || '-'}, ${r.reqState || '-'}</p>
-            <p><strong>Date & Time:</strong> ${r.reqDate || '-'} • ${r.reqTime || '-'}</p>
-
-            ${contactsUnlocked ? `
-              <div class="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 space-y-1">
-                <p class="font-extrabold">Contact Details Ready:</p>
-                <p><strong>${r.fromName}:</strong> Phone ${r.fromMobile} | WhatsApp ${r.fromWhatsapp || r.fromMobile}</p>
-                <p><strong>${r.toName}:</strong> Phone ${r.toMobile} | WhatsApp ${r.toWhatsapp || r.toMobile}</p>
+      // 4. PREVIOUS SENT REQUESTS PANEL (SEPARATE PANEL FOR SENT REQUESTS)
+      const prevSentBox = document.getElementById('previousSentRequestsPanel');
+      prevSentBox.innerHTML = sentReqs.length
+        ? sentReqs.map(r => `
+            <div class="app-card rounded-3xl p-4 space-y-1.5 text-xs border border-amber-500/30">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm">To: ${r.toName} (${r.reqType})</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-400">${r.status}</span>
               </div>
-            ` : `
-              <p class="text-[11px] sub-text"><strong>Contacts:</strong> Phone ${r.fromMobile || '-'} • ${r.toMobile || '-'}</p>
-            `}
+              <p><strong>Requirement:</strong> ${r.cameraModel || '-'}</p>
+              <p><strong>Location:</strong> ${r.reqVillage}, ${r.reqTown}, ${r.reqDistrict}, ${r.reqState}</p>
+              <p><strong>Date & Time:</strong> ${r.reqDate} • ${r.reqTime}</p>
+              <div class="flex items-center justify-between pt-2">
+                <button onclick="openFirstOptionExplorer()" class="px-3 py-1.5 rounded-xl app-card border border-amber-500/40 text-amber-400 font-extrabold">New Request via Option 1</button>
+                <button onclick="deleteRequestItem('${r.id}')" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-500 font-extrabold">Delete</button>
+              </div>
+            </div>`).join('')
+        : `<div class="col-span-full app-card rounded-2xl p-5 text-center text-xs sub-text">No previous sent requests. Use Option 1 to send a request.</div>`;
 
-            <div class="flex flex-wrap items-center gap-2 pt-2">
-              ${showWorkerAcceptBtn ? `<button onclick="workerAcceptRequest('${r.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">Accept</button>` : ''}
-              ${showSenderConfirmBtn ? `<button onclick="senderConfirmContact('${r.id}')" class="px-3.5 py-2 rounded-xl gradient-btn font-extrabold">Accept & Contact</button>` : ''}
-              ${r.waLink ? `<a href="${r.waLink}" target="_blank" class="px-3 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500 text-emerald-400 font-extrabold"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</a>` : ''}
-              <button onclick="deleteSingleRequest('${r.id}')" class="ml-auto px-3 py-2 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 font-extrabold">
-                <i class="fa-solid fa-trash mr-1"></i>Delete
-              </button>
-            </div>
-          </div>`;
-      });
+      // 5. WORKER / ACCEPTOR "REQUESTS" PANEL
+      const workerBox = document.getElementById('workerIncomingRequestsPanel');
+      workerBox.innerHTML = incomingReqs.length
+        ? incomingReqs.map(r => {
+            const canAccept = r.status === 'Pending';
+            return `
+              <div class="app-card rounded-3xl p-4 space-y-1.5 text-xs border border-purple-500/40">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-sm">From: ${r.fromName}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${r.status === 'Confirmed' ? 'bg-emerald-500 text-slate-950' : 'bg-purple-500/20 text-purple-400'}">${r.status}</span>
+                </div>
+                <p><strong>Requirement:</strong> ${r.reqType} (${r.cameraModel || '-'})</p>
+                <p><strong>Sender Location:</strong> ${r.fromTown || '-'}, ${r.fromDistrict || '-'}, ${r.fromState || '-'}</p>
+                <p><strong>Work Location:</strong> ${r.reqVillage}, ${r.reqTown}, ${r.reqDistrict}, ${r.reqState}</p>
+                <p><strong>Date & Time:</strong> ${r.reqDate} • ${r.reqTime}</p>
+                <p><strong>Sender Contact:</strong> Phone ${r.fromMobile} | WhatsApp ${r.fromWhatsapp || r.fromMobile}</p>
+                <div class="flex gap-2 pt-2">
+                  ${canAccept ? `<button onclick="workerAcceptIncoming('${r.id}')" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">Accept</button>` : `<span class="text-emerald-500 font-extrabold">✓ Accepted</span>`}
+                  <button onclick="deleteRequestItem('${r.id}')" class="ml-auto px-3 py-2 rounded-xl bg-red-500/15 text-red-500 font-extrabold">Delete</button>
+                </div>
+              </div>`;
+          }).join('')
+        : `<div class="col-span-full app-card rounded-2xl p-5 text-center text-xs sub-text">No incoming requests in your Requests panel.</div>`;
     };
 
-    // STEP 1: WORKER ACCEPTS -> SENDS ACCEPT NOTIFICATION & MOVES TO PENDING CONFIRM FOR SENDER
-    window.workerAcceptRequest = async function(reqId) {
+    window.workerAcceptIncoming = async function(reqId) {
       await update(ref(db, 'requests/' + reqId), { status: 'Worker Accepted' });
-      showToast('Request Accepted! Notification sent.');
+      showToast('Accepted! Sent to Sender Accept Requests & Notification Dashboard.');
     };
 
-    // STEP 2: SENDER CONFIRMS -> UNLOCKS FULL CONTACT DETAILS
-    window.senderConfirmContact = async function(reqId) {
+    window.senderConfirmAcceptance = async function(reqId) {
       await update(ref(db, 'requests/' + reqId), { status: 'Confirmed' });
-      showToast('Accepted & Contact Details Ready!');
+      showToast('Confirmed! Contact details active.');
     };
 
-    // DELETE SINGLE REQUEST
-    window.deleteSingleRequest = async function(reqId) {
+    window.deleteRequestItem = async function(reqId) {
       await remove(ref(db, 'requests/' + reqId));
       showToast('Request Deleted!');
     };
 
-    // CLEAR COMPLETED OR ALL REQUESTS
-    window.clearCompletedOrAllRequests = async function(mode) {
-      const myReqs = getMyRequests();
-      const targets = mode === 'completed'
-        ? myReqs.filter(r => r.status === 'Confirmed' || r.status === 'Worker Accepted')
-        : myReqs;
-      if (!targets.length) {
-        showToast('Nothing to clear.');
-        return;
-      }
-      for (const item of targets) {
-        await remove(ref(db, 'requests/' + item.id));
-      }
-      showToast(mode === 'completed' ? 'Completed requests cleared!' : 'All requests cleared!');
+    window.clearRequestsByGroup = async function(group) {
+      let targets = [];
+      if (group === 'sender_accepted') targets = getSentByMe().filter(r => r.status === 'Confirmed');
+      else if (group === 'sent_history') targets = getSentByMe();
+      else if (group === 'worker_incoming') targets = getIncomingToMe();
+
+      if (!targets.length) { showToast('Nothing to clear.'); return; }
+      for (const item of targets) await remove(ref(db, 'requests/' + item.id));
+      showToast('Cleared!');
     };
 
-    // OPTION 2: CREW REGISTRATION & AVAILABILITY
+    // OPTION 2: CREW REGISTRATION
     window.openSecondOptionRegisterModal = function() {
       if (!currentUser) return;
-      document.getElementById('opt2ReqBadge').textContent = getMyRequests().length;
       document.getElementById('secRoleSelect').value = currentUser.role || 'Helpers';
       document.getElementById('secPhoneInput').value = currentUser.mobile || '';
       document.getElementById('secWhatsappInput').value = currentUser.whatsapp || currentUser.mobile || '';
@@ -1462,7 +1492,7 @@
     };
 
     function showOnlySection(sectionId) {
-      ['homeSquareView', 'resultsWorkspaceView', 'requestsInboxView'].forEach(id => {
+      ['homeSquareView', 'resultsWorkspaceView', 'separatePanelsView'].forEach(id => {
         document.getElementById(id).classList.toggle('hidden', id !== sectionId);
       });
       document.getElementById('btnHomeBack').classList.toggle('hidden', sectionId === 'homeSquareView');

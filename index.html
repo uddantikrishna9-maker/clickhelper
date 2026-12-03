@@ -22,33 +22,24 @@
       --bg-card: #141224;
       --bg-elevated: #1c1933;
       --bg-input: #0c0a18;
-      --border-col: rgba(168, 85, 247, 0.22);
+      --border-col: rgba(168, 85, 247, 0.25);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
       --accent-1: #9333ea;
       --accent-2: #7e22ce;
       --accent-ink: #ffffff;
     }
-    body.light-theme {
-      --bg-main: #f4f2fa;
-      --bg-card: #ffffff;
-      --bg-elevated: #ede9fe;
-      --bg-input: #f8fafc;
-      --border-col: rgba(109, 40, 217, 0.16);
-      --text-main: #0f172a;
-      --text-sub: #475569;
-    }
-    body.palette-gold { --accent-1: #f59e0b; --accent-2: #d97706; --accent-ink: #090811; }
-    body.palette-emerald { --accent-1: #10b981; --accent-2: #059669; --accent-ink: #052e16; }
-    body.palette-blue { --accent-1: #3b82f6; --accent-2: #1d4ed8; --accent-ink: #ffffff; }
+    body.palette-gold { --accent-1: #f59e0b; --accent-2: #d97706; --accent-ink: #090811; --border-col: rgba(245, 158, 11, 0.3); }
+    body.palette-emerald { --accent-1: #10b981; --accent-2: #059669; --accent-ink: #052e16; --border-col: rgba(16, 185, 129, 0.3); }
+    body.palette-blue { --accent-1: #3b82f6; --accent-2: #1d4ed8; --accent-ink: #ffffff; --border-col: rgba(59, 130, 246, 0.3); }
+    body.palette-rose { --accent-1: #f43f5e; --accent-2: #e11d48; --accent-ink: #ffffff; --border-col: rgba(244, 63, 94, 0.3); }
 
     body {
       font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
       background-color: var(--bg-main);
       color: var(--text-main);
       overscroll-behavior-y: contain;
-      transition: background-color 0.2s ease, color 0.2s ease;
-      padding-bottom: 76px;
+      padding-bottom: 80px;
     }
     .app-card {
       background: var(--bg-card);
@@ -74,21 +65,21 @@
       color: var(--accent-ink) !important;
     }
     .primary-btn:hover { filter: brightness(1.08); }
-    .modal-backdrop {
-      background: rgba(0, 0, 0, 0.84);
-      backdrop-filter: blur(6px);
+    .booked-highlight {
+      border: 2px solid var(--accent-1) !important;
+      box-shadow: 0 0 18px color-mix(in srgb, var(--accent-1) 35%, transparent);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- AUTH SCREEN (MOBILE + 4-DIGIT PIN LOGIN & REGISTER) -->
+  <!-- AUTH SCREEN -->
   <div id="authGateScreen" class="flex-1 flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-md w-full p-6 shadow-2xl border border-purple-500/30">
-      <div class="text-center mb-5">
-        <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=9333ea&color=fff&bold=true'" alt="ClickHelper" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 border-2 border-purple-500 shadow-lg">
-        <h1 class="text-2xl font-black tracking-tight">Click<span class="text-purple-400">Helper</span></h1>
-        <p class="text-xs sub-text mt-1">Crew, Camera & Lighting Rentals</p>
+    <div class="app-card rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="text-center mb-4">
+        <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=9333ea&color=fff&bold=true'" alt="ClickHelper" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 border-2 border-purple-500">
+        <h1 class="text-2xl font-black">Click<span class="accent-text">Helper</span></h1>
+        <p class="text-xs sub-text mt-1">Mobile & 4-Digit PIN Access</p>
       </div>
 
       <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl elevated-box mb-4">
@@ -96,7 +87,7 @@
         <button type="button" onclick="switchAuthMode('register')" id="authTabRegister" class="py-2 rounded-xl text-xs font-extrabold sub-text">Register</button>
       </div>
 
-      <form id="authLoginForm" onsubmit="loginWithMobilePin(event)" class="space-y-3.5 text-xs">
+      <form id="authLoginForm" onsubmit="loginWithMobilePin(event)" class="space-y-3 text-xs">
         <div>
           <label class="block font-bold mb-1">Mobile Number *</label>
           <input id="loginPhoneInput" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="w-full app-input rounded-xl px-4 py-3 text-sm font-semibold">
@@ -106,19 +97,17 @@
           <input id="loginPinInput" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="• • • •" class="w-full app-input rounded-xl px-4 py-3 text-lg font-extrabold tracking-[0.5em] text-center">
         </div>
         <div id="authErrBox" class="hidden p-2.5 rounded-xl bg-red-500/15 border border-red-500 text-red-400 font-bold"></div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl primary-btn font-extrabold text-sm shadow-lg">
-          Login <i class="fa-solid fa-arrow-right ml-1"></i>
-        </button>
+        <button type="submit" class="w-full py-3 rounded-2xl primary-btn font-extrabold text-sm">Login</button>
       </form>
 
       <form id="authRegisterForm" onsubmit="registerNewAccount(event)" class="hidden space-y-2.5 text-xs max-h-[68vh] overflow-y-auto pr-1">
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold mb-1">Full Name *</label>
-            <input id="regFullName" required type="text" autocomplete="off" value="Krishna Uddanti" class="w-full app-input rounded-xl px-3 py-2">
+            <label class="block font-bold mb-1">Name *</label>
+            <input id="regFullName" required type="text" autocomplete="off" placeholder="Your name" class="w-full app-input rounded-xl px-3 py-2">
           </div>
           <div>
-            <label class="block font-bold mb-1">Mobile / WhatsApp *</label>
+            <label class="block font-bold mb-1">Mobile *</label>
             <input id="regPhoneNum" required type="tel" autocomplete="off" placeholder="Mobile number" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
@@ -133,7 +122,6 @@
               <option value="Freelancers">Freelancers</option>
               <option value="Lighting Boys">Lighting Boys</option>
               <option value="Helpers">Helpers</option>
-              <option value="Equipment Owner">Equipment Owner</option>
             </select>
           </div>
         </div>
@@ -149,17 +137,15 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold mb-1">Village / Town *</label>
+            <label class="block font-bold mb-1">Town / Mandal / Gramam *</label>
             <select id="regTownSel" class="w-full app-input rounded-xl px-2 py-2 font-bold"></select>
           </div>
           <div>
-            <label class="block font-bold mb-1">Cameras / Gear</label>
-            <input id="regGearTxt" type="text" autocomplete="off" placeholder="e.g. Sony FX3, Canon R5" class="w-full app-input rounded-xl px-3 py-2">
+            <label class="block font-bold mb-1">Gear / Camera</label>
+            <input id="regGearTxt" type="text" autocomplete="off" placeholder="e.g. Sony FX3" class="w-full app-input rounded-xl px-3 py-2">
           </div>
         </div>
-        <button type="submit" class="w-full py-3 rounded-2xl primary-btn font-extrabold text-sm shadow-lg">
-          Create Account & Enter
-        </button>
+        <button type="submit" class="w-full py-3 rounded-2xl primary-btn font-extrabold text-sm">Register & Enter</button>
       </form>
     </div>
   </div>
@@ -167,252 +153,219 @@
   <!-- MAIN APP SHELL -->
   <div id="mainAppContainer" class="hidden flex-1 flex flex-col">
 
-    <!-- SCREEN 1: HOME DASHBOARD -->
-    <section id="screenHome" class="max-w-xl w-full mx-auto px-4 pt-4 space-y-4">
-      <!-- Top Header -->
+    <!-- 24H & 4H REMINDER ALERTS BAR -->
+    <div id="reminderAlertsContainer" class="max-w-xl w-full mx-auto px-4 pt-3 space-y-1.5"></div>
+
+    <!-- SCREEN 1: HOME DASHBOARD (WITH BOOKINGS, REQUESTS & BOOKED DATES PANELS) -->
+    <section id="screenHome" class="max-w-xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=9333ea&color=fff&bold=true'" class="w-9 h-9 rounded-full object-cover border border-purple-400">
-          <span class="text-lg font-black tracking-tight">Click<span class="text-purple-400">Helper</span></span>
+          <span class="text-lg font-black">Click<span class="accent-text">Helper</span></span>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="cycleAppearanceMode()" class="px-2.5 py-1.5 rounded-xl elevated-box text-[11px] font-bold">
-            <i class="fa-solid fa-palette text-purple-400 mr-1"></i><span id="themeBadgeTxt">Purple</span>
+          <button onclick="cycleAppColor()" class="px-2.5 py-1.5 rounded-xl elevated-box text-[11px] font-bold">
+            <i class="fa-solid fa-palette accent-text mr-1"></i><span id="colorModeLabel">Purple</span>
           </button>
-          <button onclick="navigateScreen('screenMyRentals')" class="relative w-9 h-9 rounded-xl elevated-box flex items-center justify-center">
-            <i class="fa-regular fa-bell text-sm"></i>
-            <span id="bellDotBadge" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500"></span>
+          <button onclick="navigateScreen('screenMyProfile')" class="px-2.5 py-1.5 rounded-xl elevated-box text-[11px] font-bold">
+            <i class="fa-solid fa-sliders accent-text"></i>
           </button>
         </div>
       </div>
 
-      <!-- Hero Banner -->
-      <div class="relative rounded-3xl overflow-hidden border border-purple-500/30 shadow-xl h-44 flex items-end p-4" style="background: linear-gradient(180deg, rgba(15,10,35,0.25) 0%, rgba(9,8,17,0.95) 100%), url('https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=900&q=70') center/cover no-repeat;">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full bg-purple-600/90 text-white text-[10px] font-extrabold uppercase">ClickHelper Pro</span>
-          <h2 class="text-lg font-black text-white mt-1">Crew, Cameras & Lighting Rentals</h2>
-          <p class="text-[11px] text-slate-300">Verified owners, local crew & instant bookings</p>
-        </div>
+      <!-- 3 HOME DASHBOARD SUMMARY PANELS: BOOKINGS, REQUESTS & BOOKED DATES -->
+      <div class="grid grid-cols-3 gap-2 text-center text-xs">
+        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-2xl p-3 border-b-2 border-purple-500">
+          <div id="homeDashBookingsCount" class="text-base font-black accent-text">0</div>
+          <div class="text-[10px] font-bold sub-text">Bookings Dash</div>
+        </button>
+        <button onclick="navigateScreen('screenFindCrew')" class="app-card rounded-2xl p-3 border-b-2 border-emerald-500">
+          <div id="homeDashRequestsCount" class="text-base font-black text-emerald-400">0</div>
+          <div class="text-[10px] font-bold sub-text">Requests Dash</div>
+        </button>
+        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-2xl p-3 border-b-2 border-amber-500">
+          <div id="homeDashDatesCount" class="text-base font-black text-amber-400">0</div>
+          <div class="text-[10px] font-bold sub-text">Booked Dates</div>
+        </button>
       </div>
 
-      <!-- 4 Core Category Tiles -->
+      <!-- Booked Dates Highlight Panel on Home -->
+      <div class="app-card rounded-2xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-extrabold accent-text"><i class="fa-regular fa-calendar-check mr-1.5"></i>Booked Dates Panel (Auto-Deletes After Event)</span>
+          <span class="text-[10px] sub-text">24h & 4h alerts active</span>
+        </div>
+        <div id="homeBookedDatesChips" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+      </div>
+
+      <!-- 4 Main Tiles -->
       <div class="grid grid-cols-2 gap-3.5">
-        <button onclick="navigateScreen('screenFindCrew')" class="app-card rounded-3xl p-4 text-left border-2 border-purple-500/30 hover:border-purple-500 transition shadow-lg">
-          <div class="w-11 h-11 rounded-2xl bg-amber-500/15 flex items-center justify-center mb-3">
-            <i class="fa-solid fa-users text-xl text-amber-400"></i>
+        <button onclick="navigateScreen('screenFindCrew')" class="app-card rounded-3xl p-4 text-left hover:border-purple-500 transition">
+          <div class="w-11 h-11 rounded-2xl elevated-box flex items-center justify-center mb-2.5">
+            <i class="fa-solid fa-users text-xl accent-text"></i>
           </div>
           <div class="text-sm font-extrabold">Find Crew</div>
-          <div class="text-[11px] sub-text mt-0.5">Freelancers & Helpers</div>
+          <div class="text-[11px] sub-text mt-0.5">Freelancers, Boys & Helpers</div>
         </button>
 
-        <button onclick="openEquipmentRental('Cameras')" class="app-card rounded-3xl p-4 text-left border-2 border-purple-500/30 hover:border-purple-500 transition shadow-lg">
-          <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 flex items-center justify-center mb-3">
+        <button onclick="openEquipmentRental('Cameras')" class="app-card rounded-3xl p-4 text-left hover:border-purple-500 transition">
+          <div class="w-11 h-11 rounded-2xl elevated-box flex items-center justify-center mb-2.5">
             <i class="fa-solid fa-camera text-xl text-emerald-400"></i>
           </div>
           <div class="text-sm font-extrabold">Camera Rental</div>
           <div class="text-[11px] sub-text mt-0.5">Cameras & Lenses</div>
         </button>
 
-        <button onclick="openEquipmentRental('Lights')" class="app-card rounded-3xl p-4 text-left border-2 border-purple-500/30 hover:border-purple-500 transition shadow-lg">
-          <div class="w-11 h-11 rounded-2xl bg-purple-500/20 flex items-center justify-center mb-3">
-            <i class="fa-solid fa-lightbulb text-xl text-purple-400"></i>
+        <button onclick="openEquipmentRental('Lights')" class="app-card rounded-3xl p-4 text-left hover:border-purple-500 transition">
+          <div class="w-11 h-11 rounded-2xl elevated-box flex items-center justify-center mb-2.5">
+            <i class="fa-solid fa-lightbulb text-xl text-amber-400"></i>
           </div>
           <div class="text-sm font-extrabold">Lighting Rental</div>
           <div class="text-[11px] sub-text mt-0.5">Video & Photo Lights</div>
         </button>
 
-        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-3xl p-4 text-left border-2 border-purple-500/30 hover:border-purple-500 transition shadow-lg">
-          <div class="w-11 h-11 rounded-2xl bg-sky-500/15 flex items-center justify-center mb-3">
+        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-3xl p-4 text-left hover:border-purple-500 transition">
+          <div class="w-11 h-11 rounded-2xl elevated-box flex items-center justify-center mb-2.5">
             <i class="fa-solid fa-box-open text-xl text-sky-400"></i>
           </div>
-          <div class="text-sm font-extrabold">My Rentals</div>
-          <div class="text-[11px] sub-text mt-0.5">Bookings & Returns</div>
+          <div class="text-sm font-extrabold">My Bookings & Rent</div>
+          <div class="text-[11px] sub-text mt-0.5">Book, Give on Rent & Search</div>
         </button>
-      </div>
-
-      <!-- Trust Strip -->
-      <div class="elevated-box rounded-2xl px-4 py-2.5 flex items-center justify-between text-[11px] font-bold">
-        <span class="text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>Verified Owners & Secure Rentals</span>
-        <span class="sub-text">24/7 Support</span>
       </div>
     </section>
 
-    <!-- SCREEN 2: FIND CREW -->
-    <section id="screenFindCrew" class="hidden max-w-xl w-full mx-auto px-4 pt-4 space-y-3.5">
+    <!-- SCREEN 2: FIND CREW (CHANGE TOWN + ONLY AVAILABLE CHARACTERS) -->
+    <section id="screenFindCrew" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-3.5">
       <div class="flex items-center gap-3">
         <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-        <h2 class="text-base font-extrabold">Find Crew</h2>
+        <h2 class="text-base font-extrabold">Find Crew (Available Only)</h2>
       </div>
 
-      <!-- Location & Date Strip -->
       <div class="elevated-box rounded-2xl p-3 flex items-center justify-between text-xs">
-        <div class="space-y-1">
-          <div class="font-bold"><i class="fa-solid fa-location-dot text-purple-400 mr-1.5"></i><span id="crewStripLocation">Paderu Town</span></div>
-          <div class="font-bold sub-text"><i class="fa-regular fa-calendar mr-1.5 text-purple-400"></i><span id="crewStripDate">2026-12-04</span></div>
+        <div>
+          <div class="font-bold"><i class="fa-solid fa-location-dot accent-text mr-1.5"></i>Town: <span id="crewStripLocation">Tenali</span></div>
+          <div class="font-bold sub-text"><i class="fa-regular fa-calendar mr-1.5 accent-text"></i>Date: <span id="crewStripDate">-</span></div>
         </div>
-        <button onclick="openCrewDatePicker()" class="px-3 py-1.5 rounded-xl bg-purple-600/25 border border-purple-500/40 text-purple-300 font-extrabold text-[11px]">Change</button>
+        <button onclick="focusTownSelector()" class="px-3 py-1.5 rounded-xl primary-btn font-extrabold text-[11px]">Change Town</button>
       </div>
-      <input id="crewDateInput" type="date" onchange="syncCrewDateLabel()" class="hidden">
 
-      <!-- Filters Card -->
       <div class="app-card rounded-3xl p-4 space-y-2.5 text-xs">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block sub-text font-bold mb-1">Category</label>
-            <select id="fcCategory" onchange="renderCrewResults()" class="w-full app-input rounded-xl px-3 py-2 font-bold">
+            <select id="fcCategory" onchange="renderAvailableCrewList()" class="w-full app-input rounded-xl px-3 py-2 font-bold">
+              <option value="ALL">All Available Crew</option>
               <option value="Freelancers">Freelancers</option>
               <option value="Lighting Boys">Lighting Boys</option>
               <option value="Helpers">Helpers</option>
             </select>
           </div>
           <div>
-            <label class="block sub-text font-bold mb-1">Country</label>
-            <select id="fcCountry" class="w-full app-input rounded-xl px-3 py-2 font-bold">
-              <option value="India" selected>India</option>
-            </select>
+            <label class="block sub-text font-bold mb-1">State (India)</label>
+            <select id="fcState" onchange="cascadeFcDistricts()" class="w-full app-input rounded-xl px-2.5 py-2 font-bold"></select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block sub-text font-bold mb-1">State</label>
-            <select id="fcState" onchange="cascadeFcDistricts()" class="w-full app-input rounded-xl px-3 py-2 font-bold"></select>
+            <label class="block sub-text font-bold mb-1">District</label>
+            <select id="fcDistrict" onchange="cascadeFcTowns()" class="w-full app-input rounded-xl px-2.5 py-2 font-bold"></select>
           </div>
           <div>
-            <label class="block sub-text font-bold mb-1">District</label>
-            <select id="fcDistrict" onchange="cascadeFcTowns()" class="w-full app-input rounded-xl px-3 py-2 font-bold"></select>
+            <label class="block sub-text font-bold mb-1">Town / Mandal / Gramam</label>
+            <select id="fcTown" onchange="renderAvailableCrewList()" class="w-full app-input rounded-xl px-2.5 py-2 font-bold"></select>
           </div>
         </div>
 
-        <div>
-          <label class="block sub-text font-bold mb-1">Village / Town</label>
-          <select id="fcTown" onchange="syncCrewDateLabel()" class="w-full app-input rounded-xl px-3 py-2 font-bold"></select>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block sub-text font-bold mb-1">Custom Town / Gramam</label>
+            <input id="fcCustomPlace" type="text" oninput="renderAvailableCrewList()" placeholder="Change or type town / gramam" class="w-full app-input rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block sub-text font-bold mb-1">Event Date</label>
+            <input id="fcEventDate" type="date" onchange="renderAvailableCrewList()" class="w-full app-input rounded-xl px-3 py-2 font-bold">
+          </div>
         </div>
-
-        <button onclick="renderCrewResults()" class="w-full py-2.5 rounded-xl primary-btn font-extrabold text-xs mt-1">
-          <i class="fa-solid fa-magnifying-glass mr-1.5"></i>Search Available Crew
-        </button>
       </div>
 
-      <!-- Available Crew List -->
-      <div class="flex items-center justify-between pt-1">
-        <h3 class="text-sm font-extrabold">Available Crew (<span id="availableCrewCount">0</span>)</h3>
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">Available Only (<span id="availableCrewCount">0</span>)</h3>
       </div>
       <div id="crewResultsList" class="space-y-2.5"></div>
     </section>
 
     <!-- SCREEN 3: EQUIPMENT RENTAL -->
-    <section id="screenEquipmentRental" class="hidden max-w-xl w-full mx-auto px-4 pt-4 space-y-3.5">
+    <section id="screenEquipmentRental" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-3.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
           <h2 class="text-base font-extrabold">Equipment Rental</h2>
         </div>
-        <button onclick="toggleRentalSearchBar()" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-magnifying-glass text-xs"></i></button>
+        <input id="rentalSearchInput" type="text" oninput="renderEquipmentCatalog()" placeholder="Search gear..." class="app-input rounded-xl px-3 py-1.5 text-xs w-36">
       </div>
 
-      <div id="rentalSearchBox" class="hidden">
-        <input id="rentalSearchInput" type="text" oninput="renderEquipmentCatalog()" placeholder="Search Sony FX3, Canon EOS R6, Blackmagic..." class="w-full app-input rounded-xl px-3.5 py-2 text-xs">
-      </div>
-
-      <!-- Category Tabs -->
       <div class="grid grid-cols-4 gap-2">
-        <button onclick="setRentalTab('Cameras')" id="rtabCameras" class="py-2 rounded-xl text-[11px] font-extrabold primary-btn flex flex-col items-center gap-1">
-          <i class="fa-solid fa-camera"></i><span>Cameras</span>
-        </button>
-        <button onclick="setRentalTab('Lenses')" id="rtabLenses" class="py-2 rounded-xl text-[11px] font-bold elevated-box sub-text flex flex-col items-center gap-1">
-          <i class="fa-solid fa-circle-dot"></i><span>Lenses</span>
-        </button>
-        <button onclick="setRentalTab('Lights')" id="rtabLights" class="py-2 rounded-xl text-[11px] font-bold elevated-box sub-text flex flex-col items-center gap-1">
-          <i class="fa-solid fa-lightbulb"></i><span>Lights</span>
-        </button>
-        <button onclick="setRentalTab('Accessories')" id="rtabAccessories" class="py-2 rounded-xl text-[11px] font-bold elevated-box sub-text flex flex-col items-center gap-1">
-          <i class="fa-solid fa-sliders"></i><span>Accessories</span>
-        </button>
+        <button onclick="setRentalTab('Cameras')" id="rtabCameras" class="py-2 rounded-xl text-[11px] font-extrabold primary-btn">Cameras</button>
+        <button onclick="setRentalTab('Lenses')" id="rtabLenses" class="py-2 rounded-xl text-[11px] font-bold elevated-box sub-text">Lenses</button>
+        <button onclick="setRentalTab('Lights')" id="rtabLights" class="py-2 rounded-xl text-[11px] font-bold elevated-box sub-text">Lights</button>
+        <button onclick="setRentalTab('Accessories')" id="rtabAccessories" class="py-2 rounded-xl text-[11px] font-bold elevated-box sub-text">Gear</button>
       </div>
 
       <div id="equipmentCatalogList" class="space-y-3"></div>
     </section>
 
     <!-- SCREEN 4: EQUIPMENT DETAILS -->
-    <section id="screenEquipmentDetails" class="hidden max-w-xl w-full mx-auto px-4 pt-4 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <button onclick="navigateScreen('screenEquipmentRental')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-          <h2 class="text-base font-extrabold">Equipment Details</h2>
-        </div>
-        <button onclick="shareCurrentGear()" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-share-nodes text-xs"></i></button>
+    <section id="screenEquipmentDetails" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-3">
+      <div class="flex items-center gap-3">
+        <button onclick="navigateScreen('screenEquipmentRental')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+        <h2 class="text-base font-extrabold">Equipment Details</h2>
       </div>
-
-      <div id="equipmentDetailContent" class="space-y-3"></div>
+      <div id="equipmentDetailContent"></div>
     </section>
 
     <!-- SCREEN 5: CONFIRM BOOKING -->
-    <section id="screenConfirmBooking" class="hidden max-w-xl w-full mx-auto px-4 pt-4 space-y-3.5">
+    <section id="screenConfirmBooking" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-3">
       <div class="flex items-center gap-3">
         <button onclick="navigateScreen('screenEquipmentDetails')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
         <h2 class="text-base font-extrabold">Confirm Booking</h2>
       </div>
-
       <div id="confirmBookingCard" class="space-y-3 text-xs"></div>
     </section>
 
-    <!-- SCREEN 6: MY RENTALS -->
-    <section id="screenMyRentals" class="hidden max-w-xl w-full mx-auto px-4 pt-4 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-          <h2 class="text-base font-extrabold">My Rentals</h2>
-        </div>
-        <button onclick="navigateScreen('screenEquipmentRental')" class="px-3 py-1.5 rounded-xl primary-btn text-[11px] font-extrabold">+ New Rent</button>
+    <!-- SCREEN 6: BOOKINGS (SEARCH BAR + BOOKED ITEMS + GIVE ON RENT PANEL + HIGHLIGHTED & AUTO-DELETE COMPLETED) -->
+    <section id="screenMyRentals" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-4">
+      <div class="flex items-center gap-3">
+        <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+        <h2 class="text-base font-extrabold">Bookings & Give on Rent</h2>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl elevated-box">
-        <button onclick="setRentalsSubTab('active')" id="subTabActiveRentals" class="py-2 rounded-xl text-xs font-extrabold primary-btn">Active Rentals</button>
-        <button onclick="setRentalsSubTab('past')" id="subTabPastRentals" class="py-2 rounded-xl text-xs font-bold sub-text">Past Rentals</button>
+      <!-- Search Bar at Bookings -->
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 accent-text text-xs"></i>
+        <input id="bookingsSearchBar" type="text" oninput="renderBookingsAndRentals()" placeholder="Search bookings, dates, cameras or rentals..." class="w-full app-input rounded-xl pl-9 pr-3 py-2 text-xs">
       </div>
 
-      <div id="myRentalsList" class="space-y-3"></div>
+      <!-- Panel to Enter Items You Want to Give on Rent -->
+      <div class="app-card rounded-3xl p-4 space-y-2.5 text-xs">
+        <div class="font-extrabold accent-text"><i class="fa-solid fa-plus-circle mr-1"></i>Add Item You Want to Give on Rent</div>
+        <form onsubmit="addItemToGiveOnRent(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="giveRentItemName" required type="text" placeholder="Camera / Light / Lens" class="app-input rounded-xl px-3 py-2">
+          <input id="giveRentRate" required type="text" placeholder="Rate (e.g. ₹1,500/Day)" class="app-input rounded-xl px-3 py-2">
+          <button type="submit" class="py-2 px-3 rounded-xl primary-btn font-extrabold">Add to Rent</button>
+        </form>
+        <div id="myGivenRentalsList" class="space-y-1.5 pt-1"></div>
+      </div>
+
+      <!-- Active Highlighted Bookings (Completed ones auto-remove) -->
+      <div class="space-y-2.5">
+        <div class="text-xs font-extrabold uppercase sub-text">Active Booked Items (Highlighted)</div>
+        <div id="myRentalsList" class="space-y-3"></div>
+      </div>
     </section>
 
-    <!-- SCREEN 7: ADMIN PANEL -->
-    <section id="screenAdminPanel" class="hidden max-w-xl w-full mx-auto px-4 pt-4 space-y-3.5">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-3">
-          <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-          <h2 class="text-base font-extrabold">Admin Panel</h2>
-        </div>
-        <span class="px-2.5 py-1 rounded-full bg-purple-600/20 text-purple-300 text-[11px] font-extrabold">Live Controls</span>
-      </div>
-
-      <div class="grid grid-cols-4 gap-2 text-center">
-        <div class="app-card rounded-2xl p-2.5 border-b-2 border-purple-500">
-          <div id="admStatUsers" class="text-sm font-black text-purple-400">1,250</div>
-          <div class="text-[10px] sub-text">Users</div>
-        </div>
-        <div class="app-card rounded-2xl p-2.5 border-b-2 border-emerald-500">
-          <div id="admStatRequests" class="text-sm font-black text-emerald-400">320</div>
-          <div class="text-[10px] sub-text">Requests</div>
-        </div>
-        <div class="app-card rounded-2xl p-2.5 border-b-2 border-amber-500">
-          <div id="admStatRentals" class="text-sm font-black text-amber-400">185</div>
-          <div class="text-[10px] sub-text">Rentals</div>
-        </div>
-        <div class="app-card rounded-2xl p-2.5 border-b-2 border-sky-500">
-          <div class="text-sm font-black text-sky-400">98%</div>
-          <div class="text-[10px] sub-text">Verified</div>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between pt-1">
-        <h3 class="text-xs font-extrabold uppercase sub-text">Manage Users</h3>
-        <button onclick="resetAdminDemoUsers()" class="text-[11px] text-purple-400 font-bold">Reset List</button>
-      </div>
-      <div id="adminManageUsersList" class="space-y-2.5"></div>
-    </section>
-
-    <!-- SCREEN 8: MY PROFILE -->
-    <section id="screenMyProfile" class="hidden max-w-xl w-full mx-auto px-4 pt-4 space-y-3.5">
+    <!-- SCREEN 8: PROFILE WITH 4 ACCESSIBLE OPTIONS, PHOTO CHANGE & SETTINGS (SOUNDS + COLORS) -->
+    <section id="screenMyProfile" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
@@ -421,13 +374,70 @@
         <button onclick="logoutCurrentSession()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Logout</button>
       </div>
 
-      <div id="profileCardContainer" class="space-y-3"></div>
+      <!-- Profile Photo Change + Name -->
+      <div class="app-card rounded-3xl p-4 flex items-center gap-3.5">
+        <label class="relative cursor-pointer shrink-0" title="Change Profile Picture">
+          <img id="profilePicImg" src="" class="w-16 h-16 rounded-full object-cover border-2 border-purple-400">
+          <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full primary-btn flex items-center justify-center text-[10px]"><i class="fa-solid fa-camera"></i></span>
+          <input type="file" accept="image/*" onchange="changeProfilePictureFile(this)" class="hidden">
+        </label>
+        <div class="flex-1 min-w-0">
+          <h3 id="profileDisplayName" class="text-base font-black truncate">User</h3>
+          <p id="profileDisplayLoc" class="text-xs sub-text truncate"></p>
+          <p class="text-[10px] accent-text font-bold mt-0.5">Tap photo to change picture</p>
+        </div>
+      </div>
+
+      <!-- 4 Profile Options -->
+      <div class="grid grid-cols-2 gap-2.5 text-xs font-extrabold">
+        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-2xl p-3.5 text-left flex items-center gap-2">
+          <i class="fa-regular fa-calendar-check accent-text"></i><span>1. My Bookings</span>
+        </button>
+        <button onclick="navigateScreen('screenEquipmentRental')" class="app-card rounded-2xl p-3.5 text-left flex items-center gap-2">
+          <i class="fa-solid fa-camera text-emerald-400"></i><span>2. Equipment List</span>
+        </button>
+        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-2xl p-3.5 text-left flex items-center gap-2">
+          <i class="fa-solid fa-hand-holding-dollar text-amber-400"></i><span>3. Give on Rent</span>
+        </button>
+        <button onclick="toggleProfileSettingsBox()" class="app-card rounded-2xl p-3.5 text-left flex items-center gap-2">
+          <i class="fa-solid fa-bell text-sky-400"></i><span>4. Sound & Color</span>
+        </button>
+      </div>
+
+      <!-- Notification Free Sounds & App Color Changer -->
+      <div id="profileSoundColorBox" class="app-card rounded-3xl p-4 space-y-3 text-xs">
+        <div class="font-extrabold accent-text">Free Notification Sounds & App Color</div>
+
+        <div>
+          <label class="block font-bold mb-1">Notification Sound (Free System Tone)</label>
+          <div class="flex gap-2">
+            <select id="notifSoundChoice" onchange="saveSoundPref()" class="flex-1 app-input rounded-xl px-3 py-2 font-bold">
+              <option value="chime">Free Tone 1: Soft Chime</option>
+              <option value="bell">Free Tone 2: Clear Bell</option>
+              <option value="pulse">Free Tone 3: Gentle Pulse</option>
+              <option value="beep">Free Tone 4: Classic Alert</option>
+            </select>
+            <button type="button" onclick="playFreeNotificationTone(document.getElementById('notifSoundChoice').value)" class="px-3 py-2 rounded-xl primary-btn font-extrabold">Play</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold mb-1">App Color Theme</label>
+          <div class="grid grid-cols-5 gap-2">
+            <button type="button" onclick="setAppColor('purple')" class="py-2 rounded-xl bg-purple-600 text-white text-[10px] font-extrabold">Purple</button>
+            <button type="button" onclick="setAppColor('gold')" class="py-2 rounded-xl bg-amber-500 text-slate-950 text-[10px] font-extrabold">Gold</button>
+            <button type="button" onclick="setAppColor('emerald')" class="py-2 rounded-xl bg-emerald-500 text-slate-950 text-[10px] font-extrabold">Green</button>
+            <button type="button" onclick="setAppColor('blue')" class="py-2 rounded-xl bg-blue-600 text-white text-[10px] font-extrabold">Blue</button>
+            <button type="button" onclick="setAppColor('rose')" class="py-2 rounded-xl bg-rose-600 text-white text-[10px] font-extrabold">Rose</button>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- BOTTOM NAVIGATION BAR (HOME / SEARCH / BOOKINGS / PROFILE) -->
+    <!-- BOTTOM NAVIGATION BAR -->
     <nav class="fixed bottom-0 inset-x-0 z-40 app-card border-t px-2 py-2">
       <div class="max-w-xl mx-auto grid grid-cols-4 gap-1 text-[11px] font-bold">
-        <button onclick="navigateScreen('screenHome')" id="bnavHome" class="py-1 rounded-xl flex flex-col items-center gap-0.5 text-purple-400">
+        <button onclick="navigateScreen('screenHome')" id="bnavHome" class="py-1 rounded-xl flex flex-col items-center gap-0.5 accent-text">
           <i class="fa-solid fa-house text-sm"></i><span>Home</span>
         </button>
         <button onclick="navigateScreen('screenFindCrew')" id="bnavSearch" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
@@ -444,40 +454,85 @@
   </div>
 
   <!-- Toast -->
-  <div id="appToast" class="fixed bottom-20 right-4 z-50 hidden bg-purple-600 text-white px-4 py-2 rounded-xl shadow-2xl text-xs font-extrabold">
+  <div id="appToast" class="fixed bottom-20 right-4 z-50 hidden primary-btn px-4 py-2 rounded-xl shadow-2xl text-xs font-extrabold">
     <span id="appToastMsg">Updated</span>
   </div>
 
-  <!-- LOCATION DATA & APPEARANCE -->
+  <!-- INDIA STATES, DISTRICTS, TOWNS, MANDALS & GRAMALU + FREE WEB AUDIO SOUND -->
   <script>
-    const AP_DISTRICTS_MAP = {
+    const INDIA_COMPLETE_GEO = {
       "Andhra Pradesh": {
-        "Alluri Sitharama Raju": ["Paderu Town", "Araku Valley", "Chintapalli", "Rampachodavaram"],
-        "Guntur": ["Tenali", "Guntur City", "Mangalagiri", "Ponnur"],
-        "Krishna": ["Machilipatnam", "Gudivada", "Penamaluru", "Avanigadda"],
-        "NTR": ["Vijayawada", "Nandigama", "Jaggayyapeta", "Mylavaram"],
-        "Visakhapatnam": ["Visakhapatnam", "Gajuwaka", "Bheemili"],
-        "East Godavari": ["Rajahmundry", "Kovvur", "Nidadavole"],
-        "West Godavari": ["Bhimavaram", "Tadepalligudem", "Palakollu"],
-        "Tirupati": ["Tirupati", "Srikalahasti", "Sullurpeta"]
+        "Alluri Sitharama Raju": ["Paderu Town", "Araku Valley Mandal", "Chintapalli Gramam", "Rampachodavaram Town", "Hukumpeta Gramam"],
+        "Anakapalli": ["Anakapalli Town", "Narsipatnam Town", "Yelamanchili Mandal", "Payakaraopeta Gramam"],
+        "Ananthapuramu": ["Ananthapuramu City", "Guntakal Town", "Tadipatri Town", "Rayadurg Gramam"],
+        "Annamayya": ["Rayachoti Town", "Madanapalle Town", "Rajampet Town", "Tamballapalle Gramam"],
+        "Bapatla": ["Bapatla Town", "Chirala Town", "Repalle Mandal", "Addanki Gramam"],
+        "Chittoor": ["Chittoor City", "Palamaner Town", "Nagari Town", "Kuppam Gramam"],
+        "Dr. B.R. Ambedkar Konaseema": ["Amalapuram Town", "Razole Mandal", "Kothapeta Town", "Mummidivaram Gramam"],
+        "East Godavari": ["Rajahmundry City", "Kovvur Town", "Nidadavole Town", "Gokavaram Gramam"],
+        "Eluru": ["Eluru City", "Nuzvid Town", "Jangareddygudem Town", "Kaikalur Gramam"],
+        "Guntur": ["Tenali Town", "Guntur City", "Mangalagiri Town", "Ponnur Mandal", "Angalakuduru Gramam"],
+        "Kakinada": ["Kakinada City", "Peddapuram Town", "Tuni Town", "Pithapuram Gramam"],
+        "Krishna": ["Machilipatnam Town", "Gudivada Town", "Penamaluru Mandal", "Chodavaram Gramam", "Avanigadda Gramam"],
+        "Kurnool": ["Kurnool City", "Adoni Town", "Yemmiganur Town", "Pattikonda Gramam"],
+        "Nandyal": ["Nandyal Town", "Allagadda Town", "Dhone Town", "Atmakur Gramam"],
+        "NTR": ["Vijayawada City", "Nandigama Town", "Jaggayyapeta Town", "Mylavaram Gramam"],
+        "Palnadu": ["Narasaraopet Town", "Gurazala Town", "Macherla Town", "Vinukonda Gramam"],
+        "Parvathipuram Manyam": ["Parvathipuram Town", "Palakonda Town", "Salur Town", "Kurupam Gramam"],
+        "Prakasam": ["Ongole City", "Markapur Town", "Kandukur Town", "Giddalur Gramam"],
+        "Sri Potti Sriramulu Nellore": ["Nellore City", "Kavali Town", "Gudur Town", "Atmakur Gramam"],
+        "Sri Sathya Sai": ["Puttaparthi Town", "Hindupur Town", "Dharmavaram Town", "Kadiri Gramam"],
+        "Srikakulam": ["Srikakulam City", "Palasa Town", "Tekkali Mandal", "Amadalavalasa Gramam"],
+        "Tirupati": ["Tirupati City", "Srikalahasti Town", "Sullurpeta Town", "Venkatagiri Gramam"],
+        "Visakhapatnam": ["Visakhapatnam City", "Gajuwaka Town", "Bheemili Mandal", "Anandapuram Gramam"],
+        "Vizianagaram": ["Vizianagaram City", "Bobbili Town", "Cheepurupalli Mandal", "Gajapathinagaram Gramam"],
+        "West Godavari": ["Bhimavaram Town", "Tadepalligudem Town", "Palakollu Town", "Narsapuram Gramam"],
+        "YSR Kadapa": ["Kadapa City", "Proddatur Town", "Jammalamadugu Town", "Pulivendula Gramam"]
       },
       "Telangana": {
-        "Hyderabad": ["Hyderabad", "Secunderabad", "Gachibowli", "Kukatpally"],
-        "Warangal": ["Warangal", "Hanamkonda", "Kazipet"]
-      }
+        "Hyderabad": ["Hyderabad City", "Secunderabad Town", "Ameerpet", "Kukatpally"],
+        "Rangareddy": ["Shamshabad", "Ibrahimpatnam Town", "Chevella Gramam"],
+        "Warangal": ["Warangal City", "Narsampet Town", "Wardhannapet Gramam"],
+        "Karimnagar": ["Karimnagar City", "Huzurabad Town", "Jammikunta Gramam"],
+        "Nizamabad": ["Nizamabad City", "Bodhan Town", "Armoor Gramam"],
+        "Khammam": ["Khammam City", "Sathupalli Town", "Madhira Gramam"]
+      },
+      "Karnataka": {
+        "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"],
+        "Mysuru": ["Mysuru City", "Nanjangud Town", "Hunsur Gramam"],
+        "Dakshina Kannada": ["Mangaluru City", "Puttur Town", "Moodbidri Gramam"]
+      },
+      "Tamil Nadu": {
+        "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"],
+        "Coimbatore": ["Coimbatore City", "Pollachi Town", "Mettupalayam Gramam"],
+        "Madurai": ["Madurai City", "Melur Town", "Usilampatti Gramam"]
+      },
+      "Maharashtra": {
+        "Mumbai City": ["Mumbai City", "Colaba", "Dadar"],
+        "Pune": ["Pune City", "Baramati Town", "Junnar Gramam"]
+      },
+      "Kerala": {
+        "Ernakulam": ["Kochi City", "Aluva Town", "Perumbavoor Gramam"],
+        "Thiruvananthapuram": ["Thiruvananthapuram City", "Varkala Town"]
+      },
+      "Gujarat": { "Ahmedabad": ["Ahmedabad City", "Sanand Town"], "Surat": ["Surat City", "Bardoli Town"] },
+      "Rajasthan": { "Jaipur": ["Jaipur City", "Amber", "Chomu Town"], "Jodhpur": ["Jodhpur City", "Phalodi Town"] },
+      "Uttar Pradesh": { "Lucknow": ["Lucknow City", "Malihabad Mandal"], "Varanasi": ["Varanasi City", "Ramnagar Town"] },
+      "West Bengal": { "Kolkata": ["Kolkata City", "Salt Lake", "Howrah"], "Darjeeling": ["Darjeeling Town", "Siliguri City"] },
+      "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka"] }
     };
 
     function bindGeo(stId, dtId, twId) {
       const stEl = document.getElementById(stId);
-      stEl.innerHTML = Object.keys(AP_DISTRICTS_MAP).map(s => `<option value="${s}">${s}</option>`).join('');
+      stEl.innerHTML = Object.keys(INDIA_COMPLETE_GEO).map(s => `<option value="${s}">${s}</option>`).join('');
       const upDt = () => {
-        const dMap = AP_DISTRICTS_MAP[stEl.value] || {};
+        const dMap = INDIA_COMPLETE_GEO[stEl.value] || {};
         const dtEl = document.getElementById(dtId);
         dtEl.innerHTML = Object.keys(dMap).map(d => `<option value="${d}">${d}</option>`).join('');
         upTw();
       };
       const upTw = () => {
-        const dMap = AP_DISTRICTS_MAP[stEl.value] || {};
+        const dMap = INDIA_COMPLETE_GEO[stEl.value] || {};
         const towns = dMap[document.getElementById(dtId).value] || [];
         document.getElementById(twId).innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
       };
@@ -490,30 +545,51 @@
     window.cascadeRegTowns = gReg.upTw;
 
     const gFc = bindGeo('fcState', 'fcDistrict', 'fcTown');
-    window.cascadeFcDistricts = gFc.upDt;
-    window.cascadeFcTowns = gFc.upTw;
+    window.cascadeFcDistricts = () => { gFc.upDt(); if (window.renderAvailableCrewList) window.renderAvailableCrewList(); };
+    window.cascadeFcTowns = () => { gFc.upTw(); if (window.renderAvailableCrewList) window.renderAvailableCrewList(); };
 
-    const palettes = ['purple', 'gold', 'emerald', 'blue'];
-    const paletteLabels = { purple: 'Purple', gold: 'Gold', emerald: 'Green', blue: 'Blue' };
-    let curPalette = localStorage.getItem('ch_ui_pal') || 'purple';
+    // Free Web Audio Notification Sounds (No external audio file needed)
+    window.playFreeNotificationTone = function(toneType = 'chime') {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
 
-    function applyPalette() {
-      document.body.classList.remove('palette-gold', 'palette-emerald', 'palette-blue');
-      if (curPalette !== 'purple') document.body.classList.add('palette-' + curPalette);
-      document.getElementById('themeBadgeTxt').textContent = paletteLabels[curPalette] || 'Purple';
-    }
-    window.cycleAppearanceMode = function() {
-      curPalette = palettes[(palettes.indexOf(curPalette) + 1) % palettes.length];
-      localStorage.setItem('ch_ui_pal', curPalette);
-      applyPalette();
+        const freqs = { chime: 660, bell: 880, pulse: 520, beep: 740 };
+        osc.type = toneType === 'pulse' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freqs[toneType] || 660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
     };
-    applyPalette();
+
+    const colorList = ['purple', 'gold', 'emerald', 'blue', 'rose'];
+    const colorNames = { purple: 'Purple', gold: 'Gold', emerald: 'Green', blue: 'Blue', rose: 'Rose' };
+    let selectedColor = localStorage.getItem('ch_app_color') || 'purple';
+
+    window.setAppColor = function(col) {
+      selectedColor = col;
+      localStorage.setItem('ch_app_color', col);
+      colorList.forEach(c => document.body.classList.remove('palette-' + c));
+      if (col !== 'purple') document.body.classList.add('palette-' + col);
+      document.getElementById('colorModeLabel').textContent = colorNames[col] || 'Purple';
+    };
+    window.cycleAppColor = function() {
+      const next = colorList[(colorList.indexOf(selectedColor) + 1) % colorList.length];
+      setAppColor(next);
+    };
+    setAppColor(selectedColor);
   </script>
 
-  <!-- APP LOGIC & FIREBASE SYNC -->
+  <!-- APP LOGIC + AUTO-DELETE COMPLETED BOOKINGS + 24H & 4H REMINDERS + GIVE ON RENT -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDzXwPk2ngmzkQnfNdDJGWOssbuHtg11XQ",
@@ -530,53 +606,103 @@
     const db = getDatabase(app);
 
     const EQUIPMENT_ITEMS = [
-      { id: 'fx3', name: 'Sony FX3 Cinema Camera', category: 'Cameras', rate: 2500, rating: '4.9', rentals: '12 rentals', owner: 'Krishna Studios', spec1: 'Full-Frame Sensor', spec2: '4K 120fps', spec3: 'Cinema Gate', img: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=70' },
-      { id: 'r6', name: 'Canon EOS R6 Mirrorless', category: 'Cameras', rate: 1800, rating: '4.8', rentals: '16 rentals', owner: 'Memories Book Studio', spec1: '20MP Full-Frame', spec2: 'IBIS Stabilization', spec3: 'Dual Card Slot', img: 'https://images.unsplash.com/photo-1510127034890-8c29f16e5736?auto=format&fit=crop&w=800&q=70' },
-      { id: 'bm6k', name: 'Blackmagic 6K Cinema Camera', category: 'Cameras', rate: 3000, rating: '4.7', rentals: '9 rentals', owner: 'Vision Gear Hub', spec1: '6K Super35 HDR', spec2: 'BRAW Recording', spec3: 'XLR Mini Inputs', img: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=800&q=70' },
-      { id: 'rf2470', name: 'Canon RF 24-70mm f/2.8L', category: 'Lenses', rate: 1200, rating: '4.9', rentals: '20 rentals', owner: 'Krishna Studios', spec1: 'Constant f/2.8', spec2: 'Nano USM', spec3: 'Weather Sealed', img: 'https://images.unsplash.com/photo-1617005082133-548c4dd27f35?auto=format&fit=crop&w=800&q=70' },
-      { id: 'ad600', name: 'Godox AD600 Pro II Strobe', category: 'Lights', rate: 1100, rating: '4.8', rentals: '14 rentals', owner: 'FlashPoint Rentals', spec1: '600Ws Power', spec2: 'HSS & TTL', spec3: 'Color TFT Display', img: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=800&q=70' },
-      { id: 'gimbal', name: 'DJI RS 4 Pro Gimbal', category: 'Accessories', rate: 900, rating: '4.9', rentals: '11 rentals', owner: 'Krishna Studios', spec1: 'Carbon Fiber Arms', spec2: 'Auto Axis Lock', spec3: '4.5kg Payload', img: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=70' }
+      { id: 'fx3', name: 'Sony FX3 Cinema Camera', category: 'Cameras', rate: 2500, img: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=70' },
+      { id: 'r6', name: 'Canon EOS R6 Mirrorless', category: 'Cameras', rate: 1800, img: 'https://images.unsplash.com/photo-1510127034890-8c29f16e5736?auto=format&fit=crop&w=800&q=70' },
+      { id: 'rf2470', name: 'Canon RF 24-70mm f/2.8L', category: 'Lenses', rate: 1200, img: 'https://images.unsplash.com/photo-1617005082133-548c4dd27f35?auto=format&fit=crop&w=800&q=70' },
+      { id: 'ad600', name: 'Godox AD600 Pro II Strobe', category: 'Lights', rate: 1100, img: 'https://images.unsplash.com/photo-1542038784456-1ea8e935640e?auto=format&fit=crop&w=800&q=70' },
+      { id: 'gimbal', name: 'DJI RS 4 Pro Gimbal', category: 'Accessories', rate: 900, img: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=70' }
     ];
 
-    const DEFAULT_CREW_SEED = [
-      { id: 'c1', name: 'Ramesh Kumar', role: 'Freelancers', town: 'Paderu Town', district: 'Alluri Sitharama Raju', state: 'Andhra Pradesh', rating: '4.9', jobs: '28 jobs', available: true, phone: '9876543210' },
-      { id: 'c2', name: 'Suresh Lighting', role: 'Lighting Boys', town: 'Tenali', district: 'Guntur', state: 'Andhra Pradesh', rating: '4.8', jobs: '35 jobs', available: true, phone: '9876543211' },
-      { id: 'c3', name: 'Kiran Helper', role: 'Helpers', town: 'Vijayawada', district: 'NTR', state: 'Andhra Pradesh', rating: '4.7', jobs: '19 jobs', available: true, phone: '9876543212' }
+    const SEED_AVAILABLE_CREW = [
+      { id: 'c1', name: 'Ramesh Kumar', role: 'Freelancers', town: 'Tenali Town', district: 'Guntur', state: 'Andhra Pradesh', available: true, phone: '9876543210' },
+      { id: 'c2', name: 'Suresh Lighting', role: 'Lighting Boys', town: 'Tenali Town', district: 'Guntur', state: 'Andhra Pradesh', available: true, phone: '9876543211' },
+      { id: 'c3', name: 'Kiran Helper', role: 'Helpers', town: 'Vijayawada City', district: 'NTR', state: 'Andhra Pradesh', available: true, phone: '9876543212' }
     ];
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_pro_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_v8_user')) || null;
     let dbUsers = [];
     let selectedGear = EQUIPMENT_ITEMS[0];
     let activeRentalTab = 'Cameras';
-    let rentalsSubTab = 'active';
-    let wishlistIds = JSON.parse(localStorage.getItem('ch_wishlist') || '["fx3"]');
-    let userBookings = JSON.parse(localStorage.getItem('ch_my_bookings') || '[]');
-    let adminRows = JSON.parse(localStorage.getItem('ch_admin_rows') || 'null') || [
-      { id: 'm1', name: 'Suresh Kumar', phone: '+91 98765 43210', status: 'Verified', blocked: false },
-      { id: 'm2', name: 'Ravi Teja', phone: '+91 98765 43211', status: 'Blocked', blocked: true },
-      { id: 'm3', name: 'Anil Kumar', phone: '+91 98765 43212', status: 'Verified', blocked: false }
-    ];
+    let soundPref = localStorage.getItem('ch_sound_tone') || 'chime';
 
-    if (!userBookings.length) {
-      userBookings = [
-        { id: 'bk1', title: 'Sony FX3 Cinema Camera', dates: '04/12/2026 - 06/12/2026', total: '₹7,500', status: 'Confirmed', type: 'active', img: EQUIPMENT_ITEMS[0].img },
-        { id: 'bk2', title: 'Godox AD600 Pro II Strobe', dates: '10/12/2026 - 12/12/2026', total: '₹3,300', status: 'Pending Approval', type: 'active', img: EQUIPMENT_ITEMS[4].img }
-      ];
-      localStorage.setItem('ch_my_bookings', JSON.stringify(userBookings));
+    // Bookings with ISO date so past/completed dates auto-delete automatically
+    function getFutureDateIso(daysAhead) {
+      const d = new Date(Date.now() + daysAhead * 86400000);
+      return d.toISOString().split('T')[0];
     }
 
-    onValue(ref(db, 'users'), (snap) => {
-      const val = snap.val();
-      dbUsers = val ? Object.values(val).reverse() : [];
-      if (!document.getElementById('screenFindCrew').classList.contains('hidden')) renderCrewResults();
-    });
+    let bookingsList = JSON.parse(localStorage.getItem('ch_v8_bookings') || 'null') || [
+      { id: 'bk_1', title: 'Sony FX3 Cinema Camera', eventDate: getFutureDateIso(1), total: '₹7,500', img: EQUIPMENT_ITEMS[0].img },
+      { id: 'bk_2', title: 'Godox AD600 Pro II Strobe', eventDate: getFutureDateIso(3), total: '₹3,300', img: EQUIPMENT_ITEMS[3].img }
+    ];
+
+    let givenRentalsList = JSON.parse(localStorage.getItem('ch_v8_give_rent') || '[]');
+    let sentRequestsCount = Number(localStorage.getItem('ch_v8_req_count') || '0');
+
+    function purgeCompletedBookings() {
+      const todayIso = new Date().toISOString().split('T')[0];
+      const beforeLen = bookingsList.length;
+      bookingsList = bookingsList.filter(b => !b.eventDate || b.eventDate >= todayIso);
+      if (bookingsList.length !== beforeLen) {
+        localStorage.setItem('ch_v8_bookings', JSON.stringify(bookingsList));
+      }
+    }
+
+    function render24hAnd4hReminders() {
+      purgeCompletedBookings();
+      const box = document.getElementById('reminderAlertsContainer');
+      const nowMs = Date.now();
+      const alerts = [];
+
+      bookingsList.forEach(b => {
+        if (!b.eventDate) return;
+        const targetMs = new Date(b.eventDate + 'T09:00:00').getTime();
+        const hoursLeft = (targetMs - nowMs) / (1000 * 60 * 60);
+        if (hoursLeft > 0 && hoursLeft <= 4) {
+          alerts.push(`⏰ 4 Hours Before Event: <strong>${b.title}</strong> on <strong>${b.eventDate}</strong>!`);
+        } else if (hoursLeft > 4 && hoursLeft <= 24) {
+          alerts.push(`🔔 24 Hours Before Event: <strong>${b.title}</strong> is scheduled for <strong>${b.eventDate}</strong>.`);
+        }
+      });
+
+      if (!alerts.length && bookingsList.length > 0) {
+        alerts.push(`📅 Upcoming Highlighted Booking: <strong>${bookingsList[0].title}</strong> on <strong>${bookingsList[0].eventDate}</strong> (24h & 4h reminders active).`);
+      }
+
+      box.innerHTML = alerts.map(a =>
+        `<div class="elevated-box rounded-2xl px-3.5 py-2 text-[11px] font-bold flex items-center justify-between"><span>${a}</span></div>`
+      ).join('');
+    }
+
+    function refreshHomePanels() {
+      purgeCompletedBookings();
+      document.getElementById('homeDashBookingsCount').textContent = bookingsList.length;
+      document.getElementById('homeDashRequestsCount').textContent = sentRequestsCount;
+      document.getElementById('homeDashDatesCount').textContent = bookingsList.length;
+
+      const chips = document.getElementById('homeBookedDatesChips');
+      chips.innerHTML = bookingsList.length
+        ? bookingsList.map(b => `<span class="px-2.5 py-1 rounded-full primary-btn font-extrabold">${b.eventDate} • ${b.title}</span>`).join('')
+        : `<span class="sub-text">No active booked dates.</span>`;
+
+      render24hAnd4hReminders();
+    }
 
     function showToast(msg) {
+      window.playFreeNotificationTone(soundPref);
       const t = document.getElementById('appToast');
       document.getElementById('appToastMsg').textContent = msg;
       t.classList.remove('hidden');
       setTimeout(() => t.classList.add('hidden'), 2200);
     }
+
+    onValue(ref(db, 'users'), (snap) => {
+      const val = snap.val();
+      dbUsers = val ? Object.values(val).reverse() : [];
+      if (!document.getElementById('screenFindCrew').classList.contains('hidden')) {
+        renderAvailableCrewList();
+      }
+    });
 
     window.switchAuthMode = function(mode) {
       const isReg = mode === 'register';
@@ -600,7 +726,7 @@
 
       const found = dbUsers.find(u => (u.phone || '').replace(/[^0-9]/g, '') === ph);
       if (found && found.pin && found.pin !== pin) {
-        errBox.textContent = 'Wrong PIN! Please enter the correct 4-digit PIN.';
+        errBox.textContent = 'Wrong PIN!';
         errBox.classList.remove('hidden');
         return;
       }
@@ -613,11 +739,11 @@
         pin: pin,
         role: 'Freelancers',
         state: 'Andhra Pradesh',
-        district: 'Alluri Sitharama Raju',
-        town: 'Paderu Town',
-        gear: 'Sony FX3, Canon EOS R5'
+        district: 'Guntur',
+        town: 'Tenali Town',
+        photoUrl: 'https://ui-avatars.com/api/?name=Krishna+Uddanti&background=9333ea&color=fff&bold=true'
       };
-      localStorage.setItem('ch_pro_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v8_user', JSON.stringify(currentUser));
       enterMainWorkspace();
     };
 
@@ -625,13 +751,12 @@
       e.preventDefault();
       const ph = document.getElementById('regPhoneNum').value.replace(/[^0-9]/g, '');
       const pin = document.getElementById('regPinCode').value.trim();
-      if (!/^[0-9]{4}$/.test(pin)) {
-        alert('4-digit PIN is required.');
-        return;
-      }
+      if (!/^[0-9]{4}$/.test(pin)) { alert('4-digit PIN is required.'); return; }
+
+      const nameVal = document.getElementById('regFullName').value.trim() || 'Krishna Uddanti';
       const userObj = {
         id: 'u_' + Date.now(),
-        name: document.getElementById('regFullName').value.trim() || 'Krishna Uddanti',
+        name: nameVal,
         phone: ph,
         pin: pin,
         role: document.getElementById('regUserRole').value,
@@ -639,13 +764,14 @@
         district: document.getElementById('regDistrictSel').value,
         town: document.getElementById('regTownSel').value,
         gear: document.getElementById('regGearTxt').value.trim() || 'Sony FX3',
-        available: true
+        available: true,
+        photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nameVal)}&background=9333ea&color=fff&bold=true`
       };
       currentUser = userObj;
-      localStorage.setItem('ch_pro_user', JSON.stringify(userObj));
+      localStorage.setItem('ch_v8_user', JSON.stringify(userObj));
       await set(ref(db, 'users/' + userObj.id), userObj);
       enterMainWorkspace();
-      showToast('Account Created!');
+      showToast('Registered!');
     };
 
     function enterMainWorkspace() {
@@ -656,25 +782,26 @@
       }
       document.getElementById('authGateScreen').classList.add('hidden');
       document.getElementById('mainAppContainer').classList.remove('hidden');
-      document.getElementById('crewDateInput').value = '2026-12-04';
-      syncCrewDateLabel();
+      document.getElementById('notifSoundChoice').value = soundPref;
+      refreshHomePanels();
       navigateScreen('screenHome');
     }
 
     window.logoutCurrentSession = function() {
       currentUser = null;
-      localStorage.removeItem('ch_pro_user');
+      localStorage.removeItem('ch_v8_user');
       document.getElementById('loginPinInput').value = '';
       enterMainWorkspace();
     };
 
-    const ALL_SCREENS = [
-      'screenHome', 'screenFindCrew', 'screenEquipmentRental', 'screenEquipmentDetails',
-      'screenConfirmBooking', 'screenMyRentals', 'screenAdminPanel', 'screenMyProfile'
+    const SCREENS = [
+      'screenHome', 'screenFindCrew', 'screenEquipmentRental',
+      'screenEquipmentDetails', 'screenConfirmBooking', 'screenMyRentals', 'screenMyProfile'
     ];
 
-    window.navigateScreen = function(targetId) {
-      ALL_SCREENS.forEach(id => document.getElementById(id).classList.toggle('hidden', id !== targetId));
+    window.navigateScreen = function(screenId) {
+      refreshHomePanels();
+      SCREENS.forEach(id => document.getElementById(id).classList.toggle('hidden', id !== screenId));
 
       const navMap = {
         screenHome: 'bnavHome',
@@ -682,330 +809,222 @@
         screenMyRentals: 'bnavBookings',
         screenMyProfile: 'bnavProfile'
       };
-      ['bnavHome', 'bnavSearch', 'bnavBookings', 'bnavProfile'].forEach(btnId => {
-        const el = document.getElementById(btnId);
-        el.classList.toggle('text-purple-400', navMap[targetId] === btnId);
-        el.classList.toggle('sub-text', navMap[targetId] !== btnId);
+      ['bnavHome', 'bnavSearch', 'bnavBookings', 'bnavProfile'].forEach(bid => {
+        const el = document.getElementById(bid);
+        el.classList.toggle('accent-text', navMap[screenId] === bid);
+        el.classList.toggle('sub-text', navMap[screenId] !== bid);
       });
 
-      if (targetId === 'screenFindCrew') renderCrewResults();
-      if (targetId === 'screenEquipmentRental') renderEquipmentCatalog();
-      if (targetId === 'screenEquipmentDetails') renderEquipmentDetails();
-      if (targetId === 'screenConfirmBooking') renderConfirmBooking();
-      if (targetId === 'screenMyRentals') renderMyRentals();
-      if (targetId === 'screenAdminPanel') renderAdminPanel();
-      if (targetId === 'screenMyProfile') renderProfileScreen();
+      if (screenId === 'screenFindCrew') renderAvailableCrewList();
+      if (screenId === 'screenEquipmentRental') renderEquipmentCatalog();
+      if (screenId === 'screenEquipmentDetails') renderEquipmentDetails();
+      if (screenId === 'screenConfirmBooking') renderConfirmBooking();
+      if (screenId === 'screenMyRentals') renderBookingsAndRentals();
+      if (screenId === 'screenMyProfile') renderProfileView();
     };
 
-    window.openCrewDatePicker = function() {
-      const inp = document.getElementById('crewDateInput');
-      try { if (typeof inp.showPicker === 'function') inp.showPicker(); } catch (e) {}
-      inp.click();
+    window.focusTownSelector = function() {
+      document.getElementById('fcCustomPlace').focus();
     };
 
-    window.syncCrewDateLabel = function() {
-      const town = document.getElementById('fcTown').value || 'Paderu Town';
-      const dt = document.getElementById('crewDateInput').value || '2026-12-04';
-      document.getElementById('crewStripLocation').textContent = town;
-      document.getElementById('crewStripDate').textContent = dt;
-    };
-
-    window.renderCrewResults = function() {
+    // ONLY AVAILABLE CHARACTERS SHOWN + CHANGE TOWN SUPPORT
+    window.renderAvailableCrewList = function() {
       const cat = document.getElementById('fcCategory').value;
-      const town = document.getElementById('fcTown').value;
-      const dist = document.getElementById('fcDistrict').value;
-      const merged = [...dbUsers.filter(u => u.role === cat), ...DEFAULT_CREW_SEED.filter(c => c.role === cat)];
-      const listEl = document.getElementById('crewResultsList');
-      document.getElementById('availableCrewCount').textContent = merged.length;
+      const townSel = document.getElementById('fcTown').value;
+      const customTown = (document.getElementById('fcCustomPlace').value || '').trim().toLowerCase();
+      const evDate = document.getElementById('fcEventDate').value;
 
-      listEl.innerHTML = merged.map(item => `
-        <div class="app-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(item.name)}&background=2e1065&color=c084fc&bold=true" class="w-11 h-11 rounded-full object-cover border border-purple-500/40">
-            <div>
-              <div class="text-xs font-extrabold">${item.name}</div>
-              <div class="text-[11px] sub-text">${item.role} • ★ ${item.rating || '4.8'} (${item.jobs || '15 jobs'})</div>
-              <div class="text-[10px] sub-text"><i class="fa-solid fa-location-dot text-purple-400 mr-1"></i>${item.town || town}, ${item.district || dist}</div>
-            </div>
+      const activeTownLabel = customTown ? document.getElementById('fcCustomPlace').value.trim() : townSel;
+      document.getElementById('crewStripLocation').textContent = activeTownLabel;
+      document.getElementById('crewStripDate').textContent = evDate || 'Any Date';
+
+      const combined = [...dbUsers, ...SEED_AVAILABLE_CREW].filter(u => {
+        if (u.available === false) return false; // ONLY AVAILABLE CHARACTERS
+        const roleOk = cat === 'ALL' || u.role === cat;
+        if (!roleOk) return false;
+        if (customTown) {
+          return (u.town || '').toLowerCase().includes(customTown) || (u.district || '').toLowerCase().includes(customTown);
+        }
+        return true;
+      });
+
+      document.getElementById('availableCrewCount').textContent = combined.length;
+      document.getElementById('crewResultsList').innerHTML = combined.map(u => `
+        <div class="app-card rounded-2xl p-3.5 flex items-center justify-between gap-3 booked-highlight">
+          <div>
+            <div class="text-xs font-extrabold">${u.name}</div>
+            <div class="text-[11px] sub-text">${u.role} • ${u.town || townSel}, ${u.district || ''}</div>
           </div>
-          <div class="flex flex-col items-end gap-1.5 shrink-0">
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[10px] font-extrabold">Available</span>
-            <button onclick="sendCrewRequest('${item.name}')" class="px-3 py-1.5 rounded-xl primary-btn text-[11px] font-extrabold">Send Request</button>
+          <div class="flex flex-col items-end gap-1.5">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold">Available</span>
+            <button onclick="sendRequestToCrew('${u.name}', '${evDate}')" class="px-3 py-1.5 rounded-xl primary-btn text-[11px] font-extrabold">Send Request</button>
           </div>
         </div>
       `).join('');
     };
 
-    window.sendCrewRequest = function(name) {
+    window.sendRequestToCrew = function(name, evDate) {
+      sentRequestsCount += 1;
+      localStorage.setItem('ch_v8_req_count', String(sentRequestsCount));
+      if (evDate) {
+        bookingsList.unshift({ id: 'req_' + Date.now(), title: `Crew: ${name}`, eventDate: evDate, total: 'Crew Request', img: EQUIPMENT_ITEMS[0].img });
+        localStorage.setItem('ch_v8_bookings', JSON.stringify(bookingsList));
+      }
+      refreshHomePanels();
       showToast(`Request sent to ${name}`);
     };
 
-    window.openEquipmentRental = function(cat) {
-      activeRentalTab = cat || 'Cameras';
+    window.openEquipmentRental = function(tab) {
+      activeRentalTab = tab || 'Cameras';
       navigateScreen('screenEquipmentRental');
     };
 
     window.setRentalTab = function(tab) {
       activeRentalTab = tab;
       ['Cameras', 'Lenses', 'Lights', 'Accessories'].forEach(t => {
-        const btn = document.getElementById('rtab' + t);
-        btn.className = (t === tab)
-          ? 'py-2 rounded-xl text-[11px] font-extrabold primary-btn flex flex-col items-center gap-1'
-          : 'py-2 rounded-xl text-[11px] font-bold elevated-box sub-text flex flex-col items-center gap-1';
+        const b = document.getElementById('rtab' + t);
+        b.className = (t === tab) ? 'py-2 rounded-xl text-[11px] font-extrabold primary-btn' : 'py-2 rounded-xl text-[11px] font-bold elevated-box sub-text';
       });
       renderEquipmentCatalog();
     };
 
-    window.toggleRentalSearchBar = function() {
-      document.getElementById('rentalSearchBox').classList.toggle('hidden');
-    };
-
     window.renderEquipmentCatalog = function() {
       const q = (document.getElementById('rentalSearchInput').value || '').toLowerCase().trim();
-      const filtered = EQUIPMENT_ITEMS.filter(eq => {
-        const catMatch = !q && activeRentalTab ? eq.category === activeRentalTab : true;
-        const textMatch = !q || eq.name.toLowerCase().includes(q) || eq.category.toLowerCase().includes(q);
-        return catMatch && textMatch;
-      });
-      const list = document.getElementById('equipmentCatalogList');
-      list.innerHTML = filtered.map(eq => `
-        <div onclick="openGearDetails('${eq.id}')" class="cursor-pointer app-card rounded-2xl p-3 flex items-center gap-3 hover:border-purple-500 transition">
-          <img src="${eq.img}" class="w-20 h-20 rounded-xl object-cover shrink-0">
-          <div class="flex-1 min-w-0">
-            <div class="text-sm font-extrabold truncate">${eq.name}</div>
-            <div class="text-[11px] sub-text">${eq.category} • ★ ${eq.rating} (${eq.rentals})</div>
-            <div class="flex items-center justify-between mt-2">
-              <span class="text-sm font-black text-purple-400">₹${eq.rate.toLocaleString('en-IN')}<span class="text-[11px] font-semibold sub-text">/Day</span></span>
-              <span class="px-3 py-1 rounded-xl primary-btn text-[11px] font-extrabold">Rent Now</span>
-            </div>
+      const list = EQUIPMENT_ITEMS.filter(eq => (q ? eq.name.toLowerCase().includes(q) : eq.category === activeRentalTab));
+      document.getElementById('equipmentCatalogList').innerHTML = list.map(eq => `
+        <div onclick="openEquipmentDetails('${eq.id}')" class="cursor-pointer app-card rounded-2xl p-3 flex items-center gap-3">
+          <img src="${eq.img}" class="w-16 h-16 rounded-xl object-cover">
+          <div class="flex-1">
+            <div class="text-sm font-extrabold">${eq.name}</div>
+            <div class="text-xs font-black accent-text mt-1">₹${eq.rate.toLocaleString('en-IN')}/Day</div>
           </div>
+          <span class="px-3 py-1 rounded-xl primary-btn text-[11px] font-extrabold">Rent Now</span>
         </div>
       `).join('');
     };
 
-    window.openGearDetails = function(id) {
+    window.openEquipmentDetails = function(id) {
       selectedGear = EQUIPMENT_ITEMS.find(x => x.id === id) || EQUIPMENT_ITEMS[0];
       navigateScreen('screenEquipmentDetails');
     };
 
     window.renderEquipmentDetails = function() {
-      const eq = selectedGear;
-      const wished = wishlistIds.includes(eq.id);
       document.getElementById('equipmentDetailContent').innerHTML = `
-        <div class="app-card rounded-3xl overflow-hidden">
-          <img src="${eq.img}" class="w-full h-52 object-cover">
-          <div class="p-4 space-y-3 text-xs">
+        <div class="app-card rounded-3xl overflow-hidden text-xs">
+          <img src="${selectedGear.img}" class="w-full h-48 object-cover">
+          <div class="p-4 space-y-3">
             <div class="flex items-center justify-between">
-              <h3 class="text-base font-black">${eq.name}</h3>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold">Available</span>
+              <h3 class="text-base font-black">${selectedGear.name}</h3>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-extrabold">Available</span>
             </div>
-            <div class="sub-text">★ ${eq.rating} (${eq.rentals})</div>
-            <div class="text-lg font-black text-purple-400">₹${eq.rate.toLocaleString('en-IN')}<span class="text-xs font-semibold sub-text">/Day</span></div>
-
-            <div class="elevated-box rounded-2xl p-3 space-y-1">
-              <div class="font-extrabold mb-1">Specifications</div>
-              <p class="text-emerald-400"><i class="fa-solid fa-check mr-1.5"></i>${eq.spec1}</p>
-              <p class="text-emerald-400"><i class="fa-solid fa-check mr-1.5"></i>${eq.spec2}</p>
-              <p class="text-emerald-400"><i class="fa-solid fa-check mr-1.5"></i>${eq.spec3}</p>
-            </div>
-
-            <div class="elevated-box rounded-2xl p-3 flex items-center justify-between">
-              <div>
-                <div class="font-extrabold">Owner: ${eq.owner}</div>
-                <div class="text-[11px] text-emerald-400"><i class="fa-solid fa-shield-check mr-1"></i>Verified Owner</div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5 pt-1">
-              <button onclick="toggleGearWishlist('${eq.id}')" class="py-3 rounded-2xl elevated-box font-extrabold">
-                <i class="${wished ? 'fa-solid text-red-400' : 'fa-regular'} fa-heart mr-1"></i>${wished ? 'Saved' : 'Add to Wishlist'}
-              </button>
-              <button onclick="navigateScreen('screenConfirmBooking')" class="py-3 rounded-2xl primary-btn font-extrabold">
-                Rent Now
-              </button>
-            </div>
+            <div class="text-base font-black accent-text">₹${selectedGear.rate.toLocaleString('en-IN')}/Day</div>
+            <button onclick="navigateScreen('screenConfirmBooking')" class="w-full py-3 rounded-2xl primary-btn font-extrabold text-sm">Rent Now</button>
           </div>
         </div>
       `;
-    };
-
-    window.toggleGearWishlist = function(id) {
-      if (wishlistIds.includes(id)) wishlistIds = wishlistIds.filter(x => x !== id);
-      else wishlistIds.push(id);
-      localStorage.setItem('ch_wishlist', JSON.stringify(wishlistIds));
-      renderEquipmentDetails();
-      showToast('Wishlist Updated');
-    };
-
-    window.shareCurrentGear = function() {
-      showToast(`Shared ${selectedGear.name}`);
     };
 
     window.renderConfirmBooking = function() {
-      const eq = selectedGear;
-      const days = 3;
-      const rentalCharge = eq.rate * days;
-      const deposit = 15000;
-      const totalPay = rentalCharge + deposit;
-
+      const defaultDt = getFutureDateIso(1);
       document.getElementById('confirmBookingCard').innerHTML = `
-        <div class="app-card rounded-3xl p-4 flex items-center gap-3">
-          <img src="${eq.img}" class="w-16 h-16 rounded-2xl object-cover">
+        <div class="app-card rounded-3xl p-4 space-y-3">
+          <div class="text-sm font-black">${selectedGear.name}</div>
           <div>
-            <div class="text-sm font-black">${eq.name}</div>
-            <div class="text-xs font-extrabold text-purple-400">₹${eq.rate.toLocaleString('en-IN')}/Day</div>
+            <label class="block font-bold mb-1">Booking Date *</label>
+            <input id="cbEventDate" type="date" value="${defaultDt}" class="w-full app-input rounded-xl px-3 py-2 font-bold">
           </div>
+          <button onclick="saveConfirmedBooking()" class="w-full py-3 rounded-2xl primary-btn font-extrabold text-sm">Confirm Booking</button>
         </div>
-
-        <div class="app-card rounded-3xl p-4 space-y-2">
-          <div class="font-extrabold text-sm mb-1">Rental Date</div>
-          <div class="flex justify-between"><span class="sub-text">04/12/2026 - 06/12/2026</span><span class="font-bold text-purple-400">(${days} Days)</span></div>
-          <div class="pt-2 border-t border-slate-500/20 flex justify-between">
-            <span class="font-bold">Security Deposit</span>
-            <span class="font-extrabold">₹${deposit.toLocaleString('en-IN')} (Refundable)</span>
-          </div>
-        </div>
-
-        <div class="app-card rounded-3xl p-4 space-y-2">
-          <div class="font-extrabold text-sm mb-1">Rental Summary</div>
-          <div class="flex justify-between"><span class="sub-text">Rental Charges</span><span class="font-bold">₹${rentalCharge.toLocaleString('en-IN')}</span></div>
-          <div class="flex justify-between"><span class="sub-text">Security Deposit</span><span class="font-bold">₹${deposit.toLocaleString('en-IN')}</span></div>
-          <div class="pt-2 border-t border-slate-500/20 flex justify-between text-sm font-black">
-            <span>Total Payable</span>
-            <span class="text-purple-400">₹${totalPay.toLocaleString('en-IN')}</span>
-          </div>
-        </div>
-
-        <button onclick="finalizeEquipmentBooking('${eq.name}', ${totalPay})" class="w-full py-3.5 rounded-2xl primary-btn font-extrabold text-sm shadow-lg">
-          <i class="fa-solid fa-lock mr-1.5"></i>Proceed to Booking
-        </button>
       `;
     };
 
-    window.finalizeEquipmentBooking = function(title, totalPay) {
-      userBookings.unshift({
+    window.saveConfirmedBooking = function() {
+      const dt = document.getElementById('cbEventDate').value || getFutureDateIso(1);
+      bookingsList.unshift({
         id: 'bk_' + Date.now(),
-        title,
-        dates: '04/12/2026 - 06/12/2026',
-        total: '₹' + totalPay.toLocaleString('en-IN'),
-        status: 'Confirmed',
-        type: 'active',
+        title: selectedGear.name,
+        eventDate: dt,
+        total: '₹' + selectedGear.rate.toLocaleString('en-IN') + '/Day',
         img: selectedGear.img
       });
-      localStorage.setItem('ch_my_bookings', JSON.stringify(userBookings));
-      showToast('Booking Confirmed!');
+      localStorage.setItem('ch_v8_bookings', JSON.stringify(bookingsList));
+      refreshHomePanels();
+      showToast('Booking Added & Highlighted!');
       navigateScreen('screenMyRentals');
     };
 
-    window.setRentalsSubTab = function(sub) {
-      rentalsSubTab = sub;
-      document.getElementById('subTabActiveRentals').className = sub === 'active' ? 'py-2 rounded-xl text-xs font-extrabold primary-btn' : 'py-2 rounded-xl text-xs font-bold sub-text';
-      document.getElementById('subTabPastRentals').className = sub === 'past' ? 'py-2 rounded-xl text-xs font-extrabold primary-btn' : 'py-2 rounded-xl text-xs font-bold sub-text';
-      renderMyRentals();
+    // PANEL TO ENTER ITEMS YOU WANT TO GIVE ON RENT
+    window.addItemToGiveOnRent = function(e) {
+      e.preventDefault();
+      const itemName = document.getElementById('giveRentItemName').value.trim();
+      const rateVal = document.getElementById('giveRentRate').value.trim();
+      if (!itemName) return;
+      givenRentalsList.unshift({ id: 'gr_' + Date.now(), itemName, rateVal });
+      localStorage.setItem('ch_v8_give_rent', JSON.stringify(givenRentalsList));
+      document.getElementById('giveRentItemName').value = '';
+      document.getElementById('giveRentRate').value = '';
+      renderBookingsAndRentals();
+      showToast('Added to Give on Rent!');
     };
 
-    window.renderMyRentals = function() {
-      const items = userBookings.filter(b => rentalsSubTab === 'active' ? b.type === 'active' : b.type === 'past');
-      const list = document.getElementById('myRentalsList');
-      if (!items.length) {
-        list.innerHTML = `<div class="app-card rounded-2xl p-6 text-center text-xs sub-text">No ${rentalsSubTab} rentals found.</div>`;
-        return;
-      }
-      list.innerHTML = items.map(b => `
-        <div class="app-card rounded-3xl p-3.5 space-y-2.5 text-xs">
-          <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full bg-purple-600/25 text-purple-300 text-[10px] font-extrabold">${b.status}</span>
-            <span class="text-[11px] sub-text">${b.dates}</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <img src="${b.img}" class="w-12 h-12 rounded-xl object-cover">
-            <div>
-              <div class="text-sm font-extrabold">${b.title}</div>
-              <div class="text-xs font-bold text-purple-400">Total: ${b.total}</div>
+    window.renderBookingsAndRentals = function() {
+      purgeCompletedBookings();
+      const q = (document.getElementById('bookingsSearchBar').value || '').toLowerCase().trim();
+
+      // Render items user wants to give on rent
+      document.getElementById('myGivenRentalsList').innerHTML = givenRentalsList.length
+        ? givenRentalsList.map(g => `<div class="elevated-box rounded-xl px-3 py-2 flex justify-between"><span><strong>Giving on Rent:</strong> ${g.itemName}</span><span class="accent-text font-extrabold">${g.rateVal}</span></div>`).join('')
+        : `<div class="sub-text text-[11px]">No items listed to give on rent yet.</div>`;
+
+      // Render active highlighted bookings
+      const filtered = bookingsList.filter(b => !q || (b.title || '').toLowerCase().includes(q) || (b.eventDate || '').toLowerCase().includes(q));
+      document.getElementById('myRentalsList').innerHTML = filtered.length
+        ? filtered.map(b => `
+            <div class="app-card rounded-2xl p-3.5 flex items-center justify-between gap-3 booked-highlight text-xs">
+              <div class="flex items-center gap-3">
+                <img src="${b.img || EQUIPMENT_ITEMS[0].img}" class="w-12 h-12 rounded-xl object-cover">
+                <div>
+                  <div class="text-sm font-extrabold">${b.title}</div>
+                  <div class="accent-text font-bold">Booked Date: ${b.eventDate} • ${b.total}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full primary-btn text-[10px] font-extrabold">Booked</span>
             </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button onclick="openGearDetails(selectedGear.id)" class="py-2 rounded-xl primary-btn font-extrabold">View Details</button>
-            <button onclick="cancelBookingItem('${b.id}')" class="py-2 rounded-xl elevated-box font-bold">Cancel</button>
-          </div>
-        </div>
-      `).join('');
+          `).join('')
+        : `<div class="app-card rounded-2xl p-6 text-center text-xs sub-text">No active bookings. Completed bookings are auto-deleted.</div>`;
     };
 
-    window.cancelBookingItem = function(bid) {
-      userBookings = userBookings.map(b => b.id === bid ? { ...b, type: 'past', status: 'Cancelled' } : b);
-      localStorage.setItem('ch_my_bookings', JSON.stringify(userBookings));
-      renderMyRentals();
-      showToast('Booking Cancelled');
+    // PROFILE VIEW + CHANGE PICTURE + FREE SOUND & COLOR
+    window.renderProfileView = function() {
+      const u = currentUser || { name: 'Krishna Uddanti', town: 'Tenali Town', district: 'Guntur', state: 'Andhra Pradesh', photoUrl: 'https://ui-avatars.com/api/?name=Krishna+Uddanti&background=9333ea&color=fff&bold=true' };
+      document.getElementById('profilePicImg').src = u.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=9333ea&color=fff&bold=true';
+      document.getElementById('profileDisplayName').textContent = u.name;
+      document.getElementById('profileDisplayLoc').textContent = `${u.town || ''}, ${u.district || ''}, ${u.state || ''}`;
     };
 
-    window.renderAdminPanel = function() {
-      const list = document.getElementById('adminManageUsersList');
-      list.innerHTML = adminRows.map(r => `
-        <div class="app-card rounded-2xl p-3 flex items-center justify-between text-xs">
-          <div class="flex items-center gap-2.5">
-            <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(r.name)}&background=2e1065&color=c084fc&bold=true" class="w-9 h-9 rounded-full object-cover">
-            <div>
-              <div class="font-extrabold">${r.name}</div>
-              <div class="text-[11px] sub-text">${r.phone}</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded text-[10px] font-extrabold ${r.blocked ? 'bg-red-500/20 text-red-400' : 'bg-emerald-500/20 text-emerald-400'}">${r.blocked ? 'Blocked' : 'Verified'}</span>
-            <input type="checkbox" ${!r.blocked ? 'checked' : ''} onchange="toggleAdminRowBlock('${r.id}')" class="w-4 h-4 accent-purple-500 cursor-pointer">
-          </div>
-        </div>
-      `).join('');
+    window.changeProfilePictureFile = function(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (!currentUser) currentUser = { name: 'Krishna Uddanti' };
+        currentUser.photoUrl = ev.target.result;
+        localStorage.setItem('ch_v8_user', JSON.stringify(currentUser));
+        renderProfileView();
+        showToast('Profile Picture Updated!');
+      };
+      reader.readAsDataURL(file);
     };
 
-    window.toggleAdminRowBlock = function(id) {
-      adminRows = adminRows.map(r => r.id === id ? { ...r, blocked: !r.blocked, status: !r.blocked ? 'Blocked' : 'Verified' } : r);
-      localStorage.setItem('ch_admin_rows', JSON.stringify(adminRows));
-      renderAdminPanel();
-      showToast('User Status Updated');
+    window.toggleProfileSettingsBox = function() {
+      document.getElementById('profileSoundColorBox').classList.toggle('hidden');
     };
 
-    window.resetAdminDemoUsers = function() {
-      localStorage.removeItem('ch_admin_rows');
-      adminRows = [
-        { id: 'm1', name: 'Suresh Kumar', phone: '+91 98765 43210', status: 'Verified', blocked: false },
-        { id: 'm2', name: 'Ravi Teja', phone: '+91 98765 43211', status: 'Blocked', blocked: true },
-        { id: 'm3', name: 'Anil Kumar', phone: '+91 98765 43212', status: 'Verified', blocked: false }
-      ];
-      renderAdminPanel();
-    };
-
-    window.renderProfileScreen = function() {
-      const u = currentUser || { name: 'Krishna Uddanti', phone: '+91 98765 43210', town: 'Paderu Town', district: 'Alluri Sitharama Raju', state: 'Andhra Pradesh' };
-      document.getElementById('profileCardContainer').innerHTML = `
-        <div class="app-card rounded-3xl p-4 flex items-center gap-3.5">
-          <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=9333ea&color=fff&bold=true" class="w-14 h-14 rounded-full object-cover border-2 border-purple-400">
-          <div>
-            <h3 class="text-base font-black">${u.name}</h3>
-            <p class="text-xs sub-text"><i class="fa-solid fa-phone mr-1.5 text-purple-400"></i>${u.phone || '+91 98765 43210'}</p>
-            <p class="text-xs sub-text"><i class="fa-solid fa-location-dot mr-1.5 text-purple-400"></i>${u.town || 'Paderu Town'}, ${u.district || 'Alluri Sitharama Raju'}</p>
-          </div>
-        </div>
-
-        <div class="app-card rounded-3xl divide-y divide-slate-500/15 text-xs font-bold">
-          <button onclick="navigateScreen('screenMyRentals')" class="w-full p-3.5 flex items-center justify-between text-left">
-            <span><i class="fa-regular fa-calendar-check mr-2.5 text-purple-400"></i>My Bookings</span>
-            <i class="fa-solid fa-chevron-right sub-text text-[10px]"></i>
-          </button>
-          <button onclick="navigateScreen('screenEquipmentRental')" class="w-full p-3.5 flex items-center justify-between text-left">
-            <span><i class="fa-solid fa-camera mr-2.5 text-purple-400"></i>My Equipment Listings</span>
-            <i class="fa-solid fa-chevron-right sub-text text-[10px]"></i>
-          </button>
-          <button onclick="navigateScreen('screenAdminPanel')" class="w-full p-3.5 flex items-center justify-between text-left">
-            <span><i class="fa-solid fa-gear mr-2.5 text-purple-400"></i>Account & Admin Settings</span>
-            <i class="fa-solid fa-chevron-right sub-text text-[10px]"></i>
-          </button>
-          <button onclick="showToast('Support: support@clickhelper.app')" class="w-full p-3.5 flex items-center justify-between text-left">
-            <span><i class="fa-regular fa-circle-question mr-2.5 text-purple-400"></i>Help & Support</span>
-            <i class="fa-solid fa-chevron-right sub-text text-[10px]"></i>
-          </button>
-        </div>
-      `;
+    window.saveSoundPref = function() {
+      soundPref = document.getElementById('notifSoundChoice').value;
+      localStorage.setItem('ch_sound_tone', soundPref);
+      window.playFreeNotificationTone(soundPref);
+      showToast('Notification Sound Saved');
     };
 
     enterMainWorkspace();

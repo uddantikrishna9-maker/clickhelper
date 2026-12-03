@@ -16,29 +16,37 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700;800&display=swap');
     :root {
       --bg-main: #0b0f19;
-      --bg-card: rgba(17, 24, 39, 0.95);
+      --bg-card: rgba(17, 24, 39, 0.96);
       --bg-input: #050811;
-      --border-col: rgba(255, 255, 255, 0.1);
+      --border-col: rgba(255, 255, 255, 0.12);
       --text-main: #f8fafc;
       --text-sub: #94a3b8;
+      --accent-1: #f59e0b;
+      --accent-2: #ea580c;
+      --accent-ink: #0b0f19;
     }
     body.light-theme {
       --bg-main: #f1f5f9;
-      --bg-card: rgba(255, 255, 255, 0.97);
+      --bg-card: rgba(255, 255, 255, 0.98);
       --bg-input: #ffffff;
       --border-col: rgba(15, 23, 42, 0.14);
       --text-main: #0f172a;
       --text-sub: #475569;
     }
+    body.palette-emerald { --accent-1: #10b981; --accent-2: #059669; --accent-ink: #052e16; }
+    body.palette-blue { --accent-1: #3b82f6; --accent-2: #1d4ed8; --accent-ink: #ffffff; }
+    body.palette-violet { --accent-1: #a855f7; --accent-2: #7e22ce; --accent-ink: #ffffff; }
+
     body {
-      font-family: 'Inter', sans-serif;
+      font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
       background-color: var(--bg-main);
       color: var(--text-main);
       overscroll-behavior-y: contain;
       transition: background-color 0.25s ease, color 0.25s ease;
+      top: 0px !important;
     }
     .app-card {
       background: var(--bg-card);
@@ -51,183 +59,193 @@
       border: 1.5px solid var(--border-col) !important;
     }
     .app-input:focus {
-      border-color: #f59e0b !important;
+      border-color: var(--accent-1) !important;
       outline: none;
     }
     .sub-text { color: var(--text-sub); }
+    .accent-text { color: var(--accent-1); }
     .gradient-btn {
-      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-      color: #0b0f19 !important;
+      background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
+      color: var(--accent-ink) !important;
     }
     .gradient-btn:hover { filter: brightness(1.06); }
     .modal-backdrop {
       background: rgba(0, 0, 0, 0.85);
       backdrop-filter: blur(6px);
     }
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
-      50% { box-shadow: 0 0 18px 4px rgba(245, 158, 11, 0.25); }
-    }
-    .highlight-pulse { animation: pulseGlow 2.2s infinite; }
-
-    /* Hide Google Translate Top Banner cleanly */
     .goog-te-banner-frame.skiptranslate, .goog-te-gadget-icon { display: none !important; }
-    body { top: 0px !important; }
     .goog-te-gadget-simple {
       background-color: transparent !important;
       border: none !important;
       padding: 0 !important;
-      font-size: 12px !important;
+      font-size: 11px !important;
     }
-    .goog-te-gadget-simple span { color: #f59e0b !important; font-weight: 700 !important; }
+    .goog-te-gadget-simple span { font-weight: 700 !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- GLOBAL TOP UTILITY BAR: 100+ LANGUAGES + DAY/NIGHT THEME + INSTALL -->
+  <!-- TOP BAR: LIVE MOBILE DATE & TIME + LANGUAGE + THEME -->
   <div class="app-card border-b px-3 py-2 sticky top-0 z-50">
-    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <!-- World-wide 100+ Languages Switcher -->
-      <div class="flex items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 rounded-xl px-2.5 py-1">
-        <i class="fa-solid fa-globe text-amber-500 text-xs"></i>
-        <div id="google_translate_element"></div>
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- Live Device Date & Time -->
+      <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-500/10 text-[11px] sm:text-xs font-extrabold">
+        <i class="fa-regular fa-clock accent-text"></i>
+        <span id="liveDeviceDate">--/--/----</span>
+        <span class="opacity-40">|</span>
+        <span id="liveDeviceTime" class="accent-text">--:--:--</span>
       </div>
 
-      <div class="flex items-center gap-2">
-        <!-- Day/Night Theme Selector -->
-        <button onclick="cycleThemeMode()" id="btnThemeToggle" class="px-2.5 py-1.5 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5 shadow-sm" title="Switch Day/Night Theme">
-          <i id="themeIcon" class="fa-solid fa-circle-half-stroke text-amber-500"></i>
-          <span id="themeLabel">Auto</span>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Quick Language Selector + Worldwide Google Translate -->
+        <div class="flex items-center gap-1 px-2 py-1 rounded-xl app-card text-[11px] font-bold">
+          <i class="fa-solid fa-language accent-text text-sm"></i>
+          <select id="quickLangSelect" onchange="applyQuickLanguage(this.value)" class="bg-transparent font-bold focus:outline-none cursor-pointer max-w-[92px]">
+            <option value="en">English</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="kn">ಕನ್ನಡ (Kannada)</option>
+            <option value="ml">മലയാളം (Malayalam)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            <option value="bn">বাংলা (Bengali)</option>
+            <option value="gu">ગુજરાતી (Gujarati)</option>
+            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+            <option value="ur">اردو (Urdu)</option>
+            <option value="ar">العربية (Arabic)</option>
+            <option value="es">Español (Spanish)</option>
+            <option value="fr">Français (French)</option>
+            <option value="de">Deutsch (German)</option>
+            <option value="zh-CN">中文 (Chinese)</option>
+            <option value="ja">日本語 (Japanese)</option>
+            <option value="ko">한국어 (Korean)</option>
+            <option value="pt">Português</option>
+            <option value="ru">Русский</option>
+          </select>
+          <span class="hidden md:inline-block" id="google_translate_element"></span>
+        </div>
+
+        <!-- Day / Night Mode Button -->
+        <button onclick="cycleDayNightMode()" id="btnDayNight" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1" title="Light / Dark / Auto">
+          <i id="dayNightIcon" class="fa-solid fa-circle-half-stroke accent-text"></i>
+          <span id="dayNightLabel">Auto</span>
         </button>
 
-        <!-- Install App Button -->
-        <button id="installAppBtn" onclick="triggerPwaInstall()" class="hidden px-2.5 py-1.5 rounded-xl gradient-btn text-xs font-extrabold shadow">
-          <i class="fa-solid fa-download mr-1"></i>Install
+        <!-- Theme Color Button -->
+        <button onclick="cycleThemeColor()" id="btnThemeColor" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1" title="Change Theme Color">
+          <span class="w-3 h-3 rounded-full inline-block gradient-btn"></span>
+          <span id="themeColorLabel" class="hidden sm:inline">Gold</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- SCREEN 1: ENTRY GATE (LOGIN / REGISTER / GUEST) -->
+  <!-- SCREEN 1: ENTRY GATE (LOGIN WITH 4-DIGIT PIN / REGISTER WITH 4-DIGIT PIN / GUEST VIEW-ONLY) -->
   <div id="entryGateView" class="flex-1 flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-lg w-full p-6 shadow-2xl my-3 border-2 border-amber-500/30">
+    <div class="app-card rounded-3xl max-w-lg w-full p-6 shadow-2xl my-3 border border-slate-500/20">
       <div class="text-center mb-5">
-        <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=f59e0b&color=0b0f19&bold=true'" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 shadow-lg border-2 border-amber-500">
-        <h1 class="text-2xl sm:text-3xl font-extrabold">Click<span class="text-amber-500">Helper</span></h1>
-        <p class="text-xs sm:text-sm sub-text mt-1">Global Photography Crew, Rentals & Accessories Network</p>
+        <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=f59e0b&color=0b0f19&bold=true'" alt="ClickHelper Logo" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 shadow-lg border-2 border-amber-500">
+        <h1 class="text-2xl sm:text-3xl font-extrabold">Click<span class="accent-text">Helper</span></h1>
+        <p class="text-xs sub-text mt-1">Photography Crew, Rentals & Accessories</p>
       </div>
 
-      <!-- 3 MAIN ENTRY TABS: LOGIN / REGISTER / GUEST -->
+      <!-- 3 MAIN ENTRY OPTIONS -->
       <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-500/10 mb-5">
         <button type="button" onclick="switchEntryTab('login')" id="tabLogin" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow">
-          <i class="fa-solid fa-right-to-bracket mr-1"></i>Login
+          <i class="fa-solid fa-key mr-1"></i>Login
         </button>
         <button type="button" onclick="switchEntryTab('register')" id="tabRegister" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text">
           <i class="fa-solid fa-user-plus mr-1"></i>Register
         </button>
         <button type="button" onclick="enterAsGuest()" id="tabGuest" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-emerald-500 hover:bg-emerald-500/10">
-          <i class="fa-solid fa-user-clock mr-1"></i>Guest
+          <i class="fa-solid fa-eye mr-1"></i>Guest
         </button>
       </div>
 
-      <!-- PANEL A: LOGIN FORM (NO EXAMPLE NAMES OR NUMBERS) -->
-      <form id="loginFormPanel" onsubmit="handleUserLogin(event)" class="space-y-4">
+      <!-- LOGIN FORM (MOBILE + MANDATORY 4-DIGIT PIN EVERY TIME) -->
+      <form id="loginFormPanel" onsubmit="handlePinLogin(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-bold mb-1.5">Registered Mobile Number *</label>
-          <input id="loginPhone" required type="tel" autocomplete="off" placeholder="Enter your mobile number" class="w-full app-input rounded-xl px-4 py-3 text-sm font-semibold">
+          <label class="block text-xs font-bold mb-1.5">Mobile Number *</label>
+          <input id="loginPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="w-full app-input rounded-xl px-4 py-3 text-sm font-semibold">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1.5">4-Digit PIN *</label>
+          <input id="loginPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Enter 4-digit PIN" class="w-full app-input rounded-xl px-4 py-3 text-base font-extrabold tracking-[0.4em] text-center">
         </div>
         <button type="submit" id="btnLoginSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Login to ClickHelper <i class="fa-solid fa-arrow-right ml-1.5"></i>
+          Login with 4-Digit PIN <i class="fa-solid fa-arrow-right ml-1.5"></i>
         </button>
-        <div class="text-center pt-2">
+        <div class="text-center pt-1">
           <button type="button" onclick="enterAsGuest()" class="text-xs font-bold text-emerald-500 underline">
-            Continue directly as Guest User →
+            View Interface as Guest (Preview Only) →
           </button>
         </div>
       </form>
 
-      <!-- PANEL B: FULL MANDATORY REGISTRATION FORM -->
-      <form id="registerFormPanel" onsubmit="completeRegistration(event)" class="hidden space-y-3.5 max-h-[72vh] overflow-y-auto pr-1">
-        <!-- Profile Photo with Interactive Crop & Adjust -->
-        <div class="flex items-center gap-3.5 p-3 rounded-2xl border border-amber-500/30 bg-amber-500/5">
-          <img id="regPhotoPreview" src="https://ui-avatars.com/api/?name=Photo&background=1e293b&color=f59e0b" class="w-16 h-16 rounded-full object-cover border-2 border-amber-500 shrink-0">
+      <!-- REGISTER FORM (SET 4-DIGIT PIN; GOVT ID OPTIONAL HERE) -->
+      <form id="registerFormPanel" onsubmit="completeRegistration(event)" class="hidden space-y-3.5 max-h-[70vh] overflow-y-auto pr-1">
+        <div class="flex items-center gap-3.5 p-3 rounded-2xl border border-slate-500/20">
+          <img id="regPhotoPreview" src="https://ui-avatars.com/api/?name=CH&background=1e293b&color=f59e0b" class="w-16 h-16 rounded-full object-cover border-2 border-amber-500 shrink-0">
           <div class="flex-1">
-            <label class="block text-xs font-extrabold text-amber-500 mb-1">1. Profile Photo (Crop & Adjust) *</label>
+            <label class="block text-xs font-extrabold accent-text mb-1">Profile Photo (Crop & Adjust) *</label>
             <input id="regPhoto" required type="file" accept="image/*" onchange="openCropperModal(this, 'regPhotoPreview')" class="w-full text-xs sub-text file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950">
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold mb-1">2. Full Name *</label>
+            <label class="block text-xs font-bold mb-1">Full Name *</label>
             <input id="regName" required type="text" autocomplete="off" placeholder="Enter full name" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">3. Mobile Number *</label>
+            <label class="block text-xs font-bold mb-1">Mobile Number *</label>
             <input id="regPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold mb-1">4. City / Area Location *</label>
-            <input id="regLocation" required type="text" autocomplete="off" placeholder="Enter city or area" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
+            <label class="block text-xs font-bold mb-1">Set 4-Digit PIN *</label>
+            <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="4-digit PIN (e.g. 1234)" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold tracking-widest">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">5. Photography Experience *</label>
+            <label class="block text-xs font-bold mb-1">City / Area *</label>
+            <input id="regLocation" required type="text" autocomplete="off" placeholder="Enter city or area" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">Experience *</label>
             <select id="regExperience" required class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-semibold">
-              <option value="">Select Experience</option>
-              <option value="Fresher / Beginner">Fresher / Beginner (New)</option>
-              <option value="1 - 2 Years">1 - 2 Years Experience</option>
-              <option value="3 - 5 Years">3 - 5 Years Experience</option>
-              <option value="5 - 10 Years">5 - 10 Years Experience</option>
+              <option value="Fresher / Beginner">Fresher / Beginner</option>
+              <option value="1 - 2 Years">1 - 2 Years</option>
+              <option value="3 - 5 Years">3 - 5 Years</option>
+              <option value="5 - 10 Years">5 - 10 Years</option>
               <option value="10+ Years Senior">10+ Years Senior</option>
             </select>
           </div>
-        </div>
-
-        <!-- Mandatory Government ID Card -->
-        <div class="p-3 rounded-2xl border border-sky-500/30 bg-sky-500/5 space-y-2.5">
-          <label class="block text-xs font-extrabold text-sky-500">6. Government Identity Card (Mandatory) *</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input id="regGovtIdNum" required type="text" autocomplete="off" placeholder="Enter Govt ID Number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            <div>
-              <input id="regGovtIdPhoto" required type="file" accept="image/*" onchange="processGovtIdFile(this)" class="w-full text-[11px] sub-text file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-sky-500 file:text-white">
-            </div>
-          </div>
-        </div>
-
-        <!-- Mandatory Camera & Rental Equipment Details -->
-        <div class="p-3 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 space-y-2.5">
-          <label class="block text-xs font-extrabold text-emerald-500">7. Camera & Rental Gear Details (Mandatory) *</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-bold mb-1">Camera You Use *</label>
-              <input id="regCamUsing" required type="text" autocomplete="off" placeholder="Enter camera model you use" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold mb-1">Camera Bringing to Shoot *</label>
-              <input id="regCamBring" required type="text" autocomplete="off" placeholder="Camera you bring to event" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            </div>
-          </div>
           <div>
-            <label class="block text-[11px] font-bold mb-1">Cameras Available for Rent *</label>
-            <input id="regRentCameras" required type="text" autocomplete="off" placeholder="Enter cameras for rent (or None)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block text-xs font-bold mb-1">Government ID (Optional at Register)</label>
+            <input id="regGovtIdNum" type="text" autocomplete="off" placeholder="Optional now (Required for Camera/Lens Rent)" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
+        </div>
+
+        <div class="p-3 rounded-2xl border border-slate-500/20 space-y-2.5">
+          <label class="block text-xs font-extrabold accent-text">Camera & Rental Gear Details *</label>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-bold mb-1">Lights Available for Rent *</label>
-              <input id="regRentLights" required type="text" autocomplete="off" placeholder="Enter lights for rent (or None)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold mb-1">Lenses Available for Rent *</label>
-              <input id="regRentLenses" required type="text" autocomplete="off" placeholder="Enter lenses for rent (or None)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            </div>
+            <input id="regCamUsing" required type="text" autocomplete="off" placeholder="Camera you use *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <input id="regCamBring" required type="text" autocomplete="off" placeholder="Camera bringing to shoot *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+          <input id="regRentCameras" required type="text" autocomplete="off" placeholder="Cameras for rent (or None) *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input id="regRentLights" required type="text" autocomplete="off" placeholder="Lights for rent (or None) *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <input id="regRentLenses" required type="text" autocomplete="off" placeholder="Lenses for rent (or None) *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">8. Primary Category / Services *</label>
+          <label class="block text-xs font-bold mb-1">Primary Role *</label>
           <select id="regRole" required onchange="toggleRoleFields()" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-bold">
             <option value="Crew & Operator">Crew / Helper / Drone / LED / Net Live / Rental</option>
             <option value="Photographer / Studio">Photographer / Studio</option>
@@ -235,18 +253,14 @@
           </select>
         </div>
 
-        <div id="crewExtraFields" class="space-y-2.5 p-3 rounded-2xl border border-amber-500/30">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-amber-500">Select Services Provided *</label>
-            <button type="button" onclick="toggleSelectAllSkills('regSkillCheck', this)" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 text-[11px] font-bold">Select All</button>
-          </div>
+        <div id="crewExtraFields" class="space-y-2 p-3 rounded-2xl border border-slate-500/20">
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center gap-2"><input type="checkbox" value="Photography Helper" class="regSkillCheck accent-amber-500" checked><span>Helper</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Drone Operator" class="regSkillCheck accent-amber-500"><span>Drone Operator</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="LED Wall" class="regSkillCheck accent-amber-500"><span>LED Wall</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Net Live" class="regSkillCheck accent-amber-500"><span>Net Live</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Reels Maker" class="regSkillCheck accent-amber-500"><span>Reels Maker</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Lights & Lens Rent" class="regSkillCheck accent-amber-500"><span>Lights & Lens Rent</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" value="Photography Helper" class="regSkillCheck" checked><span>Helper</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" value="Drone Operator" class="regSkillCheck"><span>Drone Operator</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" value="LED Wall" class="regSkillCheck"><span>LED Wall</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" value="Net Live" class="regSkillCheck"><span>Net Live</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" value="Reels Maker" class="regSkillCheck"><span>Reels Maker</span></label>
+            <label class="flex items-center gap-2"><input type="checkbox" value="Lights & Lens Rent" class="regSkillCheck"><span>Lights & Lens Rent</span></label>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <input id="regHalfRate" type="text" autocomplete="off" placeholder="Half-day rate" class="w-full app-input rounded-xl px-3 py-2 text-xs">
@@ -254,29 +268,28 @@
           </div>
         </div>
 
-        <div id="shopExtraFields" class="hidden space-y-2 p-3 rounded-2xl border border-sky-500/30">
+        <div id="shopExtraFields" class="hidden space-y-2 p-3 rounded-2xl border border-slate-500/20">
           <input id="regShopName" type="text" autocomplete="off" placeholder="Shop Name" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           <input id="regShopAddress" type="text" autocomplete="off" placeholder="Full Shop Address" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           <input id="regShopMap" type="url" autocomplete="off" placeholder="Google Maps Link" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           <div class="grid grid-cols-2 gap-2">
             <input id="regShopTime" type="text" autocomplete="off" placeholder="Shop Timings" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            <input id="regShopContact" type="tel" autocomplete="off" placeholder="Shop Contact Number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <input id="regShopContact" type="tel" autocomplete="off" placeholder="Shop Contact" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
           <input id="regShopItems" type="text" autocomplete="off" placeholder="Accessories & Rental items" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
 
         <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Complete Registration & Open App <i class="fa-solid fa-check-circle ml-1.5"></i>
+          Register & Save 4-Digit PIN <i class="fa-solid fa-check-circle ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- SCREEN 2: MAIN APP WORKSPACE (KID-FRIENDLY SIMPLE UI) -->
+  <!-- SCREEN 2: MAIN APP WORKSPACE -->
   <div id="mainAppShell" class="hidden flex-1 flex flex-col">
     <nav class="app-card border-b px-3 py-2.5">
       <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-        <!-- Left Profile Trigger -->
         <button onclick="openLeftDrawer()" class="flex items-center gap-2.5 app-card rounded-2xl pr-3 pl-1.5 py-1 shadow-sm">
           <div class="relative">
             <img id="navUserPhoto" src="" class="w-10 h-10 rounded-full object-cover border-2 border-amber-500">
@@ -289,89 +302,90 @@
           <i class="fa-solid fa-bars sub-text text-xs ml-1"></i>
         </button>
 
-        <!-- Center Brand -->
         <button onclick="goHome()" class="flex items-center gap-2">
           <img src="./logo.png" onerror="this.style.display='none'" class="w-8 h-8 rounded-xl object-cover border border-amber-500/40">
-          <span class="text-lg sm:text-xl font-extrabold">Click<span class="text-amber-500">Helper</span></span>
+          <span class="text-lg sm:text-xl font-extrabold">Click<span class="accent-text">Helper</span></span>
         </button>
 
-        <!-- Right My Bookings -->
         <div class="flex items-center gap-2">
-          <button id="btnHomeBack" onclick="goHome()" class="hidden px-3 py-2 rounded-xl app-card text-xs font-extrabold text-amber-500">
+          <button id="btnHomeBack" onclick="goHome()" class="hidden px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
             <i class="fa-solid fa-house"></i>
           </button>
-          <button onclick="switchSection('schedule')" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
+          <button onclick="guardedSwitchSection('schedule')" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
             <i class="fa-solid fa-calendar-check text-emerald-500"></i>
             <span class="hidden sm:inline">Bookings</span>
-            <span id="reqBadgeCount" class="px-1.5 py-0.5 text-[10px] rounded-full bg-amber-500 text-slate-950 font-extrabold">0</span>
+            <span id="reqBadgeCount" class="px-1.5 py-0.5 text-[10px] rounded-full gradient-btn font-extrabold">0</span>
           </button>
         </div>
       </div>
     </nav>
 
+    <!-- Guest Preview Banner -->
+    <div id="guestPreviewBanner" class="hidden max-w-5xl w-full mx-auto px-4 pt-3">
+      <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span class="font-bold text-emerald-500"><i class="fa-solid fa-eye mr-1.5"></i>Guest View Only — Interface preview active. Register or Login with 4-digit PIN to book or post.</span>
+        <button onclick="logoutAndSwitchAccount()" class="px-3 py-1 rounded-xl gradient-btn font-extrabold">Login / Register</button>
+      </div>
+    </div>
+
     <div id="smartAlertArea" class="max-w-5xl w-full mx-auto px-4 pt-3 space-y-2"></div>
 
-    <!-- HOME VIEW: 4 ULTRA-CLEAR BIG CARDS -->
+    <!-- HOME: 4 CORE OPTIONS -->
     <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 flex flex-col justify-center">
       <div class="text-center max-w-xl mx-auto mb-6">
         <h1 id="welcomeGreeting" class="text-2xl sm:text-3xl font-extrabold mb-1">Welcome!</h1>
-        <p class="text-xs sm:text-sm sub-text">Tap any option below — Simple, Fast & Worldwide</p>
+        <p class="text-xs sm:text-sm sub-text">Choose an option below</p>
       </div>
 
-      <!-- THE 4 CORE OPTIONS REQUESTED -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full mb-6">
-        <!-- 1. NEED HELPING -->
-        <button onclick="openActionSetup('helping')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-amber-500/30 hover:border-amber-500 transition shadow-xl group">
-          <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
+        <button onclick="openActionSetup('helping')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-amber-500 transition shadow-xl">
+          <div class="w-16 h-16 rounded-2xl bg-amber-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-hands-helping text-3xl text-amber-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold group-hover:text-amber-500">1. Need Helping</h2>
+            <h2 class="text-base sm:text-lg font-extrabold">1. Need Helping</h2>
             <p class="text-xs sub-text mt-0.5">Helper, Drone, LED Wall, Net Live & Reels Crew</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-[11px] font-bold">
-              <span id="countCrewTotal">0</span> Available Crew →
+              <span id="countCrewTotal">0</span> Crew →
             </span>
           </div>
         </button>
 
-        <!-- 2. CREATE JOB -->
-        <button onclick="openActionSetup('createJob')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-emerald-500/30 hover:border-emerald-500 transition shadow-xl group">
-          <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+        <button onclick="openActionSetup('createJob')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-emerald-500 transition shadow-xl">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-briefcase text-3xl text-emerald-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold group-hover:text-emerald-500">2. Create Job / Find Work</h2>
-            <p class="text-xs sub-text mt-0.5">Post a new shoot job or apply for live jobs</p>
+            <h2 class="text-base sm:text-lg font-extrabold">2. Create Job</h2>
+            <p class="text-xs sub-text mt-0.5">Post a new job or view open jobs</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-bold">
-              <span id="homeJobCount">0</span> Live Jobs →
+              <span id="homeJobCount">0</span> Jobs →
             </span>
           </div>
         </button>
 
-        <!-- 3. PHOTOGRAPHY ACCESSORIES -->
-        <button onclick="openActionSetup('accessories')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-sky-500/30 hover:border-sky-500 transition shadow-xl group">
-          <div class="w-16 h-16 rounded-2xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+        <button onclick="openActionSetup('accessories')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-sky-500 transition shadow-xl">
+          <div class="w-16 h-16 rounded-2xl bg-sky-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-store text-3xl text-sky-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold group-hover:text-sky-500">3. Photography Accessories</h2>
-            <p class="text-xs sub-text mt-0.5">Find camera accessories shops, address & maps</p>
+            <h2 class="text-base sm:text-lg font-extrabold">3. Photography Accessories</h2>
+            <p class="text-xs sub-text mt-0.5">Accessories shops, address, timings & maps</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-500 text-[11px] font-bold">
-              <span id="homeShopCount">0</span> Shops Listed →
+              <span id="homeShopCount">0</span> Shops →
             </span>
           </div>
         </button>
 
-        <!-- 4. RENT GIVE & TAKE (LIGHTS, LENSES, CAMERAS) -->
-        <button onclick="openActionSetup('rentals')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-purple-500/30 hover:border-purple-500 transition shadow-xl group">
-          <div class="w-16 h-16 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0 group-hover:scale-105 transition">
+        <button onclick="openActionSetup('rentals')" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-slate-500/20 hover:border-purple-500 transition shadow-xl">
+          <div class="w-16 h-16 rounded-2xl bg-purple-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-camera-retro text-3xl text-purple-500"></i>
           </div>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold group-hover:text-purple-500">4. Rent Give & Take</h2>
-            <p class="text-xs sub-text mt-0.5">Give or Take Lights, Lenses & Cameras on Rent</p>
+            <h2 class="text-base sm:text-lg font-extrabold">4. Rent Give & Take</h2>
+            <p class="text-xs sub-text mt-0.5">Give or Take Cameras, Lights & Lenses on Rent</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-purple-500/15 text-purple-500 text-[11px] font-bold">
-              <span id="homeRentCount">0</span> Rental Providers →
+              <span id="homeRentCount">0</span> Rentals →
             </span>
           </div>
         </button>
@@ -382,33 +396,31 @@
     <section id="innerWorkspaceView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <button onclick="goHome()" class="text-xs text-amber-500 font-extrabold mb-1 inline-flex items-center">
-            <i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Home (4 Options)
+          <button onclick="goHome()" class="text-xs accent-text font-extrabold mb-1 inline-flex items-center">
+            <i class="fa-solid fa-arrow-left mr-1.5"></i>Back to Home
           </button>
           <h2 id="sectionTitle" class="text-xl font-extrabold"></h2>
           <p id="sectionSubtitle" class="text-xs sub-text"></p>
         </div>
-        <div id="sectionActionBtn"></div>
       </div>
 
-      <!-- Active Booking Context Pill (City, Date, Time, Destination) -->
-      <div id="activeTripContextBar" class="hidden app-card rounded-2xl p-3 mb-4 border-2 border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div id="activeTripContextBar" class="hidden app-card rounded-2xl p-3 mb-4 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-3">
-          <span><i class="fa-solid fa-city text-amber-500 mr-1"></i>City: <strong id="ctxCity">-</strong></span>
-          <span><i class="fa-solid fa-calendar text-emerald-500 mr-1"></i>Date: <strong id="ctxDate">-</strong></span>
-          <span><i class="fa-solid fa-clock text-sky-500 mr-1"></i>Time: <strong id="ctxTime">-</strong></span>
-          <span><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i>Venue: <strong id="ctxVenue">-</strong></span>
+          <span>City: <strong id="ctxCity">-</strong></span>
+          <span>Date: <strong id="ctxDate">-</strong></span>
+          <span>Time: <strong id="ctxTime">-</strong></span>
+          <span>Venue: <strong id="ctxVenue">-</strong></span>
         </div>
-        <button onclick="openActionSetup(lastActionType)" class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-500 font-bold">Change</button>
+        <button onclick="openActionSetup(lastActionType)" class="px-2.5 py-1 rounded-lg bg-slate-500/15 font-bold">Change</button>
       </div>
 
-      <div id="searchFilterBar" class="app-card p-3.5 rounded-2xl mb-5 space-y-2.5">
+      <div id="searchFilterBar" class="app-card p-3.5 rounded-2xl mb-5">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div class="relative sm:col-span-2">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-amber-500"></i>
-            <input id="searchLocationInput" type="text" oninput="renderSectionContent()" placeholder="Search by City, Area, Equipment or Name..." class="w-full app-input rounded-xl pl-10 pr-3 py-2 text-xs sm:text-sm">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 accent-text"></i>
+            <input id="searchLocationInput" type="text" oninput="renderSectionContent()" placeholder="Search city, camera, lens, light or name..." class="w-full app-input rounded-xl pl-10 pr-3 py-2 text-xs sm:text-sm">
           </div>
-          <div id="categorySelectWrapper">
+          <div>
             <select id="filterCategorySelect" onchange="renderSectionContent()" class="w-full app-input rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold">
               <option value="ALL">All Categories</option>
               <option value="Photography Helper">Photography Helper</option>
@@ -426,57 +438,52 @@
     </section>
 
     <footer class="border-t border-slate-500/20 py-4 px-4 text-center text-[11px] sub-text">
-      <strong>ClickHelper</strong> — Global Photography Crew & Rental Platform
+      <strong>ClickHelper</strong>
     </footer>
   </div>
 
-  <!-- MODAL: STEP-BY-STEP LOCATION, DATE, TIME & DESTINATION WIZARD -->
+  <!-- WIZARD MODAL (CITY, DATE, TIME & VENUE) -->
   <div id="modalActionWizard" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card border-2 border-amber-500/40 rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 id="wizardTitle" class="text-base font-extrabold flex items-center gap-2">
-          <i class="fa-solid fa-compass text-amber-500"></i> Select City, Date, Time & Venue
-        </h3>
-        <button onclick="closeModal('modalActionWizard')" class="sub-text hover:text-amber-500"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <h3 id="wizardTitle" class="text-base font-extrabold">Select City, Date, Time & Venue</h3>
+        <button onclick="closeModal('modalActionWizard')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
       <form onsubmit="submitActionWizard(event)" class="space-y-3">
-        <!-- Rent Give or Take Toggle (shown only for Rentals) -->
-        <div id="rentModeSelector" class="hidden grid grid-cols-2 gap-2 p-1 rounded-xl bg-purple-500/10 border border-purple-500/30">
+        <div id="rentModeSelector" class="hidden grid-cols-2 gap-2 p-1 rounded-xl bg-slate-500/10">
           <button type="button" onclick="setRentMode('take')" id="btnRentTake" class="py-2 rounded-lg text-xs font-extrabold gradient-btn">Take on Rent</button>
           <button type="button" onclick="setRentMode('give')" id="btnRentGive" class="py-2 rounded-lg text-xs font-extrabold sub-text">Give on Rent</button>
         </div>
 
-        <!-- Job Create vs Browse Toggle (shown only for Create Job) -->
-        <div id="jobModeSelector" class="hidden grid grid-cols-2 gap-2 p-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-          <button type="button" onclick="setJobMode('create')" id="btnJobCreate" class="py-2 rounded-lg text-xs font-extrabold gradient-btn">Create New Job</button>
-          <button type="button" onclick="setJobMode('browse')" id="btnJobBrowse" class="py-2 rounded-lg text-xs font-extrabold sub-text">Find Available Jobs</button>
+        <div id="jobModeSelector" class="hidden grid-cols-2 gap-2 p-1 rounded-xl bg-slate-500/10">
+          <button type="button" onclick="setJobMode('create')" id="btnJobCreate" class="py-2 rounded-lg text-xs font-extrabold gradient-btn">Create Job</button>
+          <button type="button" onclick="setJobMode('browse')" id="btnJobBrowse" class="py-2 rounded-lg text-xs font-extrabold sub-text">View Jobs</button>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">1. Which City / Town? *</label>
-          <input id="wizCity" required type="text" autocomplete="off" placeholder="Enter city or town name" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
+          <label class="block text-xs font-bold mb-1">City / Town *</label>
+          <input id="wizCity" required type="text" autocomplete="off" placeholder="Enter city or town" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">2. Which Date? *</label>
+            <label class="block text-xs font-bold mb-1">Date *</label>
             <input id="wizDate" required type="date" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">3. Which Time? *</label>
+            <label class="block text-xs font-bold mb-1">Time *</label>
             <input id="wizTime" required type="time" value="08:00" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold mb-1">4. Where / Destination Venue? *</label>
-          <input id="wizVenue" required type="text" autocomplete="off" placeholder="Enter function hall, studio or address" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
+          <label class="block text-xs font-bold mb-1">Destination / Venue *</label>
+          <input id="wizVenue" required type="text" autocomplete="off" placeholder="Enter venue or destination" class="w-full app-input rounded-xl px-3.5 py-2.5 text-xs sm:text-sm">
         </div>
 
-        <!-- Extra fields when Creating a Job -->
         <div id="wizExtraJobFields" class="hidden space-y-2.5 pt-1 border-t border-slate-500/20">
-          <input id="wizJobTitle" type="text" autocomplete="off" placeholder="Job Title (e.g., Wedding Helper / Drone)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="wizJobTitle" type="text" autocomplete="off" placeholder="Job Title" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           <div class="grid grid-cols-2 gap-2">
             <select id="wizJobCat" class="w-full app-input rounded-xl px-3 py-2 text-xs">
               <option value="Photography Helper">Photography Helper</option>
@@ -485,32 +492,28 @@
               <option value="Net Live">Net Live</option>
               <option value="Reels Maker">Reels Maker</option>
             </select>
-            <input id="wizJobPay" type="text" autocomplete="off" placeholder="Offered Payment" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <input id="wizJobPay" type="text" autocomplete="off" placeholder="Payment" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
 
-        <button type="submit" id="btnWizardContinue" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
+        <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
           Continue <i class="fa-solid fa-arrow-right ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: INTERACTIVE PROFILE PHOTO CROP & ADJUST -->
+  <!-- PHOTO CROPPER MODAL -->
   <div id="modalPhotoCropper" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card border-2 border-amber-500 rounded-3xl max-w-sm w-full p-5 shadow-2xl text-center">
-      <h3 class="text-base font-extrabold mb-1"><i class="fa-solid fa-crop-simple text-amber-500 mr-1.5"></i>Crop & Adjust Photo</h3>
-      <p class="text-[11px] sub-text mb-3">Drag photo to move • Use slider to zoom</p>
-
+    <div class="app-card rounded-3xl max-w-sm w-full p-5 shadow-2xl text-center">
+      <h3 class="text-base font-extrabold mb-1">Crop & Adjust Photo</h3>
+      <p class="text-[11px] sub-text mb-3">Drag to adjust • Slide to zoom</p>
       <div class="relative w-56 h-56 mx-auto rounded-full overflow-hidden border-4 border-amber-500 bg-slate-900 touch-none cursor-move" id="cropContainer">
         <canvas id="cropCanvas" width="224" height="224"></canvas>
       </div>
-
       <div class="my-4 px-2">
-        <label class="block text-xs font-bold mb-1">Zoom In / Out</label>
-        <input id="cropZoomSlider" type="range" min="0.5" max="3" step="0.05" value="1" oninput="drawCropCanvas()" class="w-full accent-amber-500">
+        <input id="cropZoomSlider" type="range" min="0.5" max="3" step="0.05" value="1" oninput="drawCropCanvas()" class="w-full">
       </div>
-
       <div class="flex gap-2">
         <button type="button" onclick="closeModal('modalPhotoCropper')" class="flex-1 py-2.5 rounded-xl app-card text-xs font-bold">Cancel</button>
         <button type="button" onclick="saveCroppedPhoto()" class="flex-1 py-2.5 rounded-xl gradient-btn text-xs font-extrabold">Save Photo</button>
@@ -518,79 +521,71 @@
     </div>
   </div>
 
-  <!-- LEFT SIDE PROFILE DRAWER -->
+  <!-- LEFT PROFILE DRAWER -->
   <div id="leftProfileDrawer" class="fixed inset-0 z-50 hidden modal-backdrop flex">
     <div class="w-80 sm:w-96 max-w-[88vw] app-card border-r h-full p-5 overflow-y-auto flex flex-col justify-between shadow-2xl">
       <div>
         <div class="flex items-center justify-between border-b border-slate-500/20 pb-3 mb-4">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-amber-500"><i class="fa-solid fa-id-card mr-1.5"></i>My Profile</span>
+          <span class="text-xs font-extrabold uppercase accent-text">Profile</span>
           <button onclick="closeLeftDrawer()" class="w-8 h-8 rounded-lg app-card flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
         <div class="text-center mb-4">
           <div class="relative inline-block">
             <img id="drawerPhoto" src="" class="w-24 h-24 rounded-full object-cover border-4 border-amber-500 mx-auto shadow-xl">
-            <span id="drawerStatusDot" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-slate-950"></span>
-            <label for="quickChangePhotoInput" class="cursor-pointer absolute bottom-0 right-0 w-8 h-8 rounded-full bg-amber-500 text-slate-950 flex items-center justify-center shadow-lg" title="Crop & Change Photo">
+            <label id="btnQuickCropLabel" for="quickChangePhotoInput" class="cursor-pointer absolute bottom-0 right-0 w-8 h-8 rounded-full gradient-btn flex items-center justify-center shadow-lg">
               <i class="fa-solid fa-crop-simple text-xs"></i>
             </label>
             <input id="quickChangePhotoInput" type="file" accept="image/*" onchange="openCropperModal(this, 'drawerPhoto', true)" class="hidden">
           </div>
           <h3 id="drawerName" class="text-lg font-extrabold mt-2">User</h3>
-          <span id="drawerRoleBadge" class="inline-block mt-1 px-3 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-xs font-bold">Role</span>
+          <span id="drawerRoleBadge" class="inline-block mt-1 px-3 py-0.5 rounded-full bg-slate-500/15 text-xs font-bold">Role</span>
         </div>
 
-        <!-- Green / Red Live Status -->
         <div id="drawerStatusBox" class="p-3 rounded-2xl border border-slate-500/20 mb-3">
-          <span class="block text-[11px] sub-text font-semibold mb-2">Live Availability Status:</span>
+          <span class="block text-[11px] sub-text font-semibold mb-2">Availability:</span>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="setAvailabilityStatus(true)" id="btnStatusGreen" class="py-2 px-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500 text-emerald-500 text-xs font-extrabold">🟢 Available</button>
-            <button type="button" onclick="setAvailabilityStatus(false)" id="btnStatusRed" class="py-2 px-2.5 rounded-xl app-card sub-text text-xs font-bold">🔴 Busy</button>
+            <button type="button" onclick="setAvailabilityStatus(true)" class="py-2 px-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500 text-emerald-500 text-xs font-extrabold">🟢 Available</button>
+            <button type="button" onclick="setAvailabilityStatus(false)" class="py-2 px-2.5 rounded-xl app-card sub-text text-xs font-bold">🔴 Busy</button>
           </div>
         </div>
 
         <div id="drawerDetailsList" class="space-y-2 p-3.5 rounded-2xl border border-slate-500/20 text-xs mb-4"></div>
 
         <button id="btnDrawerEditProfile" onclick="openEditProfileModal()" class="w-full py-2.5 rounded-xl gradient-btn font-extrabold text-xs shadow-lg mb-2.5">
-          <i class="fa-solid fa-pen-to-square mr-1.5"></i>Edit Full Profile & Rental Gear
+          Edit Profile & Rental Gear
         </button>
       </div>
 
       <div class="pt-4 border-t border-slate-500/20 mt-4">
         <button onclick="logoutAndSwitchAccount()" class="w-full py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-500 text-xs font-extrabold">
-          <i class="fa-solid fa-right-from-bracket mr-1.5"></i>Login / Register / Switch Account
+          Logout / Switch Account
         </button>
       </div>
     </div>
     <div onclick="closeLeftDrawer()" class="flex-1"></div>
   </div>
 
-  <!-- MODAL: EDIT FULL PROFILE -->
+  <!-- EDIT PROFILE MODAL -->
   <div id="modalEditProfile" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card border border-amber-500/40 rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold"><i class="fa-solid fa-user-pen text-amber-500 mr-2"></i>Edit Profile & Rental Gear</h3>
+        <h3 class="text-base font-extrabold">Edit Profile & Rental Gear</h3>
         <button onclick="closeModal('modalEditProfile')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
       <form onsubmit="saveProfileUpdates(event)" class="space-y-3">
         <input id="editName" required type="text" placeholder="Full Name" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         <div class="grid grid-cols-2 gap-2">
           <input id="editPhone" required type="tel" placeholder="Mobile Number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="editLocation" required type="text" placeholder="City / Location" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="editPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4-Digit PIN" class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold">
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <input id="editGovtIdNum" required type="text" placeholder="Govt ID Number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <select id="editExperience" required class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            <option value="Fresher / Beginner">Fresher / Beginner</option>
-            <option value="1 - 2 Years">1 - 2 Years</option>
-            <option value="3 - 5 Years">3 - 5 Years</option>
-            <option value="5 - 10 Years">5 - 10 Years</option>
-            <option value="10+ Years Senior">10+ Years Senior</option>
-          </select>
+          <input id="editLocation" required type="text" placeholder="City / Location" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="editGovtIdNum" type="text" placeholder="Govt ID Number (Optional)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
         <div class="grid grid-cols-2 gap-2">
           <input id="editCamUsing" required type="text" placeholder="Camera You Use" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="editCamBring" required type="text" placeholder="Camera Bringing to Shoot" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="editCamBring" required type="text" placeholder="Camera Bringing" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
         <input id="editRentCameras" required type="text" placeholder="Cameras for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         <div class="grid grid-cols-2 gap-2">
@@ -606,17 +601,17 @@
     </div>
   </div>
 
-  <!-- MODAL: BOOKING CONFIRMATION WITH SAME-DATE ALERT -->
+  <!-- BOOKING MODAL (GOVT ID MANDATORY WHEN BOOKING CAMERA OR LENS RENTAL) -->
   <div id="modalQuickBook" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
-    <div class="app-card border border-emerald-500/40 rounded-3xl max-w-md w-full p-5 shadow-2xl">
+    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
       <div class="flex justify-between items-center mb-2">
-        <h3 class="text-base font-extrabold"><i class="fa-solid fa-calendar-plus text-amber-500 mr-2"></i>Confirm Booking</h3>
+        <h3 class="text-base font-extrabold">Confirm Booking</h3>
         <button onclick="closeModal('modalQuickBook')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
-      <p id="qbTargetText" class="text-xs text-amber-500 font-bold mb-3"></p>
+      <p id="qbTargetText" class="text-xs accent-text font-bold mb-3"></p>
 
       <div id="sameDateConflictBox" class="hidden mb-3 p-3 rounded-2xl bg-red-500/15 border border-red-500 text-xs">
-        <p class="font-extrabold text-red-500"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Same-Date Booking Alert!</p>
+        <p class="font-extrabold text-red-500">Same-Date Booking Alert!</p>
         <p id="conflictDetailsText" class="mt-1"></p>
       </div>
 
@@ -632,10 +627,17 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold mb-1">City & Venue / Destination *</label>
+          <label class="block text-xs font-bold mb-1">City & Venue *</label>
           <input id="qbLocation" required type="text" placeholder="Enter city and venue" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl gradient-btn font-extrabold text-xs shadow-lg">Confirm Live Booking</button>
+
+        <!-- Mandatory Govt ID Box for Camera / Lens Rental -->
+        <div id="qbRentalGovtIdBox" class="hidden p-3 rounded-2xl bg-amber-500/10 border border-amber-500/40 space-y-1.5">
+          <label class="block text-xs font-extrabold accent-text">Government ID Required for Camera / Lens Rental *</label>
+          <input id="qbGovtIdInput" type="text" placeholder="Enter Aadhaar / PAN / Voter / Driving Licence ID" class="w-full app-input rounded-xl px-3 py-2 text-xs font-semibold">
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl gradient-btn font-extrabold text-xs shadow-lg">Confirm Booking</button>
       </form>
     </div>
   </div>
@@ -646,7 +648,7 @@
     <span id="toastMsg">Done!</span>
   </div>
 
-  <!-- GOOGLE TRANSLATE (100+ WORLDWIDE LANGUAGES) -->
+  <!-- GOOGLE TRANSLATE -->
   <script type="text/javascript">
     function googleTranslateElementInit() {
       try {
@@ -660,62 +662,78 @@
   </script>
   <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
-  <!-- GLOBAL CRASH-FREE PROTECTION, AUTO DAY/NIGHT THEME & PHOTO CROPPER -->
+  <!-- LIVE MOBILE DATE & TIME + DAY/NIGHT + THEME COLORS + PHOTO CROPPER -->
   <script>
-    window.addEventListener('error', (e) => { console.warn('Handled gracefully:', e.message); return true; });
+    window.addEventListener('error', (e) => { console.warn('Handled:', e.message); return true; });
     window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); });
 
-    // Service Worker Auto-Update
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
-        reg.update();
-        reg.addEventListener('updatefound', () => {
-          const nw = reg.installing;
-          if (nw) nw.addEventListener('statechange', () => { if (nw.state === 'activated') window.location.reload(); });
-        });
-      }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
     }
 
-    // Install Prompt
-    let deferredPrompt;
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-      if (!window.matchMedia('(display-mode: standalone)').matches) {
-        document.getElementById('installAppBtn').classList.remove('hidden');
-      }
-    });
-    window.triggerPwaInstall = async function() {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-        deferredPrompt = null;
-        document.getElementById('installAppBtn').classList.add('hidden');
-      } else {
-        alert('Tap 3 dots (⋮) in Chrome -> Tap "Install app"');
+    // 1. LIVE MOBILE DATE & TIME (ALWAYS CONNECTED)
+    function updateLiveDateTime() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+      const dEl = document.getElementById('liveDeviceDate');
+      const tEl = document.getElementById('liveDeviceTime');
+      if (dEl) dEl.textContent = dateStr;
+      if (tEl) tEl.textContent = timeStr;
+    }
+    updateLiveDateTime();
+    setInterval(updateLiveDateTime, 1000);
+
+    // 2. LANGUAGE SWITCHER (INSTANT COOKIE + GOOGLE TRANSLATE)
+    window.applyQuickLanguage = function(langCode) {
+      localStorage.setItem('ch_lang', langCode);
+      document.cookie = `googtrans=/en/${langCode}; path=/`;
+      document.cookie = `googtrans=/en/${langCode}; domain=${window.location.hostname}; path=/`;
+      const gtCombo = document.querySelector('.goog-te-combo');
+      if (gtCombo) {
+        gtCombo.value = langCode;
+        gtCombo.dispatchEvent(new Event('change'));
       }
     };
+    const savedLang = localStorage.getItem('ch_lang') || 'en';
+    document.getElementById('quickLangSelect').value = savedLang;
 
-    // AUTO DAY (6 AM - 6 PM LIGHT) / NIGHT (DARK) + MANUAL TOGGLE
-    let themeMode = localStorage.getItem('ch_theme_mode') || 'auto';
-    function applyTheme() {
+    // 3. DAY / NIGHT + THEME COLOUR SWITCHER
+    let dayNightMode = localStorage.getItem('ch_daynight') || 'auto';
+    let colorPalette = localStorage.getItem('ch_palette') || 'gold';
+    const palettes = ['gold', 'emerald', 'blue', 'violet'];
+    const paletteLabels = { gold: 'Gold', emerald: 'Green', blue: 'Blue', violet: 'Violet' };
+
+    function applyAppearance() {
       const hour = new Date().getHours();
-      const isDayTime = hour >= 6 && hour < 18;
-      const useLight = themeMode === 'light' || (themeMode === 'auto' && isDayTime);
+      const isDay = hour >= 6 && hour < 18;
+      const useLight = dayNightMode === 'light' || (dayNightMode === 'auto' && isDay);
       document.body.classList.toggle('light-theme', useLight);
-      document.getElementById('metaThemeColor').content = useLight ? '#f1f5f9' : '#0b0f19';
-      document.getElementById('themeLabel').textContent = themeMode === 'auto' ? (useLight ? 'Auto (Day)' : 'Auto (Night)') : (useLight ? 'Light' : 'Dark');
-      document.getElementById('themeIcon').className = useLight ? 'fa-solid fa-sun text-amber-500' : 'fa-solid fa-moon text-amber-400';
-    }
-    window.cycleThemeMode = function() {
-      themeMode = themeMode === 'auto' ? 'light' : (themeMode === 'light' ? 'dark' : 'auto');
-      localStorage.setItem('ch_theme_mode', themeMode);
-      applyTheme();
-    };
-    applyTheme();
-    setInterval(applyTheme, 60000);
+      document.body.classList.remove('palette-emerald', 'palette-blue', 'palette-violet');
+      if (colorPalette !== 'gold') document.body.classList.add('palette-' + colorPalette);
 
-    // INTERACTIVE PROFILE PHOTO CROPPER (ZOOM + DRAG)
+      document.getElementById('dayNightLabel').textContent = dayNightMode === 'auto' ? (useLight ? 'Auto Day' : 'Auto Night') : (useLight ? 'Light' : 'Dark');
+      document.getElementById('dayNightIcon').className = useLight ? 'fa-solid fa-sun accent-text' : 'fa-solid fa-moon accent-text';
+      document.getElementById('themeColorLabel').textContent = paletteLabels[colorPalette] || 'Gold';
+      document.getElementById('metaThemeColor').content = useLight ? '#f1f5f9' : '#0b0f19';
+    }
+
+    window.cycleDayNightMode = function() {
+      dayNightMode = dayNightMode === 'auto' ? 'light' : (dayNightMode === 'light' ? 'dark' : 'auto');
+      localStorage.setItem('ch_daynight', dayNightMode);
+      applyAppearance();
+    };
+
+    window.cycleThemeColor = function() {
+      const idx = palettes.indexOf(colorPalette);
+      colorPalette = palettes[(idx + 1) % palettes.length];
+      localStorage.setItem('ch_palette', colorPalette);
+      applyAppearance();
+    };
+    applyAppearance();
+    setInterval(applyAppearance, 60000);
+
+    // 4. PHOTO CROPPER
     let cropImg = new Image(), cropTargetImgId = '', cropInstantCloud = false;
     let cropX = 0, cropY = 0, isDragging = false, startX = 0, startY = 0;
     window.croppedProfileDataUrl = '';
@@ -757,18 +775,15 @@
     window.addEventListener('pointerup', () => { isDragging = false; });
 
     window.saveCroppedPhoto = function() {
-      const canvas = document.getElementById('cropCanvas');
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+      const dataUrl = document.getElementById('cropCanvas').toDataURL('image/jpeg', 0.75);
       window.croppedProfileDataUrl = dataUrl;
       if (cropTargetImgId) document.getElementById(cropTargetImgId).src = dataUrl;
       document.getElementById('modalPhotoCropper').classList.add('hidden');
-      if (cropInstantCloud && window.updateCloudPhotoDirect) {
-        window.updateCloudPhotoDirect(dataUrl);
-      }
+      if (cropInstantCloud && window.updateCloudPhotoDirect) window.updateCloudPhotoDirect(dataUrl);
     };
   </script>
 
-  <!-- FIREBASE REALTIME CLOUD & APP LOGIC -->
+  <!-- FIREBASE & APP LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -787,11 +802,10 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_v2_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_v3_user')) || null;
     let registeredUsers = [];
     let jobs = [];
     let requests = [];
-    let govtIdDataUrl = '';
 
     let currentSection = 'home';
     window.lastActionType = 'helping';
@@ -811,29 +825,28 @@
       registeredUsers = data ? Object.values(data).reverse() : [];
       if (currentUser && !currentUser.isGuest && data && data[currentUser.id]) {
         currentUser = data[currentUser.id];
-        localStorage.setItem('ch_v2_user', JSON.stringify(currentUser));
-        updateHeaderStatusUI();
+        localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
+        updateHeaderUI();
       }
-      updateDashboardCounts();
+      updateCounts();
       if (currentSection !== 'home') renderSectionContent();
     });
 
     onValue(ref(db, 'jobs'), (snapshot) => {
       const data = snapshot.val();
       jobs = data ? Object.values(data).reverse() : [];
-      updateDashboardCounts();
+      updateCounts();
       if (currentSection === 'jobs') renderSectionContent();
     });
 
     onValue(ref(db, 'requests'), (snapshot) => {
       const data = snapshot.val();
       requests = data ? Object.values(data).reverse() : [];
-      updateDashboardCounts();
-      renderSmartAlerts();
+      updateCounts();
+      renderAlerts();
       if (currentSection === 'schedule') renderSectionContent();
     });
 
-    // ENTRY GATE TABS (LOGIN / REGISTER / GUEST)
     window.switchEntryTab = function(tab) {
       const isLogin = tab === 'login';
       document.getElementById('loginFormPanel').classList.toggle('hidden', !isLogin);
@@ -842,61 +855,49 @@
       document.getElementById('tabRegister').className = !isLogin ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
     };
 
+    // GUEST MODE: INTERFACE PREVIEW ONLY (NO BOOKING / POSTING / EDITING)
     window.enterAsGuest = function() {
       currentUser = {
         id: 'guest_' + Date.now(),
         isGuest: true,
         name: 'Guest User',
         phone: '',
-        location: 'Global',
-        role: 'Guest Explorer',
+        location: '',
+        role: 'Guest (View Only)',
         photoUrl: 'https://ui-avatars.com/api/?name=Guest&background=10b981&color=fff&bold=true',
         isAvailable: true
       };
-      localStorage.setItem('ch_v2_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
       initAppAfterLogin();
-      showToast('Entered as Guest User!');
+      showToast('Guest View Only Mode');
     };
 
-    window.handleUserLogin = function(e) {
+    // LOGIN WITH MOBILE + MANDATORY 4-DIGIT PIN
+    window.handlePinLogin = function(e) {
       e.preventDefault();
       const phoneInput = document.getElementById('loginPhone').value.replace(/\s+/g, '');
-      const found = registeredUsers.find(u => (u.phone || '').replace(/\s+/g, '').endsWith(phoneInput) && phoneInput.length >= 6);
-      if (found) {
-        currentUser = found;
-        localStorage.setItem('ch_v2_user', JSON.stringify(found));
-        initAppAfterLogin();
-        showToast(`Welcome back ${found.name}!`);
-      } else {
-        alert('Mobile number not found. Please tap "Register" to create your profile or continue as "Guest".');
-        switchEntryTab('register');
+      const pinInput = document.getElementById('loginPin').value.trim();
+
+      if (!/^[0-9]{4}$/.test(pinInput)) {
+        alert('Please enter a valid 4-digit PIN.');
+        return;
       }
-    };
 
-    window.processGovtIdFile = function(input) {
-      const file = input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const scale = Math.min(1, 300 / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          govtIdDataUrl = canvas.toDataURL('image/jpeg', 0.6);
-        };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    };
+      const foundUser = registeredUsers.find(u => (u.phone || '').replace(/\s+/g, '').endsWith(phoneInput) && phoneInput.length >= 6);
+      if (!foundUser) {
+        alert('Account not found. Please Register first.');
+        switchEntryTab('register');
+        return;
+      }
+      if ((foundUser.pin || '') !== pinInput) {
+        alert('Incorrect 4-Digit PIN! Please try again.');
+        return;
+      }
 
-    window.toggleSelectAllSkills = function(checkboxClass, btn) {
-      const boxes = document.querySelectorAll('.' + checkboxClass);
-      const allChecked = Array.from(boxes).every(b => b.checked);
-      boxes.forEach(b => b.checked = !allChecked);
-      btn.textContent = !allChecked ? 'Deselect All' : 'Select All';
+      currentUser = foundUser;
+      localStorage.setItem('ch_v3_user', JSON.stringify(foundUser));
+      initAppAfterLogin();
+      showToast(`Welcome ${foundUser.name}!`);
     };
 
     window.toggleRoleFields = function() {
@@ -905,23 +906,31 @@
       document.getElementById('crewExtraFields').classList.toggle('hidden', role === 'Photography Accessories Shop');
     };
 
+    // REGISTRATION WITH 4-DIGIT PIN (GOVT ID OPTIONAL)
     window.completeRegistration = async function(e) {
       e.preventDefault();
+      const pinVal = document.getElementById('regPin').value.trim();
+      if (!/^[0-9]{4}$/.test(pinVal)) {
+        alert('4-Digit PIN must contain exactly 4 numbers (e.g. 1234).');
+        return;
+      }
+
       const btn = document.getElementById('btnRegSubmit');
       btn.disabled = true;
       try {
+        const uid = 'u_' + Date.now();
         const role = document.getElementById('regRole').value;
         const selectedSkills = Array.from(document.querySelectorAll('.regSkillCheck:checked')).map(cb => cb.value);
-        const uid = 'u_' + Date.now();
+
         const userObj = {
           id: uid,
           isGuest: false,
           name: document.getElementById('regName').value,
           phone: document.getElementById('regPhone').value,
+          pin: pinVal,
           location: document.getElementById('regLocation').value,
           experience: document.getElementById('regExperience').value,
-          govtIdNum: document.getElementById('regGovtIdNum').value,
-          govtIdPhoto: govtIdDataUrl || '',
+          govtIdNum: document.getElementById('regGovtIdNum').value || '',
           camUsing: document.getElementById('regCamUsing').value,
           camBring: document.getElementById('regCamBring').value,
           rentCameras: document.getElementById('regRentCameras').value,
@@ -930,9 +939,9 @@
           role: role,
           skills: selectedSkills,
           isAvailable: true,
-          photoUrl: window.croppedProfileDataUrl || 'https://ui-avatars.com/api/?name=User&background=f59e0b&color=000',
-          halfRate: document.getElementById('regHalfRate').value || 'Contact for rate',
-          fullRate: document.getElementById('regFullRate').value || 'Contact for rate',
+          photoUrl: window.croppedProfileDataUrl || 'https://ui-avatars.com/api/?name=CH&background=f59e0b&color=000',
+          halfRate: document.getElementById('regHalfRate').value || 'Contact',
+          fullRate: document.getElementById('regFullRate').value || 'Contact',
           shopName: document.getElementById('regShopName').value || document.getElementById('regName').value,
           shopAddress: document.getElementById('regShopAddress').value || '',
           shopMap: document.getElementById('regShopMap').value || '',
@@ -942,17 +951,25 @@
         };
 
         currentUser = userObj;
-        localStorage.setItem('ch_v2_user', JSON.stringify(userObj));
+        localStorage.setItem('ch_v3_user', JSON.stringify(userObj));
         await set(ref(db, 'users/' + uid), userObj);
-
         initAppAfterLogin();
-        showToast(`Welcome ${userObj.name}! Profile Saved.`);
+        showToast('Registered with 4-Digit PIN!');
       } catch (err) {
-        alert('Error saving profile: ' + err.message);
+        alert('Error: ' + err.message);
       } finally {
         btn.disabled = false;
       }
     };
+
+    function requireRegisteredAccount(actionLabel = 'perform this action') {
+      if (!currentUser || currentUser.isGuest) {
+        alert(`Guest mode is view-only. Please Register or Login with your 4-Digit PIN to ${actionLabel}.`);
+        logoutAndSwitchAccount();
+        return false;
+      }
+      return true;
+    }
 
     function initAppAfterLogin() {
       if (!currentUser) {
@@ -962,20 +979,20 @@
       }
       document.getElementById('entryGateView').classList.add('hidden');
       document.getElementById('mainAppShell').classList.remove('hidden');
-      updateHeaderStatusUI();
-      updateDashboardCounts();
-      renderSmartAlerts();
+      document.getElementById('guestPreviewBanner').classList.toggle('hidden', !currentUser.isGuest);
+      updateHeaderUI();
+      updateCounts();
+      renderAlerts();
       goHome();
     }
 
-    function updateHeaderStatusUI() {
+    function updateHeaderUI() {
       if (!currentUser) return;
       document.getElementById('navUserPhoto').src = currentUser.photoUrl;
       document.getElementById('navUserName').textContent = currentUser.name;
       document.getElementById('welcomeGreeting').textContent = `Hi ${currentUser.name}!`;
-
       if (currentUser.isGuest) {
-        document.getElementById('navUserStatusText').textContent = '👤 Guest Mode';
+        document.getElementById('navUserStatusText').textContent = '👁️ View Only';
         return;
       }
       const isGreen = currentUser.isAvailable !== false;
@@ -984,26 +1001,25 @@
     }
 
     window.setAvailabilityStatus = async function(isAvail) {
-      if (currentUser.isGuest) return;
+      if (!requireRegisteredAccount('change availability status')) return;
       currentUser.isAvailable = isAvail;
-      localStorage.setItem('ch_v2_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), { isAvailable: isAvail });
-      updateHeaderStatusUI();
+      updateHeaderUI();
       openLeftDrawer();
-      showToast(isAvail ? '🟢 Status: AVAILABLE' : '🔴 Status: BUSY');
+      showToast(isAvail ? '🟢 Available' : '🔴 Busy');
     };
 
     window.updateCloudPhotoDirect = async function(newPhoto) {
+      if (!requireRegisteredAccount('update profile photo')) return;
       currentUser.photoUrl = newPhoto;
-      localStorage.setItem('ch_v2_user', JSON.stringify(currentUser));
-      if (!currentUser.isGuest) {
-        await update(ref(db, 'users/' + currentUser.id), { photoUrl: newPhoto });
-      }
+      localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
+      await update(ref(db, 'users/' + currentUser.id), { photoUrl: newPhoto });
       document.getElementById('navUserPhoto').src = newPhoto;
-      showToast('Cropped Profile Photo Updated!');
+      showToast('Photo Updated!');
     };
 
-    function updateDashboardCounts() {
+    function updateCounts() {
       const crew = registeredUsers.filter(u => u.role !== 'Photography Accessories Shop' && u.role !== 'Photographer / Studio');
       document.getElementById('countCrewTotal').textContent = crew.length;
       document.getElementById('homeJobCount').textContent = jobs.length;
@@ -1014,7 +1030,6 @@
       document.getElementById('reqBadgeCount').textContent = myReqs.length;
     }
 
-    // 4 CORE OPTIONS WIZARD (CITY, DATE, TIME, VENUE)
     window.openActionSetup = function(type) {
       window.lastActionType = type;
       document.getElementById('wizDate').value = activeBookingContext.date || getTomorrowDateStr();
@@ -1028,8 +1043,8 @@
 
       const titles = {
         helping: '1. Need Helping — City, Date, Time & Venue',
-        createJob: '2. Job Details — City, Date, Time & Venue',
-        accessories: '3. Accessories Shop — City, Date, Time & Venue',
+        createJob: '2. Create Job — City, Date, Time & Venue',
+        accessories: '3. Accessories — City, Date, Time & Venue',
         rentals: '4. Rent Give & Take — City, Date, Time & Venue'
       };
       document.getElementById('wizardTitle').textContent = titles[type] || 'Select Details';
@@ -1065,37 +1080,27 @@
         switchSection('shops', 'ALL');
       } else if (window.lastActionType === 'rentals') {
         if (selectedRentMode === 'give') {
-          if (currentUser.isGuest) {
-            alert('Please Register or Login to list your Cameras, Lights & Lenses for Rent!');
-            logoutAndSwitchAccount();
-            return;
-          }
+          if (!requireRegisteredAccount('list cameras, lights or lenses for rent')) return;
           openEditProfileModal();
         } else {
           switchSection('rentals', 'ALL');
         }
       } else if (window.lastActionType === 'createJob') {
         if (selectedJobMode === 'create') {
-          if (currentUser.isGuest) {
-            alert('Please Register or Login to Create a Job!');
-            logoutAndSwitchAccount();
-            return;
-          }
+          if (!requireRegisteredAccount('create a job')) return;
           const jid = 'j_' + Date.now();
           await set(ref(db, 'jobs/' + jid), {
             id: jid,
             studio: currentUser.name,
             phone: currentUser.phone,
-            title: document.getElementById('wizJobTitle').value || 'Photography Crew Needed',
+            title: document.getElementById('wizJobTitle').value || 'Shoot Crew Needed',
             roleNeeded: document.getElementById('wizJobCat').value,
-            duration: 'Event Shift',
             date: activeBookingContext.date,
             time: activeBookingContext.time,
             location: `${activeBookingContext.city} (${activeBookingContext.venue})`,
-            pay: document.getElementById('wizJobPay').value || 'Negotiable',
-            desc: `Venue: ${activeBookingContext.venue}`
+            pay: document.getElementById('wizJobPay').value || 'Negotiable'
           });
-          showToast('New Job Created & Published!');
+          showToast('Job Created!');
         }
         switchSection('jobs', 'ALL');
       }
@@ -1106,7 +1111,12 @@
       document.getElementById('homeSquareView').classList.remove('hidden');
       document.getElementById('innerWorkspaceView').classList.add('hidden');
       document.getElementById('btnHomeBack').classList.add('hidden');
-      updateDashboardCounts();
+      updateCounts();
+    };
+
+    window.guardedSwitchSection = function(section) {
+      if (section === 'schedule' && !requireRegisteredAccount('view bookings')) return;
+      switchSection(section, 'ALL');
     };
 
     window.switchSection = function(section, category = 'ALL') {
@@ -1126,33 +1136,19 @@
         ctxBar.classList.add('hidden');
       }
 
-      const searchInput = document.getElementById('searchLocationInput');
-      searchInput.value = activeBookingContext.city || '';
+      document.getElementById('searchLocationInput').value = activeBookingContext.city || '';
       document.getElementById('filterCategorySelect').value = category;
+      document.getElementById('searchFilterBar').classList.toggle('hidden', section === 'schedule');
 
-      const title = document.getElementById('sectionTitle');
-      const sub = document.getElementById('sectionSubtitle');
-      const searchBar = document.getElementById('searchFilterBar');
-      searchBar.classList.remove('hidden');
-
-      if (section === 'helpers') {
-        title.textContent = 'Available Helpers & Event Crew';
-        sub.textContent = 'Verified profiles with Experience, Govt ID & Camera details';
-      } else if (section === 'jobs') {
-        title.textContent = 'Live Shoot & Crew Jobs';
-        sub.textContent = 'Apply in 1 tap with your profile';
-      } else if (section === 'shops') {
-        title.textContent = 'Photography Accessories Shops';
-        sub.textContent = 'Full address, timings, contact & Google Map link';
-      } else if (section === 'rentals') {
-        title.textContent = 'Lights, Lenses & Cameras on Rent';
-        sub.textContent = 'Book rental gear directly from owners';
-      } else if (section === 'schedule') {
-        title.textContent = 'My Bookings & Requests';
-        sub.textContent = 'Confirmed & pending schedules';
-        searchBar.classList.add('hidden');
-      }
-
+      const titles = {
+        helpers: 'Need Helping — Crew & Operators',
+        jobs: 'Jobs',
+        shops: 'Photography Accessories Shops',
+        rentals: 'Rent Give & Take — Cameras, Lights & Lenses',
+        schedule: 'My Bookings'
+      };
+      document.getElementById('sectionTitle').textContent = titles[section] || '';
+      document.getElementById('sectionSubtitle').textContent = currentUser && currentUser.isGuest ? 'Guest View Only' : '';
       renderSectionContent();
     };
 
@@ -1163,147 +1159,107 @@
       grid.innerHTML = '';
 
       if (currentSection === 'helpers') {
-        const list = registeredUsers.filter(u => {
-          if (u.role === 'Photography Accessories Shop') return false;
-          const mLoc = !query || (u.location || '').toLowerCase().includes(query) || (u.name || '').toLowerCase().includes(query);
-          const mCat = selectedCat === 'ALL' || (u.skills || []).includes(selectedCat);
-          return mLoc && mCat;
-        });
-        if (!list.length) {
-          grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No crew found for "${query}". Try clearing the city search box above to view all registered crew.</div>`;
-          return;
-        }
+        const list = registeredUsers.filter(u => u.role !== 'Photography Accessories Shop' && (!query || (u.location || '').toLowerCase().includes(query) || (u.name || '').toLowerCase().includes(query)) && (selectedCat === 'ALL' || (u.skills || []).includes(selectedCat)));
+        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No crew found. Clear search to see all.</div>`; return; }
         list.forEach(u => {
           const isGreen = u.isAvailable !== false;
-          const cleanPhone = (u.phone || '').replace(/[^0-9]/g, '');
           grid.innerHTML += `
             <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
               <div>
                 <div class="flex items-center gap-3 mb-3">
-                  <div class="relative">
-                    <img src="${u.photoUrl}" class="w-14 h-14 rounded-full object-cover border-2 ${isGreen ? 'border-emerald-500' : 'border-red-500'}">
-                    <span class="absolute bottom-0 right-0 w-4 h-4 rounded-full ${isGreen ? 'bg-emerald-500' : 'bg-red-500'} border-2 border-slate-950"></span>
-                  </div>
+                  <img src="${u.photoUrl}" class="w-14 h-14 rounded-full object-cover border-2 ${isGreen ? 'border-emerald-500' : 'border-red-500'}">
                   <div>
                     <h3 class="font-extrabold text-sm">${u.name}</h3>
-                    <p class="text-xs sub-text"><i class="fa-solid fa-location-dot text-amber-500 mr-1"></i>${u.location}</p>
-                    <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-500">
-                      ${u.experience || 'Verified'} • <i class="fa-solid fa-id-card"></i> ID Verified
-                    </span>
+                    <p class="text-xs sub-text"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${u.location}</p>
+                    <span class="text-[10px] font-bold sub-text">${u.experience || ''}</span>
                   </div>
                 </div>
                 <div class="text-[11px] space-y-1 p-2.5 rounded-xl bg-slate-500/10 mb-3">
-                  <p><strong>Using:</strong> ${u.camUsing || '-'} | <strong>Brings:</strong> ${u.camBring || '-'}</p>
-                  <p><strong>Half:</strong> ${u.halfRate} | <strong>Full:</strong> <span class="text-emerald-500 font-bold">${u.fullRate}</span></p>
+                  <p><strong>Camera:</strong> ${u.camUsing || '-'} (${u.camBring || '-'})</p>
+                  <p><strong>Rate:</strong> ${u.halfRate} / <span class="text-emerald-500 font-bold">${u.fullRate}</span></p>
                 </div>
               </div>
-              <div class="flex gap-2 pt-2 border-t border-slate-500/20">
-                <a href="tel:${u.phone}" class="py-2 px-3 rounded-xl app-card text-xs font-bold"><i class="fa-solid fa-phone text-emerald-500"></i></a>
-                <a href="https://wa.me/${cleanPhone}" target="_blank" class="py-2 px-3 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold"><i class="fa-brands fa-whatsapp"></i></a>
-                <button onclick="openBookingModal('${u.name}', 'Crew Booking', '${u.phone}')" class="flex-1 py-2 rounded-xl gradient-btn text-xs font-extrabold">Book Now</button>
-              </div>
+              <button onclick="openBookingModal('${u.name}', 'Crew Booking', '${u.phone}', false)" class="w-full py-2 rounded-xl gradient-btn text-xs font-extrabold">Book Crew</button>
             </div>`;
         });
       } else if (currentSection === 'rentals') {
         const list = registeredUsers.filter(u => {
           const hasRent = (u.rentCameras && u.rentCameras.toLowerCase() !== 'none') || (u.rentLights && u.rentLights.toLowerCase() !== 'none') || (u.rentLenses && u.rentLenses.toLowerCase() !== 'none');
-          if (!hasRent) return false;
-          return !query || (u.location || '').toLowerCase().includes(query) || (u.rentCameras || '').toLowerCase().includes(query) || (u.rentLights || '').toLowerCase().includes(query) || (u.rentLenses || '').toLowerCase().includes(query);
+          return hasRent && (!query || (u.location || '').toLowerCase().includes(query) || (u.rentCameras || '').toLowerCase().includes(query) || (u.rentLights || '').toLowerCase().includes(query) || (u.rentLenses || '').toLowerCase().includes(query));
         });
-        if (!list.length) {
-          grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No rental equipment found for "${query}". Clear search to see all rentals.</div>`;
-          return;
-        }
+        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No rental equipment found. Clear search to see all.</div>`; return; }
         list.forEach(u => {
-          const cleanPhone = (u.phone || '').replace(/[^0-9]/g, '');
           grid.innerHTML += `
-            <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg border border-purple-500/30">
+            <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
               <div>
                 <div class="flex items-center gap-3 mb-3">
-                  <img src="${u.photoUrl}" class="w-12 h-12 rounded-full object-cover border-2 border-purple-500">
+                  <img src="${u.photoUrl}" class="w-12 h-12 rounded-full object-cover border-2 border-amber-500">
                   <div>
                     <h3 class="font-extrabold text-sm">${u.name}</h3>
-                    <p class="text-xs sub-text"><i class="fa-solid fa-location-dot text-purple-500 mr-1"></i>${u.location}</p>
+                    <p class="text-xs sub-text"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${u.location}</p>
                   </div>
                 </div>
-                <div class="text-xs space-y-1.5 p-3 rounded-xl bg-purple-500/10 mb-3">
-                  <p><strong class="text-purple-500">📷 Cameras:</strong> ${u.rentCameras}</p>
-                  <p><strong class="text-amber-500">💡 Lights:</strong> ${u.rentLights}</p>
-                  <p><strong class="text-sky-500">🔭 Lenses:</strong> ${u.rentLenses}</p>
-                  <p><strong class="text-emerald-500">💰 Rent Rate:</strong> ${u.fullRate}</p>
+                <div class="text-xs space-y-1 p-3 rounded-xl bg-slate-500/10 mb-3">
+                  <p><strong>Cameras:</strong> ${u.rentCameras}</p>
+                  <p><strong>Lights:</strong> ${u.rentLights}</p>
+                  <p><strong>Lenses:</strong> ${u.rentLenses}</p>
+                  <p><strong>Rent:</strong> <span class="text-emerald-500 font-bold">${u.fullRate}</span></p>
                 </div>
               </div>
-              <div class="flex gap-2">
-                <a href="tel:${u.phone}" class="py-2 px-3 rounded-xl app-card text-xs font-bold"><i class="fa-solid fa-phone text-emerald-500"></i></a>
-                <a href="https://wa.me/${cleanPhone}" target="_blank" class="py-2 px-3 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold"><i class="fa-brands fa-whatsapp"></i></a>
-                <button onclick="openBookingModal('${u.name}', 'Equipment Rental', '${u.phone}')" class="flex-1 py-2 rounded-xl gradient-btn text-xs font-extrabold">Take on Rent</button>
-              </div>
+              <button onclick="openBookingModal('${u.name}', 'Camera & Lens Rental', '${u.phone}', true)" class="w-full py-2 rounded-xl gradient-btn text-xs font-extrabold">Book Rental (Govt ID Required)</button>
             </div>`;
         });
       } else if (currentSection === 'jobs') {
         const list = jobs.filter(j => !query || (j.location || '').toLowerCase().includes(query) || (j.title || '').toLowerCase().includes(query));
-        if (!list.length) {
-          grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No jobs found for "${query}".</div>`;
-          return;
-        }
+        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No jobs found.</div>`; return; }
         list.forEach(j => {
           grid.innerHTML += `
             <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg">
               <div>
                 <div class="flex justify-between text-xs mb-2">
-                  <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">${j.roleNeeded}</span>
-                  <span class="text-emerald-500 font-bold">${j.date} • ${j.time || '08:00'}</span>
+                  <span class="font-bold accent-text">${j.roleNeeded}</span>
+                  <span class="text-emerald-500 font-bold">${j.date}</span>
                 </div>
                 <h3 class="text-sm font-extrabold mb-1">${j.title}</h3>
-                <p class="text-xs sub-text mb-2"><i class="fa-solid fa-location-dot text-amber-500 mr-1"></i>${j.location}</p>
+                <p class="text-xs sub-text mb-2">${j.location}</p>
               </div>
               <div class="pt-2.5 border-t border-slate-500/20 flex items-center justify-between">
                 <span class="text-sm font-extrabold text-emerald-500">${j.pay}</span>
-                <button onclick="sendDirectJobRequest('${j.studio}', '${j.title}', '${j.location}', '${j.phone}', '${j.date}', '${j.time || '08:00'}')" class="px-4 py-2 rounded-xl gradient-btn text-xs font-extrabold">Apply Now</button>
+                <button onclick="applyJob('${j.studio}', '${j.title}', '${j.location}', '${j.phone}', '${j.date}', '${j.time || '08:00'}')" class="px-4 py-2 rounded-xl gradient-btn text-xs font-extrabold">Apply</button>
               </div>
             </div>`;
         });
       } else if (currentSection === 'shops') {
         const list = registeredUsers.filter(u => u.role === 'Photography Accessories Shop' && (!query || (u.location || '').toLowerCase().includes(query) || (u.shopName || '').toLowerCase().includes(query)));
-        if (!list.length) {
-          grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No Accessories Shops found for "${query}".</div>`;
-          return;
-        }
+        if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No shops found.</div>`; return; }
         list.forEach(s => {
-          const cleanPhone = (s.shopContact || s.phone || '').replace(/[^0-9]/g, '');
           grid.innerHTML += `
             <div class="app-card rounded-3xl overflow-hidden flex flex-col justify-between shadow-lg">
               <div>
                 <img src="${s.photoUrl}" class="w-full h-36 object-cover">
                 <div class="p-4">
                   <h3 class="text-base font-extrabold mb-1">${s.shopName}</h3>
-                  <p class="text-xs sub-text mb-2"><i class="fa-solid fa-location-dot text-amber-500 mr-1"></i>${s.shopAddress} (${s.location})</p>
-                  <p class="text-xs text-amber-500 mb-2"><i class="fa-regular fa-clock mr-1"></i>${s.shopTime}</p>
+                  <p class="text-xs sub-text mb-1">${s.shopAddress} (${s.location})</p>
+                  <p class="text-xs accent-text mb-2">${s.shopTime}</p>
                   <p class="text-xs sub-text">${s.shopItems}</p>
                 </div>
               </div>
-              <div class="p-4 pt-2 border-t border-slate-500/20 flex gap-2">
-                <a href="tel:${s.shopContact}" class="flex-1 py-2 rounded-xl app-card text-xs font-bold text-center">Call</a>
-                <a href="https://wa.me/${cleanPhone}" target="_blank" class="flex-1 py-2 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-bold text-center">WhatsApp</a>
-                ${s.shopMap ? `<a href="${s.shopMap}" target="_blank" class="flex-1 py-2 rounded-xl bg-sky-500/15 text-sky-500 text-xs font-bold text-center">Map</a>` : ''}
-              </div>
+              ${s.shopMap ? `<div class="p-3 border-t border-slate-500/20"><a href="${s.shopMap}" target="_blank" class="block w-full py-2 rounded-xl gradient-btn text-xs font-extrabold text-center">Open Map</a></div>` : ''}
             </div>`;
         });
       } else if (currentSection === 'schedule') {
         const myReqs = requests.filter(r => currentUser && !currentUser.isGuest && (r.targetPhone === currentUser.phone || r.fromPhone === currentUser.phone));
-        if (!myReqs.length) {
-          grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No bookings yet.</div>`;
-          return;
-        }
+        if (!myReqs.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No bookings yet.</div>`; return; }
         myReqs.forEach(r => {
           grid.innerHTML += `
-            <div class="app-card rounded-2xl p-4 border ${r.status === 'Pending' ? 'border-amber-500' : 'border-emerald-500'}">
+            <div class="app-card rounded-2xl p-4 border border-slate-500/20">
               <div class="flex justify-between text-xs mb-1">
-                <span class="font-extrabold text-amber-500">${r.status}</span>
+                <span class="font-extrabold accent-text">${r.status}</span>
                 <span class="font-bold">${r.eventDate} • ${r.eventTime}</span>
               </div>
               <h4 class="text-sm font-extrabold mb-1">${r.title}</h4>
-              <p class="text-xs sub-text mb-3">${r.location}</p>
+              <p class="text-xs sub-text mb-2">${r.location}</p>
+              ${r.rentalGovtId ? `<p class="text-[11px] text-emerald-500 font-bold mb-2">Govt ID: ${r.rentalGovtId}</p>` : ''}
               ${r.status === 'Pending' && r.targetPhone === currentUser.phone
                 ? `<button onclick="acceptRequest('${r.id}')" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Accept</button>`
                 : `<span class="text-xs text-emerald-500 font-bold">With: ${r.targetName}</span>`}
@@ -1312,17 +1268,21 @@
       }
     };
 
-    window.openBookingModal = function(targetName, title, targetPhone) {
-      if (currentUser.isGuest) {
-        alert('Please Register or Login to confirm a booking!');
-        logoutAndSwitchAccount();
-        return;
-      }
-      pendingBookingTarget = { targetName, title, targetPhone };
-      document.getElementById('qbTargetText').textContent = `Booking: ${targetName}`;
+    // BOOKING MODAL: GOVT ID MANDATORY ONLY WHEN BOOKING CAMERA OR LENS RENTAL
+    window.openBookingModal = function(targetName, title, targetPhone, isRentalGear = false) {
+      if (!requireRegisteredAccount('make a booking')) return;
+      pendingBookingTarget = { targetName, title, targetPhone, isRentalGear };
+      document.getElementById('qbTargetText').textContent = `${title}: ${targetName}`;
       document.getElementById('qbDate').value = activeBookingContext.date || getTomorrowDateStr();
       document.getElementById('qbTime').value = activeBookingContext.time || '08:00';
       document.getElementById('qbLocation').value = activeBookingContext.city ? `${activeBookingContext.city} - ${activeBookingContext.venue}` : '';
+
+      const govtBox = document.getElementById('qbRentalGovtIdBox');
+      const govtInput = document.getElementById('qbGovtIdInput');
+      govtBox.classList.toggle('hidden', !isRentalGear);
+      govtInput.required = !!isRentalGear;
+      govtInput.value = currentUser.govtIdNum || '';
+
       checkSameDateConflict();
       openModal('modalQuickBook');
     };
@@ -1333,7 +1293,7 @@
       const same = myReqs.filter(r => r.eventDate === d);
       const box = document.getElementById('sameDateConflictBox');
       if (same.length > 0) {
-        document.getElementById('conflictDetailsText').textContent = `You already have ${same.length} booking(s) on ${d} at ${same[0].eventTime} (${same[0].location}).`;
+        document.getElementById('conflictDetailsText').textContent = `Existing booking on ${d} at ${same[0].eventTime} (${same[0].location}).`;
         box.classList.remove('hidden');
       } else {
         box.classList.add('hidden');
@@ -1343,6 +1303,12 @@
     window.confirmQuickBooking = async function(e) {
       e.preventDefault();
       if (!pendingBookingTarget) return;
+      const govtVal = document.getElementById('qbGovtIdInput').value.trim();
+      if (pendingBookingTarget.isRentalGear && !govtVal) {
+        alert('Government ID is mandatory to book a Camera or Lens on rent.');
+        return;
+      }
+
       const rid = 'r_' + Date.now();
       await set(ref(db, 'requests/' + rid), {
         id: rid,
@@ -1354,19 +1320,23 @@
         location: document.getElementById('qbLocation').value,
         eventDate: document.getElementById('qbDate').value,
         eventTime: document.getElementById('qbTime').value,
+        rentalGovtId: pendingBookingTarget.isRentalGear ? govtVal : '',
         status: 'Pending'
       });
+
+      if (pendingBookingTarget.isRentalGear && govtVal && !currentUser.govtIdNum) {
+        currentUser.govtIdNum = govtVal;
+        localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
+        await update(ref(db, 'users/' + currentUser.id), { govtIdNum: govtVal });
+      }
+
       closeModal('modalQuickBook');
-      showToast('Booking Request Sent!');
+      showToast('Booking Confirmed!');
       switchSection('schedule');
     };
 
-    window.sendDirectJobRequest = async function(studioName, title, location, targetPhone, eventDate, eventTime) {
-      if (currentUser.isGuest) {
-        alert('Please Register or Login to apply for jobs!');
-        logoutAndSwitchAccount();
-        return;
-      }
+    window.applyJob = async function(studioName, title, location, targetPhone, eventDate, eventTime) {
+      if (!requireRegisteredAccount('apply for a job')) return;
       const rid = 'r_' + Date.now();
       await set(ref(db, 'requests/' + rid), {
         id: rid,
@@ -1380,16 +1350,16 @@
         eventTime: eventTime || '08:00',
         status: 'Pending'
       });
-      showToast('Job Application Sent!');
+      showToast('Applied!');
       switchSection('schedule');
     };
 
     window.acceptRequest = async function(reqId) {
+      if (!requireRegisteredAccount('accept request')) return;
       await update(ref(db, 'requests/' + reqId), { status: 'Accepted' });
       showToast('Accepted!');
     };
 
-    // PROFILE DRAWER & EDIT
     window.openLeftDrawer = function() {
       if (!currentUser) return;
       document.getElementById('drawerPhoto').src = currentUser.photoUrl;
@@ -1397,17 +1367,16 @@
       document.getElementById('drawerRoleBadge').textContent = currentUser.role;
       document.getElementById('drawerStatusBox').classList.toggle('hidden', !!currentUser.isGuest);
       document.getElementById('btnDrawerEditProfile').classList.toggle('hidden', !!currentUser.isGuest);
+      document.getElementById('btnQuickCropLabel').classList.toggle('hidden', !!currentUser.isGuest);
 
       if (currentUser.isGuest) {
-        document.getElementById('drawerDetailsList').innerHTML = `<p class="sub-text">You are browsing as a Guest. Register to book crew, post jobs, or rent equipment.</p>`;
+        document.getElementById('drawerDetailsList').innerHTML = `<p class="sub-text">Guest View Only mode. Register or Login with 4-digit PIN for full access.</p>`;
       } else {
         document.getElementById('drawerDetailsList').innerHTML = `
           <p><strong>Phone:</strong> ${currentUser.phone}</p>
           <p><strong>City:</strong> ${currentUser.location}</p>
-          <p><strong>Experience:</strong> ${currentUser.experience || '-'}</p>
-          <p><strong>Govt ID:</strong> ${currentUser.govtIdNum || '-'}</p>
-          <p><strong>Using Camera:</strong> ${currentUser.camUsing || '-'}</p>
-          <p><strong>Brings Camera:</strong> ${currentUser.camBring || '-'}</p>
+          <p><strong>Govt ID:</strong> ${currentUser.govtIdNum || 'Not added (Required for Camera/Lens Rent)'}</p>
+          <p><strong>Camera:</strong> ${currentUser.camUsing || '-'}</p>
           <p><strong>Rent Cameras:</strong> ${currentUser.rentCameras || '-'}</p>
           <p><strong>Rent Lights:</strong> ${currentUser.rentLights || '-'}</p>
           <p><strong>Rent Lenses:</strong> ${currentUser.rentLenses || '-'}</p>
@@ -1419,12 +1388,13 @@
     window.closeLeftDrawer = function() { document.getElementById('leftProfileDrawer').classList.add('hidden'); };
 
     window.openEditProfileModal = function() {
+      if (!requireRegisteredAccount('edit profile')) return;
       closeLeftDrawer();
       document.getElementById('editName').value = currentUser.name || '';
       document.getElementById('editPhone').value = currentUser.phone || '';
+      document.getElementById('editPin').value = currentUser.pin || '';
       document.getElementById('editLocation').value = currentUser.location || '';
       document.getElementById('editGovtIdNum').value = currentUser.govtIdNum || '';
-      document.getElementById('editExperience').value = currentUser.experience || '1 - 2 Years';
       document.getElementById('editCamUsing').value = currentUser.camUsing || '';
       document.getElementById('editCamBring').value = currentUser.camBring || '';
       document.getElementById('editRentCameras').value = currentUser.rentCameras || '';
@@ -1437,12 +1407,14 @@
 
     window.saveProfileUpdates = async function(e) {
       e.preventDefault();
+      const pinVal = document.getElementById('editPin').value.trim();
+      if (!/^[0-9]{4}$/.test(pinVal)) { alert('4-Digit PIN must be 4 numbers.'); return; }
       Object.assign(currentUser, {
         name: document.getElementById('editName').value,
         phone: document.getElementById('editPhone').value,
+        pin: pinVal,
         location: document.getElementById('editLocation').value,
         govtIdNum: document.getElementById('editGovtIdNum').value,
-        experience: document.getElementById('editExperience').value,
         camUsing: document.getElementById('editCamUsing').value,
         camBring: document.getElementById('editCamBring').value,
         rentCameras: document.getElementById('editRentCameras').value,
@@ -1451,29 +1423,29 @@
         halfRate: document.getElementById('editHalfRate').value,
         fullRate: document.getElementById('editFullRate').value
       });
-      localStorage.setItem('ch_v2_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
       await set(ref(db, 'users/' + currentUser.id), currentUser);
       closeModal('modalEditProfile');
       initAppAfterLogin();
-      showToast('Profile Updated!');
+      showToast('Profile Saved!');
     };
 
     window.logoutAndSwitchAccount = function() {
       closeLeftDrawer();
       currentUser = null;
-      localStorage.removeItem('ch_v2_user');
+      localStorage.removeItem('ch_v3_user');
       initAppAfterLogin();
     };
 
-    function renderSmartAlerts() {
+    function renderAlerts() {
       const area = document.getElementById('smartAlertArea');
       area.innerHTML = '';
       if (!currentUser || currentUser.isGuest) return;
       const pending = requests.filter(r => r.targetPhone === currentUser.phone && r.status === 'Pending');
       if (pending.length > 0) {
         area.innerHTML = `
-          <div onclick="switchSection('schedule')" class="highlight-pulse cursor-pointer rounded-2xl bg-amber-500/15 border border-amber-500 p-3 flex items-center justify-between text-xs">
-            <span class="font-extrabold text-amber-500"><i class="fa-solid fa-bell mr-1.5"></i>${pending.length} New Request(s) — Tap to View</span>
+          <div onclick="switchSection('schedule')" class="cursor-pointer rounded-2xl bg-amber-500/15 border border-amber-500 p-3 flex items-center justify-between text-xs">
+            <span class="font-extrabold accent-text">${pending.length} New Request(s)</span>
             <span class="font-bold">Open →</span>
           </div>`;
       }
@@ -1485,7 +1457,7 @@
       const t = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
       t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 3000);
+      setTimeout(() => t.classList.add('hidden'), 2500);
     }
 
     initAppAfterLogin();

@@ -88,7 +88,6 @@
   <!-- TOP BAR: LIVE MOBILE DATE & TIME + LANGUAGE + THEME -->
   <div class="app-card border-b px-3 py-2 sticky top-0 z-50">
     <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <!-- Live Device Date & Time -->
       <div class="flex items-center gap-2 px-2.5 py-1 rounded-xl bg-slate-500/10 text-[11px] sm:text-xs font-extrabold">
         <i class="fa-regular fa-clock accent-text"></i>
         <span id="liveDeviceDate">--/--/----</span>
@@ -97,7 +96,6 @@
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2">
-        <!-- Quick Language Selector + Worldwide Google Translate -->
         <div class="flex items-center gap-1 px-2 py-1 rounded-xl app-card text-[11px] font-bold">
           <i class="fa-solid fa-language accent-text text-sm"></i>
           <select id="quickLangSelect" onchange="applyQuickLanguage(this.value)" class="bg-transparent font-bold focus:outline-none cursor-pointer max-w-[92px]">
@@ -125,13 +123,11 @@
           <span class="hidden md:inline-block" id="google_translate_element"></span>
         </div>
 
-        <!-- Day / Night Mode Button -->
         <button onclick="cycleDayNightMode()" id="btnDayNight" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1" title="Light / Dark / Auto">
           <i id="dayNightIcon" class="fa-solid fa-circle-half-stroke accent-text"></i>
           <span id="dayNightLabel">Auto</span>
         </button>
 
-        <!-- Theme Color Button -->
         <button onclick="cycleThemeColor()" id="btnThemeColor" class="px-2.5 py-1 rounded-xl app-card text-[11px] font-extrabold flex items-center gap-1" title="Change Theme Color">
           <span class="w-3 h-3 rounded-full inline-block gradient-btn"></span>
           <span id="themeColorLabel" class="hidden sm:inline">Gold</span>
@@ -140,7 +136,7 @@
     </div>
   </div>
 
-  <!-- SCREEN 1: ENTRY GATE (LOGIN WITH 4-DIGIT PIN / REGISTER WITH 4-DIGIT PIN / GUEST VIEW-ONLY) -->
+  <!-- SCREEN 1: ENTRY GATE (LOGIN / REGISTER WITH EMAIL 6-DIGIT CODE / GUEST VIEW-ONLY) -->
   <div id="entryGateView" class="flex-1 flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-lg w-full p-6 shadow-2xl my-3 border border-slate-500/20">
       <div class="text-center mb-5">
@@ -149,7 +145,6 @@
         <p class="text-xs sub-text mt-1">Photography Crew, Rentals & Accessories</p>
       </div>
 
-      <!-- 3 MAIN ENTRY OPTIONS -->
       <div class="grid grid-cols-3 gap-2 p-1.5 rounded-2xl bg-slate-500/10 mb-5">
         <button type="button" onclick="switchEntryTab('login')" id="tabLogin" class="py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow">
           <i class="fa-solid fa-key mr-1"></i>Login
@@ -182,8 +177,9 @@
         </div>
       </form>
 
-      <!-- REGISTER FORM (SET 4-DIGIT PIN; GOVT ID OPTIONAL HERE) -->
-      <form id="registerFormPanel" onsubmit="completeRegistration(event)" class="hidden space-y-3.5 max-h-[70vh] overflow-y-auto pr-1">
+      <!-- REGISTRATION FORM: ONLY NAME, PHONE NUMBER, COUNTRY, PIN NUMBER, PHOTO, MAIL ID + 6-DIGIT VERIFICATION CODE -->
+      <form id="registerFormPanel" onsubmit="completeRegistration(event)" class="hidden space-y-3.5 max-h-[72vh] overflow-y-auto pr-1">
+        <!-- Profile Photo -->
         <div class="flex items-center gap-3.5 p-3 rounded-2xl border border-slate-500/20">
           <img id="regPhotoPreview" src="https://ui-avatars.com/api/?name=CH&background=1e293b&color=f59e0b" class="w-16 h-16 rounded-full object-cover border-2 border-amber-500 shrink-0">
           <div class="flex-1">
@@ -198,89 +194,42 @@
             <input id="regName" required type="text" autocomplete="off" placeholder="Enter full name" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">Mobile Number *</label>
-            <input id="regPhone" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
+            <label class="block text-xs font-bold mb-1">Phone Number *</label>
+            <input id="regPhone" required type="tel" autocomplete="off" placeholder="Enter phone number" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold mb-1">Set 4-Digit PIN *</label>
-            <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="4-digit PIN (e.g. 1234)" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold tracking-widest">
+            <label class="block text-xs font-bold mb-1">Country *</label>
+            <input id="regCountry" required type="text" autocomplete="off" placeholder="Enter country (e.g. India)" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">City / Area *</label>
-            <input id="regLocation" required type="text" autocomplete="off" placeholder="Enter city or area" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
+            <label class="block text-xs font-bold mb-1">4-Digit PIN Number *</label>
+            <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="Set 4-digit PIN" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-extrabold tracking-[0.3em] text-center">
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Mail ID + 6-Digit Verification Code -->
+        <div class="p-3 rounded-2xl border border-amber-500/40 bg-amber-500/5 space-y-2.5">
+          <label class="block text-xs font-extrabold accent-text">Mail ID & 6-Digit Verification Code *</label>
+          <div class="flex gap-2">
+            <input id="regEmail" required type="email" autocomplete="off" placeholder="Enter your mail ID" class="flex-1 app-input rounded-xl px-3 py-2 text-xs">
+            <button type="button" onclick="sendEmailVerificationCode()" id="btnSendMailCode" class="px-3 py-2 rounded-xl gradient-btn text-xs font-extrabold shrink-0">
+              Send 6-Digit Code
+            </button>
+          </div>
+          <div id="mailCodeStatusBox" class="hidden text-[11px] font-bold text-emerald-500 flex flex-wrap items-center justify-between gap-2">
+            <span id="mailCodeStatusText">6-digit code sent!</span>
+            <a id="openMailClientLink" href="#" target="_blank" class="underline text-amber-400">Open Mail App</a>
+          </div>
           <div>
-            <label class="block text-xs font-bold mb-1">Experience *</label>
-            <select id="regExperience" required class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-semibold">
-              <option value="Fresher / Beginner">Fresher / Beginner</option>
-              <option value="1 - 2 Years">1 - 2 Years</option>
-              <option value="3 - 5 Years">3 - 5 Years</option>
-              <option value="5 - 10 Years">5 - 10 Years</option>
-              <option value="10+ Years Senior">10+ Years Senior</option>
-            </select>
+            <input id="regMailCodeInput" required type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="off" placeholder="Enter 6-digit verification code" class="w-full app-input rounded-xl px-3 py-2.5 text-sm font-extrabold tracking-[0.35em] text-center">
           </div>
-          <div>
-            <label class="block text-xs font-bold mb-1">Government ID (Optional at Register)</label>
-            <input id="regGovtIdNum" type="text" autocomplete="off" placeholder="Optional now (Required for Camera/Lens Rent)" class="w-full app-input rounded-xl px-3 py-2.5 text-xs">
-          </div>
-        </div>
-
-        <div class="p-3 rounded-2xl border border-slate-500/20 space-y-2.5">
-          <label class="block text-xs font-extrabold accent-text">Camera & Rental Gear Details *</label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input id="regCamUsing" required type="text" autocomplete="off" placeholder="Camera you use *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            <input id="regCamBring" required type="text" autocomplete="off" placeholder="Camera bringing to shoot *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-          <input id="regRentCameras" required type="text" autocomplete="off" placeholder="Cameras for rent (or None) *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input id="regRentLights" required type="text" autocomplete="off" placeholder="Lights for rent (or None) *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            <input id="regRentLenses" required type="text" autocomplete="off" placeholder="Lenses for rent (or None) *" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold mb-1">Primary Role *</label>
-          <select id="regRole" required onchange="toggleRoleFields()" class="w-full app-input rounded-xl px-3 py-2.5 text-xs font-bold">
-            <option value="Crew & Operator">Crew / Helper / Drone / LED / Net Live / Rental</option>
-            <option value="Photographer / Studio">Photographer / Studio</option>
-            <option value="Photography Accessories Shop">Photography Accessories Shop</option>
-          </select>
-        </div>
-
-        <div id="crewExtraFields" class="space-y-2 p-3 rounded-2xl border border-slate-500/20">
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center gap-2"><input type="checkbox" value="Photography Helper" class="regSkillCheck" checked><span>Helper</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Drone Operator" class="regSkillCheck"><span>Drone Operator</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="LED Wall" class="regSkillCheck"><span>LED Wall</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Net Live" class="regSkillCheck"><span>Net Live</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Reels Maker" class="regSkillCheck"><span>Reels Maker</span></label>
-            <label class="flex items-center gap-2"><input type="checkbox" value="Lights & Lens Rent" class="regSkillCheck"><span>Lights & Lens Rent</span></label>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="regHalfRate" type="text" autocomplete="off" placeholder="Half-day rate" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            <input id="regFullRate" type="text" autocomplete="off" placeholder="Full-day / Rent rate" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-        </div>
-
-        <div id="shopExtraFields" class="hidden space-y-2 p-3 rounded-2xl border border-slate-500/20">
-          <input id="regShopName" type="text" autocomplete="off" placeholder="Shop Name" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="regShopAddress" type="text" autocomplete="off" placeholder="Full Shop Address" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="regShopMap" type="url" autocomplete="off" placeholder="Google Maps Link" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <div class="grid grid-cols-2 gap-2">
-            <input id="regShopTime" type="text" autocomplete="off" placeholder="Shop Timings" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-            <input id="regShopContact" type="tel" autocomplete="off" placeholder="Shop Contact" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          </div>
-          <input id="regShopItems" type="text" autocomplete="off" placeholder="Accessories & Rental items" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
 
         <button type="submit" id="btnRegSubmit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Register & Save 4-Digit PIN <i class="fa-solid fa-check-circle ml-1.5"></i>
+          Verify Code & Open App <i class="fa-solid fa-check-circle ml-1.5"></i>
         </button>
       </form>
     </div>
@@ -320,7 +269,6 @@
       </div>
     </nav>
 
-    <!-- Guest Preview Banner -->
     <div id="guestPreviewBanner" class="hidden max-w-5xl w-full mx-auto px-4 pt-3">
       <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span class="font-bold text-emerald-500"><i class="fa-solid fa-eye mr-1.5"></i>Guest View Only — Interface preview active. Register or Login with 4-digit PIN to book or post.</span>
@@ -442,7 +390,7 @@
     </footer>
   </div>
 
-  <!-- WIZARD MODAL (CITY, DATE, TIME & VENUE) -->
+  <!-- WIZARD MODAL -->
   <div id="modalActionWizard" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
@@ -539,7 +487,7 @@
             <input id="quickChangePhotoInput" type="file" accept="image/*" onchange="openCropperModal(this, 'drawerPhoto', true)" class="hidden">
           </div>
           <h3 id="drawerName" class="text-lg font-extrabold mt-2">User</h3>
-          <span id="drawerRoleBadge" class="inline-block mt-1 px-3 py-0.5 rounded-full bg-slate-500/15 text-xs font-bold">Role</span>
+          <span id="drawerRoleBadge" class="inline-block mt-1 px-3 py-0.5 rounded-full bg-slate-500/15 text-xs font-bold">Member</span>
         </div>
 
         <div id="drawerStatusBox" class="p-3 rounded-2xl border border-slate-500/20 mb-3">
@@ -576,25 +524,19 @@
       <form onsubmit="saveProfileUpdates(event)" class="space-y-3">
         <input id="editName" required type="text" placeholder="Full Name" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         <div class="grid grid-cols-2 gap-2">
-          <input id="editPhone" required type="tel" placeholder="Mobile Number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="editPhone" required type="tel" placeholder="Phone Number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           <input id="editPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4-Digit PIN" class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold">
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <input id="editLocation" required type="text" placeholder="City / Location" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="editGovtIdNum" type="text" placeholder="Govt ID Number (Optional)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="editCountry" required type="text" placeholder="Country" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="editLocation" required type="text" placeholder="City / Area" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
+        <input id="editEmail" required type="email" placeholder="Mail ID" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+        <input id="editGovtIdNum" type="text" placeholder="Govt ID Number (Optional)" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+        <input id="editRentCameras" type="text" placeholder="Cameras for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         <div class="grid grid-cols-2 gap-2">
-          <input id="editCamUsing" required type="text" placeholder="Camera You Use" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="editCamBring" required type="text" placeholder="Camera Bringing" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        </div>
-        <input id="editRentCameras" required type="text" placeholder="Cameras for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        <div class="grid grid-cols-2 gap-2">
-          <input id="editRentLights" required type="text" placeholder="Lights for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="editRentLenses" required type="text" placeholder="Lenses for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <input id="editHalfRate" type="text" placeholder="Half-day rate" class="w-full app-input rounded-xl px-3 py-2 text-xs">
-          <input id="editFullRate" type="text" placeholder="Full-day / Rent rate" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="editRentLights" type="text" placeholder="Lights for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          <input id="editRentLenses" type="text" placeholder="Lenses for Rent" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
         <button type="submit" class="w-full py-3 rounded-xl gradient-btn font-extrabold text-xs shadow-lg">Save Changes</button>
       </form>
@@ -631,7 +573,6 @@
           <input id="qbLocation" required type="text" placeholder="Enter city and venue" class="w-full app-input rounded-xl px-3 py-2 text-xs">
         </div>
 
-        <!-- Mandatory Govt ID Box for Camera / Lens Rental -->
         <div id="qbRentalGovtIdBox" class="hidden p-3 rounded-2xl bg-amber-500/10 border border-amber-500/40 space-y-1.5">
           <label class="block text-xs font-extrabold accent-text">Government ID Required for Camera / Lens Rental *</label>
           <input id="qbGovtIdInput" type="text" placeholder="Enter Aadhaar / PAN / Voter / Driving Licence ID" class="w-full app-input rounded-xl px-3 py-2 text-xs font-semibold">
@@ -662,7 +603,7 @@
   </script>
   <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 
-  <!-- LIVE MOBILE DATE & TIME + DAY/NIGHT + THEME COLORS + PHOTO CROPPER -->
+  <!-- LIVE DATE & TIME + LANGUAGE + DAY/NIGHT + THEME COLORS + PHOTO CROPPER + MAIL OTP -->
   <script>
     window.addEventListener('error', (e) => { console.warn('Handled:', e.message); return true; });
     window.addEventListener('unhandledrejection', (e) => { e.preventDefault(); });
@@ -671,7 +612,6 @@
       navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
     }
 
-    // 1. LIVE MOBILE DATE & TIME (ALWAYS CONNECTED)
     function updateLiveDateTime() {
       const now = new Date();
       const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -684,7 +624,6 @@
     updateLiveDateTime();
     setInterval(updateLiveDateTime, 1000);
 
-    // 2. LANGUAGE SWITCHER (INSTANT COOKIE + GOOGLE TRANSLATE)
     window.applyQuickLanguage = function(langCode) {
       localStorage.setItem('ch_lang', langCode);
       document.cookie = `googtrans=/en/${langCode}; path=/`;
@@ -695,10 +634,8 @@
         gtCombo.dispatchEvent(new Event('change'));
       }
     };
-    const savedLang = localStorage.getItem('ch_lang') || 'en';
-    document.getElementById('quickLangSelect').value = savedLang;
+    document.getElementById('quickLangSelect').value = localStorage.getItem('ch_lang') || 'en';
 
-    // 3. DAY / NIGHT + THEME COLOUR SWITCHER
     let dayNightMode = localStorage.getItem('ch_daynight') || 'auto';
     let colorPalette = localStorage.getItem('ch_palette') || 'gold';
     const palettes = ['gold', 'emerald', 'blue', 'violet'];
@@ -733,7 +670,7 @@
     applyAppearance();
     setInterval(applyAppearance, 60000);
 
-    // 4. PHOTO CROPPER
+    // PHOTO CROPPER
     let cropImg = new Image(), cropTargetImgId = '', cropInstantCloud = false;
     let cropX = 0, cropY = 0, isDragging = false, startX = 0, startY = 0;
     window.croppedProfileDataUrl = '';
@@ -781,6 +718,29 @@
       document.getElementById('modalPhotoCropper').classList.add('hidden');
       if (cropInstantCloud && window.updateCloudPhotoDirect) window.updateCloudPhotoDirect(dataUrl);
     };
+
+    // 6-DIGIT MAIL VERIFICATION CODE GENERATOR & LINK
+    window.generatedMailCode = '';
+    window.sendEmailVerificationCode = function() {
+      const emailVal = document.getElementById('regEmail').value.trim();
+      if (!emailVal || !emailVal.includes('@')) {
+        alert('Please enter a valid Mail ID first.');
+        return;
+      }
+      window.generatedMailCode = String(Math.floor(100000 + Math.random() * 900000));
+      sessionStorage.setItem('ch_mail_otp', window.generatedMailCode);
+      sessionStorage.setItem('ch_mail_target', emailVal);
+
+      const subject = encodeURIComponent('ClickHelper 6-Digit Verification Code');
+      const body = encodeURIComponent(`Your ClickHelper 6-digit verification code is: ${window.generatedMailCode}`);
+      const mailtoHref = `mailto:${encodeURIComponent(emailVal)}?subject=${subject}&body=${body}`;
+
+      document.getElementById('openMailClientLink').href = mailtoHref;
+      document.getElementById('mailCodeStatusText').textContent = `Code generated for ${emailVal}: ${window.generatedMailCode}`;
+      document.getElementById('mailCodeStatusBox').classList.remove('hidden');
+
+      window.location.href = mailtoHref;
+    };
   </script>
 
   <!-- FIREBASE & APP LOGIC -->
@@ -802,7 +762,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_v3_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_v4_user')) || null;
     let registeredUsers = [];
     let jobs = [];
     let requests = [];
@@ -825,7 +785,7 @@
       registeredUsers = data ? Object.values(data).reverse() : [];
       if (currentUser && !currentUser.isGuest && data && data[currentUser.id]) {
         currentUser = data[currentUser.id];
-        localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
         updateHeaderUI();
       }
       updateCounts();
@@ -855,24 +815,23 @@
       document.getElementById('tabRegister').className = !isLogin ? 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold gradient-btn shadow' : 'py-2.5 rounded-xl text-xs sm:text-sm font-extrabold sub-text';
     };
 
-    // GUEST MODE: INTERFACE PREVIEW ONLY (NO BOOKING / POSTING / EDITING)
     window.enterAsGuest = function() {
       currentUser = {
         id: 'guest_' + Date.now(),
         isGuest: true,
         name: 'Guest User',
         phone: '',
-        location: '',
+        country: '',
+        email: '',
         role: 'Guest (View Only)',
         photoUrl: 'https://ui-avatars.com/api/?name=Guest&background=10b981&color=fff&bold=true',
         isAvailable: true
       };
-      localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
       initAppAfterLogin();
       showToast('Guest View Only Mode');
     };
 
-    // LOGIN WITH MOBILE + MANDATORY 4-DIGIT PIN
     window.handlePinLogin = function(e) {
       e.preventDefault();
       const phoneInput = document.getElementById('loginPhone').value.replace(/\s+/g, '');
@@ -890,28 +849,33 @@
         return;
       }
       if ((foundUser.pin || '') !== pinInput) {
-        alert('Incorrect 4-Digit PIN! Please try again.');
+        alert('Incorrect 4-Digit PIN!');
         return;
       }
 
       currentUser = foundUser;
-      localStorage.setItem('ch_v3_user', JSON.stringify(foundUser));
+      localStorage.setItem('ch_v4_user', JSON.stringify(foundUser));
       initAppAfterLogin();
       showToast(`Welcome ${foundUser.name}!`);
     };
 
-    window.toggleRoleFields = function() {
-      const role = document.getElementById('regRole').value;
-      document.getElementById('shopExtraFields').classList.toggle('hidden', role !== 'Photography Accessories Shop');
-      document.getElementById('crewExtraFields').classList.toggle('hidden', role === 'Photography Accessories Shop');
-    };
-
-    // REGISTRATION WITH 4-DIGIT PIN (GOVT ID OPTIONAL)
     window.completeRegistration = async function(e) {
       e.preventDefault();
       const pinVal = document.getElementById('regPin').value.trim();
+      const emailVal = document.getElementById('regEmail').value.trim();
+      const enteredCode = document.getElementById('regMailCodeInput').value.trim();
+      const expectedCode = window.generatedMailCode || sessionStorage.getItem('ch_mail_otp') || '';
+
       if (!/^[0-9]{4}$/.test(pinVal)) {
-        alert('4-Digit PIN must contain exactly 4 numbers (e.g. 1234).');
+        alert('PIN number must be 4 digits.');
+        return;
+      }
+      if (!expectedCode) {
+        alert('Please tap "Send 6-Digit Code" for your Mail ID first.');
+        return;
+      }
+      if (!/^[0-9]{6}$/.test(enteredCode) || enteredCode !== expectedCode) {
+        alert('Invalid 6-digit verification code! Please enter the exact 6-digit code.');
         return;
       }
 
@@ -919,42 +883,37 @@
       btn.disabled = true;
       try {
         const uid = 'u_' + Date.now();
-        const role = document.getElementById('regRole').value;
-        const selectedSkills = Array.from(document.querySelectorAll('.regSkillCheck:checked')).map(cb => cb.value);
-
+        const countryVal = document.getElementById('regCountry').value.trim();
         const userObj = {
           id: uid,
           isGuest: false,
-          name: document.getElementById('regName').value,
-          phone: document.getElementById('regPhone').value,
+          name: document.getElementById('regName').value.trim(),
+          phone: document.getElementById('regPhone').value.trim(),
+          country: countryVal,
+          location: countryVal,
           pin: pinVal,
-          location: document.getElementById('regLocation').value,
-          experience: document.getElementById('regExperience').value,
-          govtIdNum: document.getElementById('regGovtIdNum').value || '',
-          camUsing: document.getElementById('regCamUsing').value,
-          camBring: document.getElementById('regCamBring').value,
-          rentCameras: document.getElementById('regRentCameras').value,
-          rentLights: document.getElementById('regRentLights').value,
-          rentLenses: document.getElementById('regRentLenses').value,
-          role: role,
-          skills: selectedSkills,
+          email: emailVal,
+          emailVerified: true,
+          govtIdNum: '',
+          camUsing: '',
+          camBring: '',
+          rentCameras: 'None',
+          rentLights: 'None',
+          rentLenses: 'None',
+          role: 'Member',
+          skills: ['Photography Helper'],
           isAvailable: true,
           photoUrl: window.croppedProfileDataUrl || 'https://ui-avatars.com/api/?name=CH&background=f59e0b&color=000',
-          halfRate: document.getElementById('regHalfRate').value || 'Contact',
-          fullRate: document.getElementById('regFullRate').value || 'Contact',
-          shopName: document.getElementById('regShopName').value || document.getElementById('regName').value,
-          shopAddress: document.getElementById('regShopAddress').value || '',
-          shopMap: document.getElementById('regShopMap').value || '',
-          shopTime: document.getElementById('regShopTime').value || '9 AM - 9 PM',
-          shopContact: document.getElementById('regShopContact').value || document.getElementById('regPhone').value,
-          shopItems: document.getElementById('regShopItems').value || 'Camera Accessories & Rentals'
+          halfRate: 'Contact',
+          fullRate: 'Contact'
         };
 
         currentUser = userObj;
-        localStorage.setItem('ch_v3_user', JSON.stringify(userObj));
+        localStorage.setItem('ch_v4_user', JSON.stringify(userObj));
         await set(ref(db, 'users/' + uid), userObj);
+        sessionStorage.removeItem('ch_mail_otp');
         initAppAfterLogin();
-        showToast('Registered with 4-Digit PIN!');
+        showToast('Email Verified & Registered!');
       } catch (err) {
         alert('Error: ' + err.message);
       } finally {
@@ -1003,7 +962,7 @@
     window.setAvailabilityStatus = async function(isAvail) {
       if (!requireRegisteredAccount('change availability status')) return;
       currentUser.isAvailable = isAvail;
-      localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), { isAvailable: isAvail });
       updateHeaderUI();
       openLeftDrawer();
@@ -1013,7 +972,7 @@
     window.updateCloudPhotoDirect = async function(newPhoto) {
       if (!requireRegisteredAccount('update profile photo')) return;
       currentUser.photoUrl = newPhoto;
-      localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), { photoUrl: newPhoto });
       document.getElementById('navUserPhoto').src = newPhoto;
       showToast('Photo Updated!');
@@ -1159,7 +1118,7 @@
       grid.innerHTML = '';
 
       if (currentSection === 'helpers') {
-        const list = registeredUsers.filter(u => u.role !== 'Photography Accessories Shop' && (!query || (u.location || '').toLowerCase().includes(query) || (u.name || '').toLowerCase().includes(query)) && (selectedCat === 'ALL' || (u.skills || []).includes(selectedCat)));
+        const list = registeredUsers.filter(u => u.role !== 'Photography Accessories Shop' && (!query || (u.location || '').toLowerCase().includes(query) || (u.country || '').toLowerCase().includes(query) || (u.name || '').toLowerCase().includes(query)) && (selectedCat === 'ALL' || (u.skills || []).includes(selectedCat)));
         if (!list.length) { grid.innerHTML = `<div class="col-span-full app-card rounded-2xl p-8 text-center text-xs sub-text">No crew found. Clear search to see all.</div>`; return; }
         list.forEach(u => {
           const isGreen = u.isAvailable !== false;
@@ -1170,13 +1129,8 @@
                   <img src="${u.photoUrl}" class="w-14 h-14 rounded-full object-cover border-2 ${isGreen ? 'border-emerald-500' : 'border-red-500'}">
                   <div>
                     <h3 class="font-extrabold text-sm">${u.name}</h3>
-                    <p class="text-xs sub-text"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${u.location}</p>
-                    <span class="text-[10px] font-bold sub-text">${u.experience || ''}</span>
+                    <p class="text-xs sub-text"><i class="fa-solid fa-earth-americas accent-text mr-1"></i>${u.country || u.location}</p>
                   </div>
-                </div>
-                <div class="text-[11px] space-y-1 p-2.5 rounded-xl bg-slate-500/10 mb-3">
-                  <p><strong>Camera:</strong> ${u.camUsing || '-'} (${u.camBring || '-'})</p>
-                  <p><strong>Rate:</strong> ${u.halfRate} / <span class="text-emerald-500 font-bold">${u.fullRate}</span></p>
                 </div>
               </div>
               <button onclick="openBookingModal('${u.name}', 'Crew Booking', '${u.phone}', false)" class="w-full py-2 rounded-xl gradient-btn text-xs font-extrabold">Book Crew</button>
@@ -1203,7 +1157,6 @@
                   <p><strong>Cameras:</strong> ${u.rentCameras}</p>
                   <p><strong>Lights:</strong> ${u.rentLights}</p>
                   <p><strong>Lenses:</strong> ${u.rentLenses}</p>
-                  <p><strong>Rent:</strong> <span class="text-emerald-500 font-bold">${u.fullRate}</span></p>
                 </div>
               </div>
               <button onclick="openBookingModal('${u.name}', 'Camera & Lens Rental', '${u.phone}', true)" class="w-full py-2 rounded-xl gradient-btn text-xs font-extrabold">Book Rental (Govt ID Required)</button>
@@ -1268,7 +1221,6 @@
       }
     };
 
-    // BOOKING MODAL: GOVT ID MANDATORY ONLY WHEN BOOKING CAMERA OR LENS RENTAL
     window.openBookingModal = function(targetName, title, targetPhone, isRentalGear = false) {
       if (!requireRegisteredAccount('make a booking')) return;
       pendingBookingTarget = { targetName, title, targetPhone, isRentalGear };
@@ -1326,7 +1278,7 @@
 
       if (pendingBookingTarget.isRentalGear && govtVal && !currentUser.govtIdNum) {
         currentUser.govtIdNum = govtVal;
-        localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
         await update(ref(db, 'users/' + currentUser.id), { govtIdNum: govtVal });
       }
 
@@ -1374,12 +1326,12 @@
       } else {
         document.getElementById('drawerDetailsList').innerHTML = `
           <p><strong>Phone:</strong> ${currentUser.phone}</p>
-          <p><strong>City:</strong> ${currentUser.location}</p>
-          <p><strong>Govt ID:</strong> ${currentUser.govtIdNum || 'Not added (Required for Camera/Lens Rent)'}</p>
-          <p><strong>Camera:</strong> ${currentUser.camUsing || '-'}</p>
-          <p><strong>Rent Cameras:</strong> ${currentUser.rentCameras || '-'}</p>
-          <p><strong>Rent Lights:</strong> ${currentUser.rentLights || '-'}</p>
-          <p><strong>Rent Lenses:</strong> ${currentUser.rentLenses || '-'}</p>
+          <p><strong>Country:</strong> ${currentUser.country || '-'}</p>
+          <p><strong>Mail ID:</strong> ${currentUser.email || '-'} ${currentUser.emailVerified ? '✅' : ''}</p>
+          <p><strong>Govt ID:</strong> ${currentUser.govtIdNum || 'Optional (Required for Camera/Lens Rent)'}</p>
+          <p><strong>Rent Cameras:</strong> ${currentUser.rentCameras || 'None'}</p>
+          <p><strong>Rent Lights:</strong> ${currentUser.rentLights || 'None'}</p>
+          <p><strong>Rent Lenses:</strong> ${currentUser.rentLenses || 'None'}</p>
         `;
       }
       document.getElementById('leftProfileDrawer').classList.remove('hidden');
@@ -1393,15 +1345,13 @@
       document.getElementById('editName').value = currentUser.name || '';
       document.getElementById('editPhone').value = currentUser.phone || '';
       document.getElementById('editPin').value = currentUser.pin || '';
+      document.getElementById('editCountry').value = currentUser.country || '';
       document.getElementById('editLocation').value = currentUser.location || '';
+      document.getElementById('editEmail').value = currentUser.email || '';
       document.getElementById('editGovtIdNum').value = currentUser.govtIdNum || '';
-      document.getElementById('editCamUsing').value = currentUser.camUsing || '';
-      document.getElementById('editCamBring').value = currentUser.camBring || '';
       document.getElementById('editRentCameras').value = currentUser.rentCameras || '';
       document.getElementById('editRentLights').value = currentUser.rentLights || '';
       document.getElementById('editRentLenses').value = currentUser.rentLenses || '';
-      document.getElementById('editHalfRate').value = currentUser.halfRate || '';
-      document.getElementById('editFullRate').value = currentUser.fullRate || '';
       openModal('modalEditProfile');
     };
 
@@ -1413,17 +1363,15 @@
         name: document.getElementById('editName').value,
         phone: document.getElementById('editPhone').value,
         pin: pinVal,
+        country: document.getElementById('editCountry').value,
         location: document.getElementById('editLocation').value,
+        email: document.getElementById('editEmail').value,
         govtIdNum: document.getElementById('editGovtIdNum').value,
-        camUsing: document.getElementById('editCamUsing').value,
-        camBring: document.getElementById('editCamBring').value,
         rentCameras: document.getElementById('editRentCameras').value,
         rentLights: document.getElementById('editRentLights').value,
-        rentLenses: document.getElementById('editRentLenses').value,
-        halfRate: document.getElementById('editHalfRate').value,
-        fullRate: document.getElementById('editFullRate').value
+        rentLenses: document.getElementById('editRentLenses').value
       });
-      localStorage.setItem('ch_v3_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v4_user', JSON.stringify(currentUser));
       await set(ref(db, 'users/' + currentUser.id), currentUser);
       closeModal('modalEditProfile');
       initAppAfterLogin();
@@ -1433,7 +1381,7 @@
     window.logoutAndSwitchAccount = function() {
       closeLeftDrawer();
       currentUser = null;
-      localStorage.removeItem('ch_v3_user');
+      localStorage.removeItem('ch_v4_user');
       initAppAfterLogin();
     };
 

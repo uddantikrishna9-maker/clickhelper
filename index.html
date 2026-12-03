@@ -126,7 +126,7 @@
     </div>
   </div>
 
-  <!-- SCREEN 1: PAIRED MOBILE + 4-DIGIT PIN LOGIN (4 WRONG ATTEMPTS = 1 DAY BLOCK) & REGISTER -->
+  <!-- SCREEN 1: PAIRED MOBILE + 4-DIGIT PIN LOGIN (4 WRONG ATTEMPTS = 1 DAY BLOCK) & REGISTER WITH WHATSAPP NUMBER -->
   <div id="entryGateView" class="flex-1 flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-6 shadow-2xl my-3 border border-slate-500/20">
       <div class="text-center mb-5">
@@ -162,24 +162,31 @@
         </button>
       </form>
 
-      <!-- REGISTRATION FORM -->
-      <form id="registerForm" onsubmit="handleAccountRegistration(event)" class="hidden space-y-3 max-h-[68vh] overflow-y-auto pr-1">
+      <!-- REGISTRATION FORM: PHONE NUMBER, WHATSAPP NUMBER, NAME, 4-DIGIT PIN, LOCATION & AVAILABLE DATES -->
+      <form id="registerForm" onsubmit="handleAccountRegistration(event)" class="hidden space-y-3 max-h-[70vh] overflow-y-auto pr-1">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">Mobile Number *</label>
-            <input id="regMobile" required type="tel" autocomplete="off" placeholder="Enter mobile number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <label class="block text-xs font-bold mb-1">Phone Number *</label>
+            <input id="regMobile" required type="tel" oninput="syncWhatsappWithMobile()" autocomplete="off" placeholder="Enter phone number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
+          <div>
+            <label class="block text-xs font-bold mb-1 text-emerald-500"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp Number *</label>
+            <input id="regWhatsapp" required type="tel" autocomplete="off" placeholder="WhatsApp number for requests" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold mb-1">Full Name *</label>
             <input id="regName" required type="text" autocomplete="off" placeholder="Enter full name" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold mb-1">4-Digit PIN *</label>
             <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="4 digits" class="w-full app-input rounded-xl px-3 py-2 text-xs font-extrabold tracking-[0.4em] text-center">
           </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold mb-1">Role *</label>
             <select id="regRole" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold">
@@ -189,6 +196,18 @@
               <option value="Helpers">Helpers</option>
             </select>
           </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Available Date *</label>
+            <select id="regAvailMode" onchange="toggleRegAvailDate()" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold">
+              <option value="all_dates">All Dates Available</option>
+              <option value="specific_date">Specific Date</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="regSpecificDateBox" class="hidden">
+          <label class="block text-xs font-bold mb-1">Select Available Date (Calendar) *</label>
+          <input id="regSpecificDate" type="date" onclick="openCalendarPicker(this)" onfocus="openCalendarPicker(this)" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">
         </div>
 
         <div>
@@ -219,7 +238,7 @@
         </div>
 
         <button type="submit" class="w-full py-3.5 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Register & Open App <i class="fa-solid fa-check-circle ml-1.5"></i>
+          Register & Enable WhatsApp Requests <i class="fa-brands fa-whatsapp ml-1.5"></i>
         </button>
       </form>
     </div>
@@ -246,17 +265,24 @@
           <span class="text-lg sm:text-xl font-extrabold">Click<span class="accent-text">Helper</span></span>
         </button>
 
-        <button id="btnHomeBack" onclick="goHome()" class="hidden px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
-          <i class="fa-solid fa-house"></i>
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btnHomeBack" onclick="goHome()" class="hidden px-3 py-2 rounded-xl app-card text-xs font-extrabold accent-text">
+            <i class="fa-solid fa-house"></i>
+          </button>
+          <button onclick="openRequestsHistory()" class="px-3 py-2 rounded-xl app-card text-xs font-extrabold flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-emerald-500 text-sm"></i>
+            <span class="hidden sm:inline">Requests</span>
+            <span id="reqBadgeCount" class="px-1.5 py-0.5 text-[10px] rounded-full gradient-btn font-extrabold">0</span>
+          </button>
+        </div>
       </div>
     </nav>
 
-    <!-- HOME: OPTION 1 (FREELANCERS, LIGHTING BOYS & HELPERS) + OPTION 2 (REGISTER AS HELPER / FREELANCER / LIGHTING BOY / CAMERA ASSISTANT) -->
+    <!-- HOME: OPTION 1 & OPTION 2 -->
     <section id="homeSquareView" class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 flex flex-col justify-center">
       <div class="text-center max-w-xl mx-auto mb-6">
         <h1 id="welcomeGreeting" class="text-2xl sm:text-3xl font-extrabold mb-1">Welcome!</h1>
-        <p class="text-xs sm:text-sm sub-text">Choose Option 1 to search or Option 2 to register your work & availability</p>
+        <p class="text-xs sm:text-sm sub-text">Search available crew & send direct WhatsApp requests, or register your availability</p>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto w-full">
@@ -267,30 +293,30 @@
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">1. Freelancers, Lighting Boys & Helpers</h2>
-            <p class="text-xs sub-text mt-1">India → State → District → Town / Village → Date</p>
+            <p class="text-xs sub-text mt-1">Search Available Crew, Phone & Direct WhatsApp Bridge</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-500 text-xs font-extrabold">
               <span id="countAvailUsers">0</span> Available →
             </span>
           </div>
         </button>
 
-        <!-- OPTION 2: REGISTER AS HELPER / FREELANCER / LIGHTING BOY / CAMERA ASSISTANT -->
+        <!-- OPTION 2: REGISTER AS CREW & WHATSAPP AVAILABILITY -->
         <button onclick="openSecondOptionRegisterModal()" class="app-card rounded-3xl p-5 flex items-center gap-4 text-left border-2 border-emerald-500/40 hover:border-emerald-500 transition shadow-xl">
           <div class="w-16 h-16 rounded-2xl bg-emerald-500/15 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-id-badge text-3xl text-emerald-500"></i>
           </div>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold">2. Register as Crew & Availability</h2>
-            <p class="text-xs sub-text mt-1">Helper, Freelancer, Lighting Boys & Camera Assistants</p>
+            <p class="text-xs sub-text mt-1">Lighting Boys, Camera Assistants, Helpers & WhatsApp</p>
             <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-extrabold">
-              Set Location & Dates →
+              Set Location, Dates & WhatsApp →
             </span>
           </div>
         </button>
       </div>
     </section>
 
-    <!-- AVAILABLE LIST VIEW -->
+    <!-- AVAILABLE LIST & WHATSAPP BRIDGE VIEW -->
     <section id="resultsWorkspaceView" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 py-5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
@@ -309,15 +335,15 @@
     </section>
 
     <footer class="border-t border-slate-500/20 py-4 px-4 text-center text-[11px] sub-text">
-      <strong>ClickHelper</strong>
+      <strong>ClickHelper</strong> • Direct WhatsApp Bridge
     </footer>
   </div>
 
-  <!-- MODAL: OPTION 1 (FREELANCERS / LIGHTING BOYS / HELPERS + INDIA STATES, DISTRICTS, TOWNS/MANDALS/VILLAGES + CALENDAR DATE) -->
+  <!-- MODAL: OPTION 1 SEARCH FILTER -->
   <div id="modalFirstOption" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold">Freelancers, Lighting Boys & Helpers</h3>
+        <h3 class="text-base font-extrabold">Find Available Freelancers, Lighting Boys & Helpers</h3>
         <button onclick="closeModal('modalFirstOption')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
@@ -367,17 +393,17 @@
         </div>
 
         <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Show List <i class="fa-solid fa-list ml-1.5"></i>
+          Show Available List <i class="fa-solid fa-list ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL: OPTION 2 (REGISTER AS HELPER / FREELANCER / LIGHTING BOYS / CAMERA ASSISTANTS + WORK LOCATION + DATES / ALL DATES) -->
+  <!-- MODAL: OPTION 2 (REGISTER AS HELPER / FREELANCER / LIGHTING BOYS / CAMERA ASSISTANTS + WHATSAPP + LOCATION + DATES) -->
   <div id="modalSecondOptionCrew" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
     <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-3">
-        <h3 class="text-base font-extrabold">Register Role, Work Location & Availability</h3>
+        <h3 class="text-base font-extrabold">Register Role, WhatsApp & Availability</h3>
         <button onclick="closeModal('modalSecondOptionCrew')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
       </div>
 
@@ -394,29 +420,39 @@
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">2. State You Live In *</label>
+            <label class="block text-xs font-bold mb-1">2. Phone Number *</label>
+            <input id="secPhoneInput" required type="tel" autocomplete="off" placeholder="Phone number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1 text-emerald-500"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp Number *</label>
+            <input id="secWhatsappInput" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold mb-1">3. State You Live In *</label>
             <select id="secState" onchange="populateSecDistricts()" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">3. District You Live In *</label>
+            <label class="block text-xs font-bold mb-1">4. District You Live In *</label>
             <select id="secDistrict" onchange="populateSecTowns()" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold"></select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold mb-1">4. Town You Live In *</label>
+            <label class="block text-xs font-bold mb-1">5. Town You Live In *</label>
             <select id="secTown" class="w-full app-input rounded-xl px-2.5 py-2 text-xs font-bold"></select>
           </div>
           <div>
-            <label class="block text-xs font-bold mb-1">5. Village You Want to Work In *</label>
+            <label class="block text-xs font-bold mb-1">6. Village You Want to Work In *</label>
             <input id="secWorkVillage" required type="text" autocomplete="off" placeholder="Enter work village" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
 
-        <!-- AVAILABILITY DATES: SPECIFIC DATE / MULTIPLE DATES / ALL DATES AVAILABLE -->
         <div class="p-3 rounded-2xl border border-slate-500/20 space-y-2.5">
-          <label class="block text-xs font-extrabold accent-text">6. Availability Mode</label>
+          <label class="block text-xs font-extrabold accent-text">7. Available Dates</label>
           <select id="secAvailMode" onchange="toggleSecDateInputs()" class="w-full app-input rounded-xl px-3 py-2 text-xs font-bold">
             <option value="all_dates">All Dates Available</option>
             <option value="specific_date">Specific Date Available</option>
@@ -430,18 +466,29 @@
 
           <div id="secMultiDatesBox" class="hidden">
             <label class="block text-xs font-bold mb-1">Available Dates (comma separated)</label>
-            <input id="secMultiDates" type="text" autocomplete="off" placeholder="e.g. 2026-12-10, 2026-12-12, 2026-12-15" class="w-full app-input rounded-xl px-3 py-2 text-xs">
+            <input id="secMultiDates" type="text" autocomplete="off" placeholder="e.g. 2026-12-10, 2026-12-12" class="w-full app-input rounded-xl px-3 py-2 text-xs">
           </div>
         </div>
 
         <button type="submit" class="w-full py-3 rounded-2xl gradient-btn font-extrabold text-sm shadow-lg">
-          Save Location & Profile <i class="fa-solid fa-check-circle ml-1.5"></i>
+          Save WhatsApp, Location & Availability <i class="fa-brands fa-whatsapp ml-1.5"></i>
         </button>
       </form>
     </div>
   </div>
 
-  <!-- LEFT PROFILE DRAWER: NAME, AVAILABILITY, PROFILE DETAILS & SETTINGS -->
+  <!-- MODAL: DIRECT WHATSAPP REQUEST BRIDGE PREVIEW & SEND -->
+  <div id="modalWhatsappBridge" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="app-card rounded-3xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-base font-extrabold text-emerald-500"><i class="fa-brands fa-whatsapp mr-1.5"></i>Send Request on WhatsApp</h3>
+        <button onclick="closeModal('modalWhatsappBridge')" class="sub-text"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div id="waBridgeBody" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- LEFT PROFILE DRAWER -->
   <div id="leftProfileDrawer" class="fixed inset-0 z-50 hidden modal-backdrop flex">
     <div class="w-80 sm:w-96 max-w-[88vw] app-card border-r h-full p-5 flex flex-col justify-between shadow-2xl overflow-y-auto">
       <div>
@@ -458,7 +505,6 @@
           <h3 id="drawerName" class="text-base font-extrabold mt-2">User</h3>
         </div>
 
-        <!-- AVAILABILITY (SINGLE DOT: GREEN = AVAILABLE, RED = NOT AVAILABLE) -->
         <div class="p-3 rounded-2xl border border-slate-500/20 mb-3">
           <span class="block text-[11px] sub-text font-semibold mb-2">Availability:</span>
           <div class="grid grid-cols-2 gap-2">
@@ -467,10 +513,8 @@
           </div>
         </div>
 
-        <!-- PROFILE DETAILS -->
         <div id="drawerProfileDetails" class="space-y-1 text-xs p-3.5 rounded-2xl border border-slate-500/20 mb-4"></div>
 
-        <!-- APP SETTINGS -->
         <div class="p-3.5 rounded-2xl border border-slate-500/20 space-y-3 mb-4 text-xs">
           <div class="font-extrabold uppercase accent-text text-[11px]">App Settings</div>
 
@@ -541,102 +585,102 @@
   <script>
     const INDIA_GEO_CATALOG = {
       "Andhra Pradesh": {
-        "Alluri Sitharama Raju": ["Paderu Town", "Chintapalli Mandal", "Rampachodavaram Town", "Araku Valley Village", "Munchingiputtu Village", "G. Madugula Village", "Koyyuru Village", "Ananthagiri Village", "Hukumpeta Village", "Dumbriguda Village", "Gangavaram Village", "Y. Ramavaram Village", "Devipatnam Village"],
-        "Anakapalli": ["Anakapalli Town", "Narsipatnam Town", "Yelamanchili Mandal", "Payakaraopeta Village", "Chodavaram Town", "Madugula Village", "Nakkapalli Village", "Kasimkota Village", "Rambilli Village", "Paravada Village", "Atchutapuram Village", "Rolugunta Village", "Kotauratla Village"],
-        "Ananthapuramu": ["Ananthapuramu City", "Guntakal Town", "Tadipatri Town", "Rayadurg Town", "Kalyandurg Town", "Uravakonda Town", "Gooty Town", "Pamidi Village", "Singanamala Village", "Bukkapatnam Village", "Kudair Village", "Bommanahal Village"],
-        "Annamayya": ["Rayachoti Town", "Madanapalle Town", "Rajampet Town", "Tamballapalle Village", "Kodur Town", "Vayalpad Village", "Gurramkonda Village", "Pileru Town", "Kalikiri Village", "Galiveedu Village", "Lakkireddipalli Village"],
-        "Bapatla": ["Bapatla Town", "Chirala Town", "Repalle Town", "Addanki Town", "Vetapalem Village", "Parchur Village", "Martur Village", "Karamchedu Village", "Cherukupalli Village", "Bhattiprolu Village", "Pittalavanipalem Village", "Nagaram Village"],
-        "Chittoor": ["Chittoor City", "Palamaner Town", "Nagari Town", "Kuppam Town", "Punganur Town", "Gangadhara Nellore Village", "Bangarupalem Village", "Karvetinagar Village", "GD Nellore Village", "Vadamalapeta Village", "Ramakuppam Village"],
-        "Dr. B.R. Ambedkar Konaseema": ["Amalapuram Town", "Razole Town", "Kothapeta Town", "Mummidivaram Village", "Mandapeta Town", "Ramachandrapuram Town", "Allavaram Village", "Ainavilli Village", "P. Gannavaram Village", "Katrenikona Village", "Uppalaguptam Village", "Malikipuram Village"],
-        "East Godavari": ["Rajahmundry City", "Kovvur Town", "Nidadavole Town", "Gokavaram Village", "Rajanagaram Village", "Korukonda Village", "Seethanagaram Village", "Devarapalli Village", "Chagallu Village", "Tallapudi Village", "Biccavolu Village", "Anaparthi Town"],
-        "Eluru": ["Eluru City", "Nuzvid Town", "Jangareddygudem Town", "Kaikalur Town", "Chintalapudi Village", "Kamavarapukota Village", "Dwaraka Tirumala Village", "Denduluru Village", "Pedavegi Village", "Unguturu Village", "Agiripalli Village", "Musunuru Village"],
-        "Guntur": ["Guntur City", "Tenali Town", "Tenali Mandal", "Mangalagiri Town", "Ponnur Town", "Angalakuduru Village", "Tadikonda Village", "Pedakakani Village", "Chebrolu Village", "Duggirala Village", "Kollipara Village", "Prathipadu Village", "Vatticherukuru Village"],
-        "Kakinada": ["Kakinada City", "Peddapuram Town", "Tuni Town", "Pithapuram Town", "Gollaprolu Village", "Jaggampeta Village", "Kirlampudi Village", "Rowthulapudi Village", "Sankhavaram Village", "U. Kothapalli Village", "Thondangi Village", "Yeleswaram Town"],
-        "Krishna": ["Machilipatnam Town", "Gudivada Town", "Penamaluru Mandal", "Chodavaram Village", "Avanigadda Town", "Vuyyuru Town", "Pedana Town", "Gannavaram Town", "Kankipadu Village", "Pamarru Village", "Movva Village", "Nagayalanka Village", "Ghantasala Village", "Mopidevi Village"],
-        "Kurnool": ["Kurnool City", "Adoni Town", "Yemmiganur Town", "Pattikonda Town", "Kodumur Village", "Mantralayam Village", "Kosigi Village", "Alur Village", "Aspari Village", "Holagunda Village", "Nandavaram Village", "C. Belagal Village"],
-        "Nandyal": ["Nandyal Town", "Allagadda Town", "Dhone Town", "Atmakur Town", "Banganapalle Village", "Koikuntla Village", "Banaganapalli Village", "Srisailam Village", "Velugodu Village", "Rudravaram Village", "Dornala Village", "Mahanandi Village"],
-        "NTR": ["Vijayawada City", "Nandigama Town", "Jaggayyapeta Town", "Mylavaram Town", "Tiruvuru Town", "Kanchikacherla Village", "Vatsavai Village", "Penuganchiprolu Village", "Ibrahimpatnam Village", "Gampalagudem Village", "Reddigudem Village", "A. Konduru Village"],
-        "Palnadu": ["Narasaraopet Town", "Gurazala Town", "Macherla Town", "Vinukonda Town", "Sattenapalle Town", "Piduguralla Town", "Rentachintala Village", "Dachepalli Village", "Karempudi Village", "Ipuru Village", "Rompicherla Village", "Muppalla Village"],
-        "Parvathipuram Manyam": ["Parvathipuram Town", "Palakonda Town", "Salur Town", "Kurupam Village", "Komarada Village", "Seethampeta Village", "Bhamini Village", "Veeraghattam Village", "Makkuva Village", "Pachipenta Village", "Garugubilli Village"],
-        "Prakasam": ["Ongole City", "Markapur Town", "Kandukur Town", "Giddalur Town", "Kanigiri Town", "Podili Village", "Chimakurthy Town", "Addanki Town", "Darsi Village", "Yerragondapalem Village", "Cumbum Village", "Tarlupadu Village"],
-        "Sri Potti Sriramulu Nellore": ["Nellore City", "Kavali Town", "Gudur Town", "Atmakur Town", "Udayagiri Village", "Buchireddypalem Village", "Kovur Town", "Allur Village", "Venkatachalam Village", "Indukurpet Village", "Podalakur Village", "Vinjamur Village"],
-        "Sri Sathya Sai": ["Puttaparthi Town", "Hindupur Town", "Dharmavaram Town", "Kadiri Town", "Penukonda Town", "Madakasira Town", "Lepakshi Village", "Gorantla Village", "Tanakal Village", "Nallamada Village", "Mudigubba Village", "Roddam Village"],
-        "Srikakulam": ["Srikakulam City", "Palasa Town", "Tekkali Town", "Amadalavalasa Town", "Ichchapuram Town", "Narasannapeta Town", "Ponduru Village", "Kotabommali Village", "Hiramandalam Village", "Pathapatnam Village", "Kaviti Village", "Sompeta Village"],
-        "Tirupati": ["Tirupati City", "Srikalahasti Town", "Sullurpeta Town", "Venkatagiri Town", "Naidupeta Town", "Chandragiri Village", "Renigunta Town", "Yerpedu Village", "Varadaiahpalem Village", "Kota Village", "Vakadu Village", "Balayapalli Village"],
+        "Alluri Sitharama Raju": ["Paderu Town", "Chintapalli Mandal", "Rampachodavaram Town", "Araku Valley Village", "Munchingiputtu Village", "G. Madugula Village", "Koyyuru Village", "Ananthagiri Village", "Hukumpeta Village", "Dumbriguda Village"],
+        "Anakapalli": ["Anakapalli Town", "Narsipatnam Town", "Yelamanchili Mandal", "Payakaraopeta Village", "Chodavaram Town", "Madugula Village", "Nakkapalli Village", "Kasimkota Village", "Paravada Village", "Atchutapuram Village"],
+        "Ananthapuramu": ["Ananthapuramu City", "Guntakal Town", "Tadipatri Town", "Rayadurg Town", "Kalyandurg Town", "Uravakonda Town", "Gooty Town", "Pamidi Village", "Singanamala Village"],
+        "Annamayya": ["Rayachoti Town", "Madanapalle Town", "Rajampet Town", "Tamballapalle Village", "Kodur Town", "Vayalpad Village", "Pileru Town", "Kalikiri Village"],
+        "Bapatla": ["Bapatla Town", "Chirala Town", "Repalle Town", "Addanki Town", "Vetapalem Village", "Parchur Village", "Martur Village", "Karamchedu Village", "Cherukupalli Village", "Bhattiprolu Village"],
+        "Chittoor": ["Chittoor City", "Palamaner Town", "Nagari Town", "Kuppam Town", "Punganur Town", "Gangadhara Nellore Village", "Bangarupalem Village", "Karvetinagar Village"],
+        "Dr. B.R. Ambedkar Konaseema": ["Amalapuram Town", "Razole Town", "Kothapeta Town", "Mummidivaram Village", "Mandapeta Town", "Ramachandrapuram Town", "Allavaram Village", "Ainavilli Village"],
+        "East Godavari": ["Rajahmundry City", "Kovvur Town", "Nidadavole Town", "Gokavaram Village", "Rajanagaram Village", "Korukonda Village", "Seethanagaram Village", "Anaparthi Town"],
+        "Eluru": ["Eluru City", "Nuzvid Town", "Jangareddygudem Town", "Kaikalur Town", "Chintalapudi Village", "Kamavarapukota Village", "Dwaraka Tirumala Village", "Denduluru Village"],
+        "Guntur": ["Guntur City", "Tenali Town", "Tenali Mandal", "Mangalagiri Town", "Ponnur Town", "Angalakuduru Village", "Tadikonda Village", "Pedakakani Village", "Chebrolu Village", "Duggirala Village", "Kollipara Village", "Prathipadu Village"],
+        "Kakinada": ["Kakinada City", "Peddapuram Town", "Tuni Town", "Pithapuram Town", "Gollaprolu Village", "Jaggampeta Village", "Kirlampudi Village", "Yeleswaram Town"],
+        "Krishna": ["Machilipatnam Town", "Gudivada Town", "Penamaluru Mandal", "Chodavaram Village", "Avanigadda Town", "Vuyyuru Town", "Pedana Town", "Gannavaram Town", "Kankipadu Village", "Pamarru Village", "Movva Village"],
+        "Kurnool": ["Kurnool City", "Adoni Town", "Yemmiganur Town", "Pattikonda Town", "Kodumur Village", "Mantralayam Village", "Kosigi Village", "Alur Village"],
+        "Nandyal": ["Nandyal Town", "Allagadda Town", "Dhone Town", "Atmakur Town", "Banganapalle Village", "Koikuntla Village", "Srisailam Village", "Velugodu Village"],
+        "NTR": ["Vijayawada City", "Nandigama Town", "Jaggayyapeta Town", "Mylavaram Town", "Tiruvuru Town", "Kanchikacherla Village", "Vatsavai Village", "Ibrahimpatnam Village"],
+        "Palnadu": ["Narasaraopet Town", "Gurazala Town", "Macherla Town", "Vinukonda Town", "Sattenapalle Town", "Piduguralla Town", "Rentachintala Village", "Dachepalli Village"],
+        "Parvathipuram Manyam": ["Parvathipuram Town", "Palakonda Town", "Salur Town", "Kurupam Village", "Komarada Village", "Seethampeta Village"],
+        "Prakasam": ["Ongole City", "Markapur Town", "Kandukur Town", "Giddalur Town", "Kanigiri Town", "Podili Village", "Chimakurthy Town", "Darsi Village"],
+        "Sri Potti Sriramulu Nellore": ["Nellore City", "Kavali Town", "Gudur Town", "Atmakur Town", "Udayagiri Village", "Buchireddypalem Village", "Kovur Town", "Allur Village"],
+        "Sri Sathya Sai": ["Puttaparthi Town", "Hindupur Town", "Dharmavaram Town", "Kadiri Town", "Penukonda Town", "Madakasira Town", "Lepakshi Village"],
+        "Srikakulam": ["Srikakulam City", "Palasa Town", "Tekkali Town", "Amadalavalasa Town", "Ichchapuram Town", "Narasannapeta Town", "Ponduru Village"],
+        "Tirupati": ["Tirupati City", "Srikalahasti Town", "Sullurpeta Town", "Venkatagiri Town", "Naidupeta Town", "Chandragiri Village", "Renigunta Town"],
         "Visakhapatnam": ["Visakhapatnam City", "Gajuwaka Town", "Bheemili Town", "Anandapuram Village", "Padmanabham Village", "Pendurthi Town", "Madhurawada Town"],
-        "Vizianagaram": ["Vizianagaram City", "Bobbili Town", "Cheepurupalli Town", "Gajapathinagaram Village", "Nellimarla Town", "Srungavarapukota Town", "Badangi Village", "Mentada Village", "Dattirajeru Village", "Pusapatirega Village"],
-        "West Godavari": ["Bhimavaram Town", "Tadepalligudem Town", "Palakollu Town", "Narsapuram Town", "Akividu Village", "Tanuku Town", "Attili Village", "Veeravasaram Village", "Undi Village", "Mogaltur Village", "Achanta Village", "Penugonda Village"],
-        "YSR Kadapa": ["Kadapa City", "Proddatur Town", "Jammalamadugu Town", "Badvel Town", "Pulivendula Town", "Mydukur Town", "Kamalapuram Village", "Vempalli Village", "Chapad Village", "Chakrayapet Village", "Atlur Village", "Porumamilla Village"]
+        "Vizianagaram": ["Vizianagaram City", "Bobbili Town", "Cheepurupalli Town", "Gajapathinagaram Village", "Nellimarla Town", "Srungavarapukota Town"],
+        "West Godavari": ["Bhimavaram Town", "Tadepalligudem Town", "Palakollu Town", "Narsapuram Town", "Akividu Village", "Tanuku Town", "Attili Village"],
+        "YSR Kadapa": ["Kadapa City", "Proddatur Town", "Jammalamadugu Town", "Badvel Town", "Pulivendula Town", "Mydukur Town", "Kamalapuram Village", "Vempalli Village"]
       },
       "Telangana": {
-        "Adilabad": ["Adilabad Town", "Utnoor Mandal", "Boath Village", "Ichoda Village"],
-        "Bhadradri Kothagudem": ["Kothagudem Town", "Palwancha Town", "Bhadrachalam Town", "Yellandu Town"],
-        "Hanumakonda": ["Hanumakonda City", "Kazipet Town", "Parkal Town", "Narsampet"],
+        "Adilabad": ["Adilabad Town", "Utnoor Mandal", "Boath Village"],
+        "Bhadradri Kothagudem": ["Kothagudem Town", "Palwancha Town", "Bhadrachalam Town"],
+        "Hanumakonda": ["Hanumakonda City", "Kazipet Town", "Parkal Town"],
         "Hyderabad": ["Hyderabad City", "Secunderabad Town", "Ameerpet", "Kukatpally", "LB Nagar", "Miyapur"],
-        "Jagtial": ["Jagtial Town", "Metpally Town", "Korutla Town", "Raikal Village"],
+        "Jagtial": ["Jagtial Town", "Metpally Town", "Korutla Town"],
         "Jangaon": ["Jangaon Town", "Station Ghanpur Mandal", "Palakurthi Village"],
         "Jayashankar Bhupalpally": ["Bhupalpally Town", "Mahadevpur Mandal"],
         "Jogulamba Gadwal": ["Gadwal Town", "Alampur Village"],
         "Kamareddy": ["Kamareddy Town", "Banswada Town", "Yellareddy Town"],
-        "Karimnagar": ["Karimnagar City", "Huzurabad Town", "Jammikunta Town", "Choppadandi Village"],
-        "Khammam": ["Khammam City", "Sathupalli Town", "Madhira Town", "Wyra Village"],
-        "Komaram Bheem Asifabad": ["Asifabad Town", "Kaghaznagar Town", "Sirpur Town"],
-        "Mahabubabad": ["Mahabubabad Town", "Thorrur Town", "Dornakal Village"],
-        "Mahabubnagar": ["Mahabubnagar Town", "Jadcherla Town", "Bhootpur Village"],
-        "Mancherial": ["Mancherial Town", "Bellampalli Town", "Luxettipet Town"],
-        "Medak": ["Medak Town", "Narsapur Town", "Ramayampet Village"],
-        "Medchal-Malkajgiri": ["Malkajgiri", "Medchal Town", "Ghatkesar Town", "Keesara Village"],
-        "Mulugu": ["Mulugu Town", "Eturnagaram Village", "Venkatapur Village"],
-        "Nagarkurnool": ["Nagarkurnool Town", "Kalwakurthy Town", "Achampet Town"],
-        "Nalgonda": ["Nalgonda Town", "Miryalaguda Town", "Devarakonda Town", "Chityal Village"],
-        "Narayanpet": ["Narayanpet Town", "Makthal Village", "Kosgi Village"],
-        "Nirmal": ["Nirmal Town", "Bhainsa Town", "Khanapur Town"],
-        "Nizamabad": ["Nizamabad City", "Bodhan Town", "Armoor Town", "Balkonda Village"],
-        "Peddapalli": ["Peddapalli Town", "Ramagundam City", "Manthani Town", "Sulthanabad Village"],
-        "Rajanna Sircilla": ["Sircilla Town", "Vemulawada Town", "Gambhiraopet Village"],
+        "Karimnagar": ["Karimnagar City", "Huzurabad Town", "Jammikunta Town"],
+        "Khammam": ["Khammam City", "Sathupalli Town", "Madhira Town"],
+        "Komaram Bheem Asifabad": ["Asifabad Town", "Kaghaznagar Town"],
+        "Mahabubabad": ["Mahabubabad Town", "Thorrur Town"],
+        "Mahabubnagar": ["Mahabubnagar Town", "Jadcherla Town"],
+        "Mancherial": ["Mancherial Town", "Bellampalli Town"],
+        "Medak": ["Medak Town", "Narsapur Town"],
+        "Medchal-Malkajgiri": ["Malkajgiri", "Medchal Town", "Ghatkesar Town"],
+        "Mulugu": ["Mulugu Town", "Eturnagaram Village"],
+        "Nagarkurnool": ["Nagarkurnool Town", "Kalwakurthy Town"],
+        "Nalgonda": ["Nalgonda Town", "Miryalaguda Town", "Devarakonda Town"],
+        "Narayanpet": ["Narayanpet Town", "Makthal Village"],
+        "Nirmal": ["Nirmal Town", "Bhainsa Town"],
+        "Nizamabad": ["Nizamabad City", "Bodhan Town", "Armoor Town"],
+        "Peddapalli": ["Peddapalli Town", "Ramagundam City"],
+        "Rajanna Sircilla": ["Sircilla Town", "Vemulawada Town"],
         "Rangareddy": ["Shamshabad", "Ibrahimpatnam Town", "Chevella Town", "Shadnagar Town"],
-        "Sangareddy": ["Sangareddy Town", "Zaheerabad Town", "Patancheru Town", "Narayankhed Town"],
-        "Siddipet": ["Siddipet Town", "Husnabad Town", "Gajwel Town", "Dubbak Village"],
-        "Suryapet": ["Suryapet Town", "Kodad Town", "Huzurnagar Town", "Nereducherla Village"],
-        "Vikarabad": ["Vikarabad Town", "Tandur Town", "Pargi Town", "Kodangal Town"],
-        "Wanaparthy": ["Wanaparthy Town", "Atmakur Village", "Pebbair Village"],
-        "Warangal": ["Warangal City", "Narsampet Town", "Wardhannapet Town", "Parkal"],
-        "Yadadri Bhuvanagiri": ["Bhuvanagiri Town", "Choutuppal Town", "Alair Town", "Ramannapet Village"]
+        "Sangareddy": ["Sangareddy Town", "Zaheerabad Town", "Patancheru Town"],
+        "Siddipet": ["Siddipet Town", "Husnabad Town", "Gajwel Town"],
+        "Suryapet": ["Suryapet Town", "Kodad Town", "Huzurnagar Town"],
+        "Vikarabad": ["Vikarabad Town", "Tandur Town", "Pargi Town"],
+        "Wanaparthy": ["Wanaparthy Town", "Atmakur Village"],
+        "Warangal": ["Warangal City", "Narsampet Town", "Wardhannapet Town"],
+        "Yadadri Bhuvanagiri": ["Bhuvanagiri Town", "Choutuppal Town", "Alair Town"]
       },
       "Arunachal Pradesh": { "Itanagar Capital Complex": ["Itanagar Town", "Naharlagun Town"], "Tawang": ["Tawang Town", "Lumla Village"] },
-      "Assam": { "Kamrup Metropolitan": ["Guwahati City", "Dispur"], "Dibrugarh": ["Dibrugarh Town", "Naharkatia Town"], "Silchar (Cachar)": ["Silchar City", "Lakhipur Town"] },
-      "Bihar": { "Patna": ["Patna City", "Danapur Town", "Barh Town", "Bihta Village"], "Gaya": ["Gaya Town", "Bodh Gaya Town"], "Muzaffarpur": ["Muzaffarpur City", "Motipur Town"] },
-      "Chhattisgarh": { "Raipur": ["Raipur City", "Arang Town", "Abhanpur Village"], "Bilaspur": ["Bilaspur City", "Kota Town"], "Durg": ["Bhilai City", "Durg Town"] },
-      "Goa": { "North Goa": ["Panaji City", "Mapusa Town", "Calangute Village"], "South Goa": ["Margao City", "Vasco da Gama Town"] },
-      "Gujarat": { "Ahmedabad": ["Ahmedabad City", "Sanand Town", "Dholka Town"], "Surat": ["Surat City", "Bardoli Town", "Kamrej Village"], "Vadodara": ["Vadodara City", "Savli Town"] },
-      "Haryana": { "Gurugram": ["Gurugram City", "Sohna Town", "Pataudi Town"], "Faridabad": ["Faridabad City", "Ballabhgarh Town"], "Karnal": ["Karnal City", "Gharaunda Town"] },
-      "Himachal Pradesh": { "Shimla": ["Shimla City", "Rohru Town", "Theog Village"], "Kangra": ["Dharamshala Town", "Palampur Town", "Kangra Town"] },
-      "Jharkhand": { "Ranchi": ["Ranchi City", "Bundu Town", "Ormanjhi Village"], "East Singhbhum": ["Jamshedpur City", "Ghatshila Town"], "Dhanbad": ["Dhanbad City", "Jharia Town"] },
-      "Karnataka": { "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka", "Kengeri"], "Mysuru": ["Mysuru City", "Nanjangud Town", "Hunsur Town"], "Mangaluru": ["Mangaluru City", "Puttur Town", "Moodbidri Town"], "Hubballi-Dharwad": ["Hubballi City", "Dharwad City"] },
-      "Kerala": { "Ernakulam": ["Kochi City", "Aluva Town", "Perumbavoor Town"], "Thiruvananthapuram": ["Thiruvananthapuram City", "Varkala Town", "Neyyattinkara Town"], "Kozhikode": ["Kozhikode City", "Vadakara Town", "Koyilandy Town"], "Thrissur": ["Thrissur City", "Chalakudy Town", "Guruvayur Town"] },
-      "Madhya Pradesh": { "Bhopal": ["Bhopal City", "Berasia Town"], "Indore": ["Indore City", "Mhow Town", "Sanwer Village"], "Jabalpur": ["Jabalpur City", "Sihora Town"], "Gwalior": ["Gwalior City", "Dabra Town"] },
-      "Maharashtra": { "Mumbai City": ["Mumbai City", "Colaba", "Dadar"], "Mumbai Suburban": ["Andheri", "Borivali", "Bandra", "Kurla"], "Pune": ["Pune City", "Baramati Town", "Junnar Town", "Lonavala Town"], "Nagpur": ["Nagpur City", "Kamptee Town"], "Nashik": ["Nashik City", "Malegaon Town", "Sinnar Town"] },
-      "Manipur": { "Imphal West": ["Imphal City", "Lamphelpat"], "Thoubal": ["Thoubal Town", "Lilong Village"] },
-      "Meghalaya": { "East Khasi Hills": ["Shillong City", "Sohra Village", "Mawlynnong Village"] },
-      "Mizoram": { "Aizawl": ["Aizawl City", "Lengpui Village", "Sairang Village"] },
-      "Nagaland": { "Kohima": ["Kohima City", "Tseminyu Town"], "Dimapur": ["Dimapur City", "Chumukedima Town"] },
-      "Odisha": { "Khordha": ["Bhubaneswar City", "Jatni Town", "Balipatna Village"], "Cuttack": ["Cuttack City", "Banki Town"], "Puri": ["Puri City", "Konark Village", "Nimapada Town"] },
-      "Punjab": { "Amritsar": ["Amritsar City", "Ajnala Town", "Beas Village"], "Ludhiana": ["Ludhiana City", "Khanna Town", "Jagraon Town"], "Jalandhar": ["Jalandhar City", "Phillaur Town"] },
-      "Rajasthan": { "Jaipur": ["Jaipur City", "Amber", "Chomu Town", "Shahpura Town"], "Jodhpur": ["Jodhpur City", "Phalodi Town", "Osian Village"], "Udaipur": ["Udaipur City", "Nathdwara Town"] },
-      "Sikkim": { "Gangtok": ["Gangtok City", "Rangpo Town", "Singtam Town"] },
-      "Tamil Nadu": { "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery", "Tambaram"], "Coimbatore": ["Coimbatore City", "Pollachi Town", "Mettupalayam Town"], "Madurai": ["Madurai City", "Melur Town", "Usilampatti Town"], "Tiruchirappalli": ["Trichy City", "Srirangam", "Manapparai Town"], "Salem": ["Salem City", "Mettur Town", "Attur Town"] },
-      "Tripura": { "West Tripura": ["Agartala City", "Mohanpur Town", "Jirania Village"] },
-      "Uttar Pradesh": { "Lucknow": ["Lucknow City", "Malihabad Town", "Mohanlalganj"], "Varanasi": ["Varanasi City", "Ramnagar Town", "Pindra Village"], "Gautam Buddha Nagar": ["Noida City", "Greater Noida", "Dadri Town"], "Agra": ["Agra City", "Fatehpur Sikri Town"] },
-      "Uttarakhand": { "Dehradun": ["Dehradun City", "Rishikesh Town", "Vikasnagar Town"], "Haridwar": ["Haridwar City", "Roorkee Town"] },
-      "West Bengal": { "Kolkata": ["Kolkata City", "Salt Lake", "Howrah"], "Darjeeling": ["Darjeeling Town", "Siliguri City", "Kurseong Town"] },
-      "Andaman and Nicobar Islands": { "South Andaman": ["Port Blair Town", "Havelock Village"] },
-      "Chandigarh": { "Chandigarh": ["Chandigarh City", "Manimajra"] },
-      "Dadra and Nagar Haveli and Daman and Diu": { "Daman": ["Daman Town"], "Silvassa": ["Silvassa Town"] },
-      "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka", "Rohini"] },
-      "Jammu and Kashmir": { "Srinagar": ["Srinagar City", "Ganderbal Village"], "Jammu": ["Jammu City", "RS Pura Town"] },
-      "Ladakh": { "Leh": ["Leh Town", "Diskit Village"], "Kargil": ["Kargil Town"] },
-      "Lakshadweep": { "Lakshadweep": ["Kavaratti Village", "Agatti Village"] },
-      "Puducherry": { "Puducherry": ["Puducherry Town", "Villianur Village"], "Karaikal": ["Karaikal Town"] }
+      "Assam": { "Kamrup Metropolitan": ["Guwahati City", "Dispur"], "Dibrugarh": ["Dibrugarh Town", "Naharkatia Town"] },
+      "Bihar": { "Patna": ["Patna City", "Danapur Town", "Barh Town"], "Gaya": ["Gaya Town", "Bodh Gaya Town"] },
+      "Chhattisgarh": { "Raipur": ["Raipur City", "Arang Town"], "Bilaspur": ["Bilaspur City", "Kota Town"] },
+      "Goa": { "North Goa": ["Panaji City", "Mapusa Town"], "South Goa": ["Margao City", "Vasco da Gama Town"] },
+      "Gujarat": { "Ahmedabad": ["Ahmedabad City", "Sanand Town"], "Surat": ["Surat City", "Bardoli Town"] },
+      "Haryana": { "Gurugram": ["Gurugram City", "Sohna Town"], "Faridabad": ["Faridabad City", "Ballabhgarh Town"] },
+      "Himachal Pradesh": { "Shimla": ["Shimla City", "Rohru Town"], "Kangra": ["Dharamshala Town", "Palampur Town"] },
+      "Jharkhand": { "Ranchi": ["Ranchi City", "Bundu Town"], "East Singhbhum": ["Jamshedpur City", "Ghatshila Town"] },
+      "Karnataka": { "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"], "Mysuru": ["Mysuru City", "Nanjangud Town"], "Mangaluru": ["Mangaluru City", "Puttur Town"] },
+      "Kerala": { "Ernakulam": ["Kochi City", "Aluva Town"], "Thiruvananthapuram": ["Thiruvananthapuram City", "Varkala Town"], "Kozhikode": ["Kozhikode City", "Vadakara Town"] },
+      "Madhya Pradesh": { "Bhopal": ["Bhopal City", "Berasia Town"], "Indore": ["Indore City", "Mhow Town"] },
+      "Maharashtra": { "Mumbai City": ["Mumbai City", "Colaba", "Dadar"], "Mumbai Suburban": ["Andheri", "Borivali", "Bandra"], "Pune": ["Pune City", "Baramati Town"], "Nagpur": ["Nagpur City", "Kamptee Town"] },
+      "Manipur": { "Imphal West": ["Imphal City", "Lamphelpat"] },
+      "Meghalaya": { "East Khasi Hills": ["Shillong City", "Sohra Village"] },
+      "Mizoram": { "Aizawl": ["Aizawl City", "Lengpui Village"] },
+      "Nagaland": { "Kohima": ["Kohima City", "Tseminyu Town"] },
+      "Odisha": { "Khordha": ["Bhubaneswar City", "Jatni Town"], "Cuttack": ["Cuttack City", "Banki Town"] },
+      "Punjab": { "Amritsar": ["Amritsar City", "Ajnala Town"], "Ludhiana": ["Ludhiana City", "Khanna Town"] },
+      "Rajasthan": { "Jaipur": ["Jaipur City", "Amber", "Chomu Town"], "Jodhpur": ["Jodhpur City", "Phalodi Town"] },
+      "Sikkim": { "Gangtok": ["Gangtok City", "Rangpo Town"] },
+      "Tamil Nadu": { "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"], "Coimbatore": ["Coimbatore City", "Pollachi Town"], "Madurai": ["Madurai City", "Melur Town"] },
+      "Tripura": { "West Tripura": ["Agartala City", "Mohanpur Town"] },
+      "Uttar Pradesh": { "Lucknow": ["Lucknow City", "Malihabad Town"], "Varanasi": ["Varanasi City", "Ramnagar Town"], "Gautam Buddha Nagar": ["Noida City", "Greater Noida"] },
+      "Uttarakhand": { "Dehradun": ["Dehradun City", "Rishikesh Town"], "Haridwar": ["Haridwar City", "Roorkee Town"] },
+      "West Bengal": { "Kolkata": ["Kolkata City", "Salt Lake", "Howrah"], "Darjeeling": ["Darjeeling Town", "Siliguri City"] },
+      "Andaman and Nicobar Islands": { "South Andaman": ["Port Blair Town"] },
+      "Chandigarh": { "Chandigarh": ["Chandigarh City"] },
+      "Dadra and Nagar Haveli and Daman and Diu": { "Daman": ["Daman Town"] },
+      "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka"] },
+      "Jammu and Kashmir": { "Srinagar": ["Srinagar City"], "Jammu": ["Jammu City"] },
+      "Ladakh": { "Leh": ["Leh Town"] },
+      "Lakshadweep": { "Lakshadweep": ["Kavaratti Village"] },
+      "Puducherry": { "Puducherry": ["Puducherry Town", "Karaikal Town"] }
     };
 
     function bindGeoGroup(stateId, distId, townId) {
@@ -713,7 +757,7 @@
     applyTheme();
   </script>
 
-  <!-- FIREBASE + PAIRED LOGIN + 4 WRONG PIN = 1 DAY BLOCK + OPTION 1 & OPTION 2 -->
+  <!-- FIREBASE + DIRECT WHATSAPP BRIDGE REQUESTS + CREW AVAILABILITY -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -735,10 +779,17 @@
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
     let currentUser = JSON.parse(localStorage.getItem('ch_active_session')) || null;
     let usersList = [];
+    let requestsList = [];
     let currentFilter = { role: 'Freelancers', country: 'India', state: 'Andhra Pradesh', district: 'Guntur', town: 'Tenali Town', villageSearch: '', date: '' };
 
     function cleanPhone(p) {
       return (p || '').replace(/[^0-9]/g, '');
+    }
+
+    function formatWhatsAppDigits(p) {
+      const digits = cleanPhone(p);
+      if (digits.length === 10) return '91' + digits;
+      return digits;
     }
 
     function getLockStore() {
@@ -764,6 +815,32 @@
       }
     });
 
+    onValue(ref(db, 'requests'), (snap) => {
+      const val = snap.val();
+      requestsList = val ? Object.values(val).reverse() : [];
+      if (currentUser) {
+        const myCount = requestsList.filter(r => cleanPhone(r.fromMobile) === cleanPhone(currentUser.mobile) || cleanPhone(r.toWhatsapp) === formatWhatsAppDigits(currentUser.whatsapp || currentUser.mobile)).length;
+        document.getElementById('reqBadgeCount').textContent = myCount;
+      }
+    });
+
+    window.syncWhatsappWithMobile = function() {
+      const mob = document.getElementById('regMobile').value;
+      const waField = document.getElementById('regWhatsapp');
+      if (!waField.dataset.edited) {
+        waField.value = mob;
+      }
+    };
+    document.getElementById('regWhatsapp').addEventListener('input', function() {
+      this.dataset.edited = 'true';
+    });
+
+    window.toggleRegAvailDate = function() {
+      const mode = document.getElementById('regAvailMode').value;
+      document.getElementById('regSpecificDateBox').classList.toggle('hidden', mode !== 'specific_date');
+      document.getElementById('regSpecificDate').required = (mode === 'specific_date');
+    };
+
     window.switchAuthTab = function(tab) {
       const isReg = tab === 'register';
       document.getElementById('loginForm').classList.toggle('hidden', isReg);
@@ -776,9 +853,10 @@
     window.handleAccountRegistration = async function(e) {
       e.preventDefault();
       const mob = cleanPhone(document.getElementById('regMobile').value);
+      const wa = cleanPhone(document.getElementById('regWhatsapp').value) || mob;
       const pin = document.getElementById('regPin').value.trim();
 
-      if (mob.length < 7) { alert('Enter a valid mobile number.'); return; }
+      if (mob.length < 7 || wa.length < 7) { alert('Enter valid Phone and WhatsApp numbers.'); return; }
       if (!/^[0-9]{4}$/.test(pin)) { alert('PIN must be 4 digits.'); return; }
 
       const dup = usersList.find(u => cleanPhone(u.mobile) === mob);
@@ -791,9 +869,13 @@
       const uid = 'u_' + Date.now();
       const nameVal = document.getElementById('regName').value.trim();
       const townVal = document.getElementById('regTown').value;
+      const availMode = document.getElementById('regAvailMode').value;
+      const specDate = document.getElementById('regSpecificDate').value;
+
       const userObj = {
         id: uid,
         mobile: mob,
+        whatsapp: wa,
         name: nameVal,
         pin: pin,
         role: document.getElementById('regRole').value,
@@ -803,8 +885,9 @@
         district: document.getElementById('regDistrict').value,
         town: townVal,
         workVillage: townVal,
-        availabilityMode: 'all_dates',
-        availableDates: [],
+        availabilityMode: availMode,
+        singleAvailableDate: specDate || '',
+        availableDates: specDate ? [specDate] : [],
         isAvailable: true,
         settings: { notifications: true, sound: true, silent: false },
         photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nameVal)}&background=f59e0b&color=0b0f19&bold=true`
@@ -814,7 +897,7 @@
       localStorage.setItem('ch_active_session', JSON.stringify(userObj));
       await set(ref(db, 'users/' + uid), userObj);
       syncAppScreen();
-      showToast('Registered & App Opened!');
+      showToast('Registered with WhatsApp Bridge!');
     };
 
     window.handleAccountLogin = function(e) {
@@ -901,7 +984,6 @@
       showToast(avail ? 'Status: Available' : 'Status: Not Available');
     };
 
-    // OPTION 1: INDIA STATES, DISTRICTS, TOWNS/MANDALS/VILLAGES & DATE
     window.openFirstOptionExplorer = function() {
       document.getElementById('optCountry').value = 'India';
       if (!document.getElementById('optDate').value) {
@@ -928,7 +1010,7 @@
       document.getElementById('btnHomeBack').classList.remove('hidden');
 
       const placeLabel = currentFilter.villageSearch ? `${currentFilter.villageSearch} (${currentFilter.town})` : currentFilter.town;
-      document.getElementById('resultsTitle').textContent = `${currentFilter.role} — ${placeLabel}`;
+      document.getElementById('resultsTitle').textContent = `Available ${currentFilter.role} — ${placeLabel}`;
       document.getElementById('resultsSummary').textContent = `${currentFilter.country} • ${currentFilter.state} • ${currentFilter.district} • ${placeLabel} | Date: ${currentFilter.date}`;
 
       renderAvailableList();
@@ -946,6 +1028,7 @@
       return true;
     }
 
+    // RENDER AVAILABLE CREW + PHONE NUMBER + DIRECT WHATSAPP BRIDGE REQUEST BUTTON
     window.renderAvailableList = function() {
       const grid = document.getElementById('resultsCardsGrid');
       grid.innerHTML = '';
@@ -971,24 +1054,122 @@
 
       availableUsers.forEach(p => {
         const availText = (p.availabilityMode === 'all_dates') ? 'All Dates Available' : `Available on ${currentFilter.date}`;
+        const phoneDisplay = p.mobile || '-';
+        const waDisplay = p.whatsapp || p.mobile || '-';
+
         grid.innerHTML += `
-          <div class="app-card rounded-3xl p-4 shadow-lg border border-emerald-500/40">
-            <div class="flex items-center justify-between mb-2">
-              <h3 class="font-extrabold text-sm">${p.name}</h3>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500 text-slate-950">🟢 Available</span>
+          <div class="app-card rounded-3xl p-4 flex flex-col justify-between shadow-lg border border-emerald-500/40">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="font-extrabold text-sm">${p.name}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500 text-slate-950">🟢 Available</span>
+              </div>
+              <p class="text-xs sub-text"><strong>Role:</strong> ${p.role}</p>
+              <p class="text-xs sub-text"><strong>Cameras:</strong> ${p.cameras || '-'}</p>
+              <p class="text-xs sub-text mt-1"><i class="fa-solid fa-location-dot accent-text mr-1"></i>${p.workVillage || p.town}, ${p.district}, ${p.state}</p>
+              <div class="mt-2.5 p-2.5 rounded-xl bg-slate-500/10 space-y-1 text-xs">
+                <p><strong><i class="fa-solid fa-phone text-amber-500 mr-1"></i>Phone:</strong> ${phoneDisplay}</p>
+                <p><strong><i class="fa-brands fa-whatsapp text-emerald-500 mr-1"></i>WhatsApp:</strong> ${waDisplay}</p>
+                <p class="text-[11px] text-emerald-500 font-bold">${availText}</p>
+              </div>
             </div>
-            <p class="text-xs sub-text"><strong>Role:</strong> ${p.role}</p>
-            <p class="text-xs sub-text"><strong>State:</strong> ${p.state || '-'} • <strong>District:</strong> ${p.district || '-'}</p>
-            <p class="text-xs sub-text"><strong>Town:</strong> ${p.town || '-'} • <strong>Work Village:</strong> ${p.workVillage || p.town || '-'}</p>
-            <p class="text-[11px] text-emerald-500 font-bold mt-2">${availText}</p>
+
+            <div class="flex gap-2 mt-3.5">
+              <a href="tel:${phoneDisplay}" class="py-2.5 px-3.5 rounded-xl app-card border border-slate-500/30 text-xs font-extrabold flex items-center justify-center" title="Call">
+                <i class="fa-solid fa-phone text-amber-500"></i>
+              </a>
+              <button onclick="openWhatsappBridgeModal('${p.id}')" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 shadow">
+                <i class="fa-brands fa-whatsapp text-sm"></i>Send Request
+              </button>
+            </div>
           </div>`;
       });
     };
 
-    // OPTION 2: REGISTER AS HELPER / FREELANCER / LIGHTING BOYS / CAMERA ASSISTANTS + STATE/DISTRICT/TOWN/WORK VILLAGE + DATES
+    // WHATSAPP BRIDGE: CLIENT SELECTS WORKER -> PREPARES REQUEST MESSAGE -> SENDS DIRECTLY TO WORKER'S WHATSAPP
+    window.openWhatsappBridgeModal = function(workerId) {
+      const worker = usersList.find(u => u.id === workerId);
+      if (!worker) return;
+
+      const waDigits = formatWhatsAppDigits(worker.whatsapp || worker.mobile);
+      const senderName = currentUser ? currentUser.name : 'Client';
+      const senderPhone = currentUser ? currentUser.mobile : '';
+      const placeStr = currentFilter.villageSearch ? `${currentFilter.villageSearch}, ${currentFilter.town}` : (worker.workVillage || currentFilter.town);
+
+      const waMessage =
+        `Hello ${worker.name},\n` +
+        `I found your profile on *ClickHelper* and want to send a work request:\n\n` +
+        `• *Work Required:* ${currentFilter.role}\n` +
+        `• *Date:* ${currentFilter.date}\n` +
+        `• *Location:* ${placeStr}, ${currentFilter.district}, ${currentFilter.state}\n` +
+        `• *Client Name:* ${senderName}\n` +
+        `• *Client Contact:* ${senderPhone}\n\n` +
+        `Please reply on WhatsApp to confirm your availability.`;
+
+      const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(waMessage)}`;
+
+      document.getElementById('waBridgeBody').innerHTML = `
+        <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 space-y-1">
+          <p><strong>To:</strong> ${worker.name} (${worker.role})</p>
+          <p><strong>Worker WhatsApp:</strong> +${waDigits}</p>
+          <p><strong>Date:</strong> ${currentFilter.date}</p>
+          <p><strong>Location:</strong> ${placeStr}, ${currentFilter.district}</p>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-bold sub-text mb-1">Request Message Preview (Sent via WhatsApp):</label>
+          <textarea id="waCustomMsgBox" rows="5" class="w-full app-input rounded-xl p-2.5 text-xs">${waMessage}</textarea>
+        </div>
+
+        <button onclick="dispatchWhatsappBridgeRequest('${worker.id}', '${waDigits}')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg">
+          <i class="fa-brands fa-whatsapp text-lg"></i>Send Request via WhatsApp Now
+        </button>
+      `;
+      openModal('modalWhatsappBridge');
+    };
+
+    window.dispatchWhatsappBridgeRequest = async function(workerId, waDigits) {
+      const worker = usersList.find(u => u.id === workerId);
+      const customText = document.getElementById('waCustomMsgBox').value;
+      const waUrl = `https://wa.me/${waDigits}?text=${encodeURIComponent(customText)}`;
+
+      const reqId = 'req_' + Date.now();
+      await set(ref(db, 'requests/' + reqId), {
+        id: reqId,
+        fromName: currentUser ? currentUser.name : 'Client',
+        fromMobile: currentUser ? currentUser.mobile : '',
+        toName: worker ? worker.name : '',
+        toWhatsapp: waDigits,
+        role: currentFilter.role,
+        date: currentFilter.date,
+        location: `${currentFilter.town}, ${currentFilter.district}, ${currentFilter.state}`,
+        status: 'Sent via WhatsApp'
+      });
+
+      closeModal('modalWhatsappBridge');
+      showToast('Opening WhatsApp to send request...');
+      window.open(waUrl, '_blank');
+    };
+
+    window.openRequestsHistory = function() {
+      if (!currentUser) return;
+      const myPhone = cleanPhone(currentUser.mobile);
+      const myWa = formatWhatsAppDigits(currentUser.whatsapp || currentUser.mobile);
+      const myReqs = requestsList.filter(r => cleanPhone(r.fromMobile) === myPhone || cleanPhone(r.toWhatsapp) === myWa);
+      if (!myReqs.length) {
+        alert('No WhatsApp requests sent or received yet.');
+        return;
+      }
+      const lines = myReqs.slice(0, 8).map((r, i) => `${i + 1}. ${r.role} | To: ${r.toName} | Date: ${r.date} (${r.location})`).join('\n');
+      alert(`WhatsApp Bridge Requests (${myReqs.length}):\n\n${lines}`);
+    };
+
+    // OPTION 2: REGISTER AS CREW + WHATSAPP + WORK VILLAGE + DATES
     window.openSecondOptionRegisterModal = function() {
       if (!currentUser) return;
       document.getElementById('secRoleSelect').value = currentUser.role || 'Helpers';
+      document.getElementById('secPhoneInput').value = currentUser.mobile || '';
+      document.getElementById('secWhatsappInput').value = currentUser.whatsapp || currentUser.mobile || '';
       if (currentUser.state && INDIA_GEO_CATALOG[currentUser.state]) {
         document.getElementById('secState').value = currentUser.state;
         window.populateSecDistricts();
@@ -1020,9 +1201,13 @@
       const singleDate = document.getElementById('secSingleDate').value;
       const multiRaw = document.getElementById('secMultiDates').value;
       const multiList = multiRaw ? multiRaw.split(',').map(x => x.trim()).filter(Boolean) : [];
+      const phoneClean = cleanPhone(document.getElementById('secPhoneInput').value);
+      const waClean = cleanPhone(document.getElementById('secWhatsappInput').value);
 
       const updatedFields = {
         role: document.getElementById('secRoleSelect').value,
+        mobile: phoneClean || currentUser.mobile,
+        whatsapp: waClean || phoneClean || currentUser.mobile,
         state: document.getElementById('secState').value,
         district: document.getElementById('secDistrict').value,
         town: document.getElementById('secTown').value,
@@ -1038,7 +1223,7 @@
       await update(ref(db, 'users/' + currentUser.id), updatedFields);
       closeModal('modalSecondOptionCrew');
       renderTopNav();
-      showToast('Role, Location & Availability Saved!');
+      showToast('WhatsApp, Location & Availability Saved!');
     };
 
     window.goHome = function() {
@@ -1062,12 +1247,13 @@
 
       document.getElementById('drawerProfileDetails').innerHTML = `
         <p><strong>Role:</strong> ${currentUser.role || '-'}</p>
+        <p><strong>Phone:</strong> ${currentUser.mobile || '-'}</p>
+        <p><strong>WhatsApp:</strong> ${currentUser.whatsapp || currentUser.mobile || '-'}</p>
         <p><strong>Country:</strong> ${currentUser.country || 'India'}</p>
         <p><strong>State:</strong> ${currentUser.state || '-'}</p>
         <p><strong>District:</strong> ${currentUser.district || '-'}</p>
         <p><strong>Town:</strong> ${currentUser.town || '-'}</p>
         <p><strong>Work Village:</strong> ${currentUser.workVillage || currentUser.town || '-'}</p>
-        <p><strong>Phone:</strong> ${currentUser.mobile || '-'}</p>
         <p><strong>Cameras:</strong> ${currentUser.cameras || '-'}</p>
         <p><strong>Schedule:</strong> ${availSummary}</p>
       `;

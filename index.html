@@ -98,7 +98,7 @@
       <div class="text-center mb-4">
         <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=60a5fa&color=090c14&bold=true'" alt="ClickHelper" class="w-16 h-16 rounded-2xl object-cover mx-auto mb-2.5 border-2 border-blue-400/50">
         <h1 class="text-2xl font-black">Click<span class="accent-text">Helper</span></h1>
-        <p class="text-xs sub-text mt-0.5">Global Photography, Crew & Rentals Network</p>
+        <p class="text-xs sub-text mt-0.5">Photography, Crew & Rentals Network</p>
       </div>
 
       <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl soft-elevated mb-4">
@@ -148,15 +148,12 @@
             <select id="regCountry" onchange="onCountryChanged()" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold"></select>
           </div>
           <div>
-            <label class="block font-bold mb-1">Profession *</label>
+            <label class="block font-bold mb-1">Role *</label>
             <select id="regProfession" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold">
-              <option value="Photographer">Photographer</option>
-              <option value="Freelancer">Freelancer</option>
+              <option value="Photographer / Crew">Photographer / Crew</option>
               <option value="Helper">Helper</option>
-              <option value="Lighting Boy">Lighting Boy</option>
-              <option value="Lens Rental Provider">Lens Rental Provider</option>
-              <option value="Lens Seller">Lens Seller</option>
-              <option value="Accessories Shop Owner">Accessories Shop Owner</option>
+              <option value="Rental Owner">Rental Owner</option>
+              <option value="Drone / LED Operator">Drone / LED Operator</option>
             </select>
           </div>
         </div>
@@ -181,13 +178,13 @@
     </div>
   </div>
 
-  <!-- MAIN APP WORKSPACE -->
+  <!-- MAIN WORKSPACE -->
   <div id="mainApp" class="hidden flex-1 flex flex-col">
 
     <!-- 24H & 4H REMINDERS -->
     <div id="reminderBar" class="max-w-3xl w-full mx-auto px-4 pt-3 space-y-1.5"></div>
 
-    <!-- SCREEN 1: CLEAN EXPLORE (SEARCH ONLY — NO CLUTTER, NO REQUESTS OR POST CARDS HERE) -->
+    <!-- SCREEN 1: CLEAN EXPLORE (SEARCH ONLY) -->
     <section id="screenExplore" class="max-w-3xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -207,12 +204,11 @@
         </button>
       </div>
 
-      <!-- Pure Search Box: Default Country From Registration + Select State / District / Town -->
       <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
         <div class="font-extrabold accent-text"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>Search</div>
 
         <div>
-          <input id="exploreSearchBox" type="text" oninput="renderSearchOnlyResults()" placeholder="Search cameras, lenses, crew, towns..." class="w-full soft-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+          <input id="exploreSearchBox" type="text" oninput="renderSearchOnlyResults()" placeholder="Search camera, helper, lights, drone, LED wall, town..." class="w-full soft-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -238,55 +234,49 @@
       <div id="searchResultsOnlyList" class="space-y-2.5 text-xs"></div>
     </section>
 
-    <!-- SCREEN 2: CREATE POST (ALL POST OPTIONS HERE; PUBLISHED POSTS & REQUESTS APPEAR IN REQUESTS) -->
+    <!-- SCREEN 2: CREATE POST WITH CRYSTAL CLEAR OPTIONS FOR CAMERA, HELPER, LIGHTS, DRONE & LED WALL -->
     <section id="screenPostCreate" class="hidden max-w-3xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center gap-3">
         <button type="button" onclick="openScreen('screenExplore')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-        <h2 class="text-base font-extrabold">Create Post</h2>
+        <h2 class="text-base font-extrabold">Create Post (Camera • Helper • Lights • Drone • LED Wall)</h2>
       </div>
 
       <form onsubmit="publishPostToRequests(event)" class="soft-card rounded-3xl p-4 space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-bold mb-1">1. Category *</label>
-            <select id="postCatSel" onchange="syncPostDirection()" class="w-full soft-input rounded-xl px-3 py-2.5 font-extrabold">
-              <option value="Camera">Camera</option>
-              <option value="Lens">Lens</option>
-              <option value="Lighting Boys">Lighting Boys</option>
-              <option value="Helper">Helper</option>
-              <option value="Freelancer">Freelancer</option>
-              <option value="Accessories Shop">Accessories Shop</option>
+            <label class="block font-bold mb-1">1. Select Category *</label>
+            <select id="postCatSel" onchange="syncClearModeOptions()" class="w-full soft-input rounded-xl px-3 py-2.5 font-extrabold">
+              <option value="Camera">Camera (కెమెరా)</option>
+              <option value="Helper">Helper (హెల్పర్)</option>
+              <option value="Lights">Lights (లైట్స్)</option>
+              <option value="Drone">Drone (డ్రోన్)</option>
+              <option value="LED Wall">LED Wall (LED వాల్)</option>
             </select>
           </div>
+
           <div>
-            <label class="block font-bold mb-1 text-emerald-400">2. Option *</label>
-            <select id="postDirSel" class="w-full soft-input rounded-xl px-3 py-2.5 font-extrabold"></select>
+            <label class="block font-bold mb-1 text-emerald-400">2. Choose Option (Give / Take / Go / Need) *</label>
+            <select id="postModeSel" class="w-full soft-input rounded-xl px-3 py-2.5 font-extrabold"></select>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-bold mb-1">3. Brand / Mount (Canon, Arri, Sony, Nikon, Fuji, RF, EF) *</label>
-            <input id="postBrandInput" required type="text" oninput="renderPostSuggestions()" autocomplete="off" placeholder="Type Canon, Arri, Sony, Nikon, Fuji, RF, EF..." class="w-full soft-input rounded-xl px-3 py-2">
+            <label class="block font-bold mb-1">3. Model / Service Title *</label>
+            <input id="postModelInput" required type="text" oninput="renderQuickChips()" autocomplete="off" placeholder="e.g. Sony PXW-Z150, Canon R5, 12x8 LED Wall, Drone" class="w-full soft-input rounded-xl px-3 py-2 font-semibold">
           </div>
           <div>
-            <label class="block font-bold mb-1">4. Model / Item Name *</label>
-            <input id="postModelInput" required type="text" oninput="renderPostSuggestions()" autocomplete="off" placeholder="e.g. Sony PXW-Z150, RF 24-70mm" class="w-full soft-input rounded-xl px-3 py-2 font-semibold">
+            <label class="block font-bold mb-1">4. Date *</label>
+            <input id="postDate" required type="date" onclick="openCal(this)" onfocus="openCal(this)" class="w-full soft-input rounded-xl px-3 py-2 font-bold cursor-pointer">
           </div>
         </div>
 
         <div id="postModelChips" class="flex flex-wrap gap-1.5"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block font-bold mb-1">Date *</label>
-            <input id="postDate" required type="date" onclick="openCal(this)" onfocus="openCal(this)" class="w-full soft-input rounded-xl px-3 py-2 font-bold cursor-pointer">
-          </div>
-          <!-- Rent/Price only for Camera, Lens & Lighting Boys -->
-          <div id="postRentPriceBox">
-            <label class="block font-bold mb-1 text-amber-400">Rent / Price *</label>
-            <input id="postRentPrice" type="text" autocomplete="off" placeholder="e.g. ₹2,200/Day" class="w-full soft-input rounded-xl px-3 py-2">
-          </div>
+        <!-- Rent / Price shown ONLY for rental/equipment categories when giving on rent (hidden for Helper) -->
+        <div id="postRentPriceBox" class="hidden">
+          <label class="block font-bold mb-1 text-amber-400">Rent / Price *</label>
+          <input id="postRentPrice" type="text" autocomplete="off" placeholder="e.g. ₹2,200/Day" class="w-full soft-input rounded-xl px-3 py-2">
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -324,13 +314,11 @@
         <button type="button" onclick="clearRequestsList()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Clear</button>
       </div>
 
-      <!-- Access Requests for Instagram Link / QR / Full Profile -->
       <div class="space-y-2 text-xs">
         <div class="font-extrabold accent-text uppercase text-[11px]">Instagram & Profile Access Requests</div>
         <div id="accessRequestsBox" class="space-y-2"></div>
       </div>
 
-      <!-- Published Posts & Work Requests (Reject removes from receiver; Accept moves to Both-Side Bookings) -->
       <div class="space-y-2 text-xs">
         <div class="font-extrabold text-emerald-400 uppercase text-[11px]">Posts & Work Requests</div>
         <div id="requestsHubList" class="space-y-2.5"></div>
@@ -350,7 +338,7 @@
       <div id="bothSideBookingsList" class="space-y-2.5 text-xs"></div>
     </section>
 
-    <!-- SCREEN 5: PROFILE (MOBILE + WHATSAPP VISIBLE BY DEFAULT; IG LINK & QR LOCKED UNLESS ACCESS GRANTED) -->
+    <!-- SCREEN 5: PROFILE (MOBILE & WHATSAPP VISIBLE; IG LINK & QR PROTECTED UNTIL ACCESS GRANTED) -->
     <section id="screenProfile" class="hidden max-w-3xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -376,9 +364,8 @@
         <button type="button" onclick="toggleAvail()" id="profAvailBtn" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold shrink-0">🟢 Available</button>
       </div>
 
-      <!-- Instagram Link & QR Code Settings (Protected Behind Access Approval) -->
       <form onsubmit="saveInstagramAndProfileSettings(event)" class="soft-card rounded-3xl p-4 space-y-3 text-xs">
-        <div class="font-extrabold accent-text">Instagram Link & QR Code (Accessible Only After You Grant Access)</div>
+        <div class="font-extrabold accent-text">Instagram Link & QR Code (Shared Only When You Grant Access)</div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
@@ -393,7 +380,7 @@
 
         <div id="igQrPreviewBox" class="hidden flex items-center gap-3 p-2.5 rounded-2xl soft-elevated">
           <img id="igQrPreviewImg" src="" alt="Instagram QR" class="w-16 h-16 rounded-xl object-contain bg-white p-1">
-          <span class="text-[11px] sub-text">QR saved. Shared only when you approve an access request.</span>
+          <span class="text-[11px] sub-text">QR saved. Accessible only after you approve access.</span>
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-xl soft-btn font-extrabold">Save Instagram & Profile</button>
@@ -424,7 +411,7 @@
     <span id="toastTxt">Done</span>
   </div>
 
-  <!-- ALL 28 INDIA STATES + 8 UTs + GLOBAL COUNTRIES + MULTI-COLOR PICKER + SOUND -->
+  <!-- CLEAR CAMERA / HELPER / LIGHTS / DRONE / LED WALL OPTIONS + INDIA 28 STATES & 8 UTs + GLOBAL COUNTRIES -->
   <script>
     const INDIA_ALL_STATES_UTS = {
       "Andhra Pradesh": { "Guntur": ["Tenali", "Guntur", "Mangalagiri", "Ponnur"], "Krishna": ["Machilipatnam", "Gudivada", "Penamaluru"], "NTR": ["Vijayawada", "Nandigama", "Jaggayyapeta"], "Visakhapatnam": ["Visakhapatnam", "Gajuwaka", "Bheemili"], "Tirupati": ["Tirupati", "Srikalahasti", "Sullurpeta"] },
@@ -467,30 +454,45 @@
 
     const GLOBAL_GEO_MAP = {
       "India": INDIA_ALL_STATES_UTS,
-      "United States": { "California": { "Los Angeles": ["Los Angeles", "Burbank"], "San Francisco": ["San Francisco"] }, "New York": { "New York": ["Manhattan", "Brooklyn"] }, "Texas": { "Dallas": ["Dallas", "Irving"] } },
-      "United Kingdom": { "England": { "Greater London": ["London", "Soho"], "Greater Manchester": ["Manchester"] } },
-      "United Arab Emirates": { "Dubai": { "Dubai": ["Dubai Marina", "Deira"] }, "Abu Dhabi": { "Abu Dhabi": ["Abu Dhabi City"] } },
+      "United States": { "California": { "Los Angeles": ["Los Angeles", "Burbank"], "San Francisco": ["San Francisco"] }, "New York": { "New York": ["Manhattan", "Brooklyn"] } },
+      "United Kingdom": { "England": { "Greater London": ["London", "Soho"] } },
+      "United Arab Emirates": { "Dubai": { "Dubai": ["Dubai Marina", "Deira"] } },
       "Singapore": { "Central Region": { "Singapore": ["Orchard", "Marina Bay"] } },
-      "Australia": { "New South Wales": { "Sydney": ["Sydney CBD", "Parramatta"] }, "Victoria": { "Melbourne": ["Melbourne"] } },
+      "Australia": { "New South Wales": { "Sydney": ["Sydney CBD", "Parramatta"] } },
       "Canada": { "Ontario": { "Toronto": ["Toronto", "Mississauga"] } }
     };
 
-    const CATALOG_MODELS = [
-      "Sony PXW-Z150 4K XDCAM", "Sony FX3 Cinema", "Sony FX6 Cinema", "Sony FE 24-70mm f/2.8 GM II",
-      "Canon EOS R5", "Canon EOS R6 Mark II", "Canon EOS 5D Mark IV", "Canon RF 24-70mm f/2.8L", "Canon EF 24-70mm f/2.8L II", "Canon EF 70-200mm f/2.8L",
-      "ARRI Alexa Mini LF", "ARRI Amira", "Nikon Z8", "Nikon D850", "Fujifilm X-H2S", "Fujifilm X-T5"
-    ];
-
-    const POST_DIRECTIONS = {
-      "Camera": ["Give on Rent", "Take on Rent"],
-      "Lens": ["Give on Rent", "Take on Rent"],
-      "Lighting Boys": ["Give on Rent", "Need Lighting Boys"],
-      "Helper": ["Go as Helper", "Need a Helper"],
-      "Freelancer": ["Go as Freelancer", "Need a Freelancer"],
-      "Accessories Shop": ["List My Accessories Shop", "Find Accessories Shop"]
+    // Exact clear choices requested by user for Camera, Helper, Lights, Drone & LED Wall
+    const CLEAR_CATEGORY_CHOICES = {
+      "Camera": [
+        "Give on Rent (కెమెరా రెంట్ కి ఇస్తున్నా)",
+        "Take on Rent (కెమెరా రెంట్ కి తీసుకుంటున్నా)"
+      ],
+      "Helper": [
+        "Go as Helper (నేను హెల్పర్ గా వెళ్తాను)",
+        "Need Helper (నాకు హెల్పర్ కావాలి)"
+      ],
+      "Lights": [
+        "Give on Rent (లైట్స్ రెంట్ కి ఇస్తున్నా)",
+        "Take on Rent (లైట్స్ రెంట్ కి తీసుకుంటున్నా)"
+      ],
+      "Drone": [
+        "Go with Drone (నేను డ్రోన్ తో వెళ్తాను)",
+        "Take on Rent (డ్రోన్ రెంట్ కి తీసుకుంటున్నా)"
+      ],
+      "LED Wall": [
+        "Give on Rent (LED వాల్ రెంట్ కి ఇస్తున్నా)",
+        "Take on Rent (LED వాల్ రెంట్ కి తీసుకుంటున్నా)"
+      ]
     };
 
-    const PRICE_ELIGIBLE_CATS = ["Camera", "Lens", "Lighting Boys"];
+    const QUICK_SUGGESTIONS_BY_CAT = {
+      "Camera": ["Sony PXW-Z150", "Canon EOS R5", "Canon EOS R6 Mark II", "Nikon Z8", "Fujifilm X-H2S"],
+      "Helper": ["Camera & Event Helper", "Wedding Crew Helper", "Assistant Helper"],
+      "Lights": ["Godox AD600 Pro II", "Aputure 600d Pro", "Video & Photo Lights"],
+      "Drone": ["DJI Mavic 3 Pro Drone", "DJI Air 3 Drone", "FPV Event Drone"],
+      "LED Wall": ["10x8 Indoor LED Wall", "12x8 Outdoor LED Wall", "P3 LED Screen"]
+    };
 
     function populateCountrySelect(selId, defaultCountry) {
       const el = document.getElementById(selId);
@@ -559,12 +561,12 @@
     tickClock();
     setInterval(tickClock, 1000);
 
-    let dnMode = localStorage.getItem('ch_g_dn') || 'auto';
-    let customColorHex = localStorage.getItem('ch_g_hex') || '#60a5fa';
+    let dnMode = localStorage.getItem('ch_c_dn') || 'auto';
+    let customColorHex = localStorage.getItem('ch_c_hex') || '#60a5fa';
 
     window.applyCustomMultiColor = function(hex) {
       customColorHex = hex;
-      localStorage.setItem('ch_g_hex', hex);
+      localStorage.setItem('ch_c_hex', hex);
       document.documentElement.style.setProperty('--accent-1', hex);
       document.documentElement.style.setProperty('--accent-2', hex);
       document.getElementById('multiColorPicker').value = hex;
@@ -578,7 +580,7 @@
       document.getElementById('dnIcon').className = isDay ? 'fa-solid fa-sun accent-text' : 'fa-solid fa-moon accent-text';
       document.getElementById('metaThemeColor').content = isDay ? '#f4f7fc' : '#0d111d';
     }
-    window.toggleDayNight = () => { dnMode = dnMode === 'auto' ? 'day' : (dnMode === 'day' ? 'night' : 'auto'); localStorage.setItem('ch_g_dn', dnMode); applyDayNight(); };
+    window.toggleDayNight = () => { dnMode = dnMode === 'auto' ? 'day' : (dnMode === 'day' ? 'night' : 'auto'); localStorage.setItem('ch_c_dn', dnMode); applyDayNight(); };
     applyDayNight();
     window.applyCustomMultiColor(customColorHex);
 
@@ -599,7 +601,7 @@
     };
   </script>
 
-  <!-- GLOBAL + IG ACCESS APPROVAL + CLEAN SEARCH + BOTH-SIDE BOOKINGS LOCK -->
+  <!-- APP ENGINE WITH CLEAR CAMERA / HELPER / LIGHTS / DRONE / LED WALL CHOICES + LAST MODIFICATIONS -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -620,17 +622,16 @@
 
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_g_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_c_user')) || null;
     let dbUsers = [];
     let postsArr = [];
-    let requestsArr = [];
     let bookingsArr = [];
     let accessReqsArr = [];
     let uploadedQrDataUrl = '';
 
     function cleanDigits(p) { return (p || '').replace(/[^0-9]/g, ''); }
-    function getLocks() { return JSON.parse(localStorage.getItem('ch_g_locks') || '{}'); }
-    function saveLocks(m) { localStorage.setItem('ch_g_locks', JSON.stringify(m)); }
+    function getLocks() { return JSON.parse(localStorage.getItem('ch_c_locks') || '{}'); }
+    function saveLocks(m) { localStorage.setItem('ch_c_locks', JSON.stringify(m)); }
 
     function showToast(msg) {
       window.testSoundTone();
@@ -668,7 +669,7 @@
       dbUsers = val ? Object.values(val).reverse() : [];
       if (currentUser && val && val[currentUser.id]) {
         currentUser = val[currentUser.id];
-        localStorage.setItem('ch_g_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_c_user', JSON.stringify(currentUser));
         syncHeader();
       }
       if (!document.getElementById('screenExplore').classList.contains('hidden')) renderSearchOnlyResults();
@@ -677,12 +678,6 @@
     onValue(ref(db, 'posts'), (snap) => {
       const val = snap.val();
       postsArr = val ? Object.values(val).reverse() : [];
-      if (!document.getElementById('screenRequests').classList.contains('hidden')) renderRequestsScreen();
-    });
-
-    onValue(ref(db, 'requests'), (snap) => {
-      const val = snap.val();
-      requestsArr = val ? Object.values(val).reverse() : [];
       if (!document.getElementById('screenRequests').classList.contains('hidden')) renderRequestsScreen();
     });
 
@@ -765,7 +760,7 @@
       saveLocks(locks);
       errBox.classList.add('hidden');
       currentUser = found;
-      localStorage.setItem('ch_g_user', JSON.stringify(found));
+      localStorage.setItem('ch_c_user', JSON.stringify(found));
       enterMainWorkspace();
     };
 
@@ -800,7 +795,7 @@
       };
 
       currentUser = userObj;
-      localStorage.setItem('ch_g_user', JSON.stringify(userObj));
+      localStorage.setItem('ch_c_user', JSON.stringify(userObj));
       await set(ref(db, 'users/' + uid), userObj);
       enterMainWorkspace();
       showToast(`Registered (${userObj.country})`);
@@ -815,7 +810,6 @@
       document.getElementById('authGate').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
 
-      // Default country set to registered country
       const defC = currentUser.country || 'India';
       if (GLOBAL_GEO_MAP[defC]) {
         document.getElementById('exCountry').value = defC;
@@ -831,7 +825,7 @@
 
     window.logoutUser = function() {
       currentUser = null;
-      localStorage.removeItem('ch_g_user');
+      localStorage.removeItem('ch_c_user');
       document.getElementById('loginPin').value = '';
       enterMainWorkspace();
     };
@@ -864,7 +858,6 @@
       if (id === 'screenProfile') renderProfileScreen();
     };
 
-    // CLEAN EXPLORE: SEARCH ONLY (NO REQUEST/POST CLUTTER; ONLY MOBILE & WHATSAPP SHOWN; IG & PROFILE REQUIRE ACCESS APPROVAL)
     window.renderSearchOnlyResults = function() {
       const q = (document.getElementById('exploreSearchBox').value || '').trim().toLowerCase();
       const cVal = document.getElementById('exCountry').value;
@@ -874,7 +867,7 @@
 
       const list = document.getElementById('searchResultsOnlyList');
       if (!q) {
-        list.innerHTML = `<div class="soft-card rounded-2xl p-4 text-center sub-text">Search by name, camera, lens, or town (${cVal} → ${sVal} → ${dVal} → ${tVal}).</div>`;
+        list.innerHTML = `<div class="soft-card rounded-2xl p-4 text-center sub-text">Search by name, camera, helper, lights, drone, LED wall, or town (${cVal} → ${sVal} → ${dVal} → ${tVal}).</div>`;
         return;
       }
 
@@ -926,49 +919,51 @@
       showToast(`Access requested from ${owner.name}`);
     };
 
-    // CREATE POST (IN POST SECTION; APPEARS IN REQUESTS)
     function initPostForm() {
       if (!document.getElementById('postDate').value) {
         document.getElementById('postDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
       }
-      window.syncPostDirection();
+      window.syncClearModeOptions();
     }
 
-    window.syncPostDirection = function() {
-      const cat = document.getElementById('postCategorySelect').value;
-      document.getElementById('postDirSel').innerHTML = (POST_DIRECTIONS[cat] || []).map(d => `<option value="${d}">${d}</option>`).join('');
-      const hasPrice = PRICE_ELIGIBLE_CATS.includes(cat);
-      document.getElementById('postRentPriceBox').classList.toggle('hidden', !hasPrice);
-      if (!hasPrice) document.getElementById('postRentPrice').value = '';
-      window.renderPostSuggestions();
+    window.syncClearModeOptions = function() {
+      const cat = document.getElementById('postCatSel').value;
+      const choices = CLEAR_CATEGORY_CHOICES[cat] || [];
+      document.getElementById('postModeSel').innerHTML = choices.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      const showRentPrice = (cat === 'Camera' || cat === 'Lights' || cat === 'LED Wall');
+      document.getElementById('postRentPriceBox').classList.toggle('hidden', !showRentPrice);
+      if (!showRentPrice) document.getElementById('postRentPrice').value = '';
+
+      window.renderQuickChips();
     };
 
-    window.renderPostSuggestions = function() {
-      const q = `${document.getElementById('postBrandInput').value} ${document.getElementById('postModelInput').value}`.trim().toLowerCase();
-      const list = (q ? CATALOG_MODELS.filter(m => m.toLowerCase().includes(q)) : CATALOG_MODELS).slice(0, 7);
-      document.getElementById('postModelChips').innerHTML = list.map(m =>
-        `<button type="button" onclick="pickPostModel('${m.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full soft-elevated text-[11px] font-bold accent-text">${m}</button>`
+    window.renderQuickChips = function() {
+      const cat = document.getElementById('postCatSel').value;
+      const chips = QUICK_SUGGESTIONS_BY_CAT[cat] || [];
+      document.getElementById('postModelChips').innerHTML = chips.map(ch =>
+        `<button type="button" onclick="setModelChip('${ch.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full soft-elevated text-[11px] font-bold accent-text">${ch}</button>`
       ).join('');
     };
 
-    window.pickPostModel = function(m) {
-      document.getElementById('postModelInput').value = m;
+    window.setModelChip = function(val) {
+      document.getElementById('postModelInput').value = val;
     };
 
     window.publishPostToRequests = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
-      const cat = document.getElementById('postCategorySelect').value;
-      const rentPrice = PRICE_ELIGIBLE_CATS.includes(cat) ? document.getElementById('postRentPrice').value.trim() : '';
-      const pid = 'p_' + Date.now();
+      const cat = document.getElementById('postCatSel').value;
+      const showRentPrice = (cat === 'Camera' || cat === 'Lights' || cat === 'LED Wall');
+      const rentPrice = showRentPrice ? document.getElementById('postRentPrice').value.trim() : '';
 
+      const pid = 'p_' + Date.now();
       await set(ref(db, 'posts/' + pid), {
         id: pid,
         authorName: currentUser.name,
         authorPhone: currentUser.phone,
         category: cat,
-        direction: document.getElementById('postDirSel').value,
-        brand: document.getElementById('postBrandInput').value.trim(),
+        choiceOption: document.getElementById('postModeSel').value,
         modelName: document.getElementById('postModelInput').value.trim(),
         eventDate: document.getElementById('postDate').value,
         rentPrice,
@@ -982,7 +977,6 @@
       openScreen('screenRequests');
     };
 
-    // REQUESTS SCREEN: ACCESS REQUESTS + PUBLISHED POSTS/REQUESTS (REJECT REMOVES FROM RECEIVER; ACCEPT MOVES TO BOTH-SIDE BOOKINGS)
     window.renderRequestsScreen = function() {
       if (!currentUser) return;
       const myPh = cleanDigits(currentUser.phone);
@@ -1010,16 +1004,16 @@
       document.getElementById('requestsHubList').innerHTML = visiblePosts.length
         ? visiblePosts.map(p => {
             const isOwner = cleanDigits(p.authorPhone) === myPh;
-            const showPrice = PRICE_ELIGIBLE_CATS.includes(p.category) && p.rentPrice;
             return `
               <div class="soft-card rounded-3xl p-4 space-y-2">
-                <div class="flex justify-between items-center">
-                  <span class="font-extrabold text-sm">${p.modelName} (${p.direction})</span>
+                <div class="flex justify-between items-center gap-2">
+                  <span class="font-extrabold text-sm">${p.modelName}</span>
                   <span class="px-2 py-0.5 rounded-full soft-elevated accent-text text-[10px] font-extrabold">${p.category}</span>
                 </div>
+                <p class="font-extrabold text-emerald-400">${p.choiceOption || ''}</p>
                 <p class="sub-text"><strong>By:</strong> ${p.authorName} (${p.authorPhone}) • <strong>Date:</strong> ${p.eventDate}</p>
                 <p class="sub-text"><strong>Place:</strong> ${p.country} → ${p.state} → ${p.district} → ${p.town}</p>
-                ${showPrice ? `<p class="text-amber-400 font-extrabold">Rent / Price: ${p.rentPrice}</p>` : ''}
+                ${p.rentPrice ? `<p class="text-amber-400 font-extrabold">Rent / Price: ${p.rentPrice}</p>` : ''}
                 <div class="flex gap-2 pt-1">
                   <button type="button" onclick="acceptPostIntoBothBookings('${p.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">Accept</button>
                   ${isOwner ? `<button type="button" onclick="rejectPostForMe('${p.id}')" class="px-3.5 py-1.5 rounded-xl bg-red-500 text-white font-extrabold">Reject</button>` : ''}
@@ -1040,14 +1034,13 @@
       showToast('Rejected & Removed from Your List');
     };
 
-    // ACCEPT -> ADDS TO BOTH SIDES (POST AUTHOR & ACCEPTING USER) IN BOOKINGS; LOCKED UNTIL EVENT ENDS
     window.acceptPostIntoBothBookings = async function(pid) {
       const p = postsArr.find(x => x.id === pid);
       if (!p || !currentUser) return;
       const bid = 'bk_' + Date.now();
       await set(ref(db, 'bookings/' + bid), {
         id: bid,
-        title: `${p.modelName} (${p.direction})`,
+        title: `${p.modelName} — ${p.choiceOption || p.category}`,
         partyOnePhone: cleanDigits(p.authorPhone),
         partyOneName: p.authorName,
         partyTwoPhone: cleanDigits(currentUser.phone),
@@ -1063,7 +1056,6 @@
       showToast('Use Accept or Reject on items');
     };
 
-    // BOTH-SIDE BOOKINGS: NO DELETE BUTTON FOR BOOKING PERSON UNTIL EVENT ENDS
     window.renderBookingsScreen = function() {
       if (!currentUser) return;
       const myPh = cleanDigits(currentUser.phone);
@@ -1081,7 +1073,7 @@
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="px-2.5 py-1 rounded-full soft-btn text-[10px] font-extrabold">Booked</span>
-                ${isAdmin ? `<button type="button" onclick="adminRemoveBooking('${b.id}')" class="px-2 py-1 rounded bg-red-500/20 text-red-400 text-[10px] font-bold">Admin</button>` : ''}
+                ${isAdmin ? `<button type="button" onclick="adminRemoveBooking('${b.id}')" class="px-2.5 py-1 rounded bg-red-500/20 text-red-400 text-[10px] font-bold">Admin</button>` : ''}
               </div>
             </div>
           `).join('')
@@ -1093,7 +1085,6 @@
       await remove(ref(db, 'bookings/' + bid));
     };
 
-    // PROFILE VIEW (MOBILE & WHATSAPP VISIBLE; IG LINK & QR SAVED FOR APPROVED ACCESS)
     window.renderProfileScreen = function() {
       if (!currentUser) return;
       document.getElementById('profPhoto').src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=60a5fa&color=090c14&bold=true';
@@ -1137,7 +1128,7 @@
         instagramQr: uploadedQrDataUrl
       };
       Object.assign(currentUser, patch);
-      localStorage.setItem('ch_g_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_c_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), patch);
       showToast('Instagram Link & QR Saved!');
     };
@@ -1149,7 +1140,7 @@
       rd.onload = async (ev) => {
         if (!currentUser) return;
         currentUser.photoUrl = ev.target.result;
-        localStorage.setItem('ch_g_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_c_user', JSON.stringify(currentUser));
         await update(ref(db, 'users/' + currentUser.id), { photoUrl: currentUser.photoUrl });
         renderProfileScreen();
         syncHeader();
@@ -1161,7 +1152,7 @@
     window.toggleAvail = async function() {
       if (!currentUser) return;
       currentUser.available = currentUser.available === false ? true : false;
-      localStorage.setItem('ch_g_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_c_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), { available: currentUser.available });
       renderProfileScreen();
       syncHeader();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ClickHelper</title>
-  <meta name="theme-color" content="#090811" id="metaThemeColor" />
+  <meta name="theme-color" content="#0d101b" id="metaThemeColor" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -18,104 +18,145 @@
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;600;700;800&display=swap');
     :root {
-      --bg-main: #090811;
-      --bg-card: #141224;
-      --bg-elevated: #1c1933;
-      --bg-input: #0c0a18;
-      --border-col: rgba(168, 85, 247, 0.25);
-      --text-main: #f8fafc;
+      --bg-main: #0d101b;
+      --bg-card: #161b2e;
+      --bg-elevated: #1e253d;
+      --bg-input: #0a0d17;
+      --border-col: rgba(148, 163, 184, 0.16);
+      --text-main: #f1f5f9;
       --text-sub: #94a3b8;
-      --accent-1: #9333ea;
-      --accent-2: #7e22ce;
-      --accent-ink: #ffffff;
+      --accent-1: #a78bfa;
+      --accent-2: #8b5cf6;
+      --accent-ink: #0d101b;
     }
-    body.palette-gold { --accent-1: #f59e0b; --accent-2: #d97706; --accent-ink: #090811; --border-col: rgba(245, 158, 11, 0.3); }
-    body.palette-emerald { --accent-1: #10b981; --accent-2: #059669; --accent-ink: #052e16; --border-col: rgba(16, 185, 129, 0.3); }
-    body.palette-blue { --accent-1: #3b82f6; --accent-2: #1d4ed8; --accent-ink: #ffffff; --border-col: rgba(59, 130, 246, 0.3); }
-    body.palette-rose { --accent-1: #f43f5e; --accent-2: #e11d48; --accent-ink: #ffffff; --border-col: rgba(244, 63, 94, 0.3); }
+    body.soft-day {
+      --bg-main: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-elevated: #eef2ff;
+      --bg-input: #f8fafc;
+      --border-col: rgba(30, 41, 59, 0.12);
+      --text-main: #0f172a;
+      --text-sub: #475569;
+    }
+    body.pal-gold { --accent-1: #fbbf24; --accent-2: #f59e0b; --accent-ink: #0d101b; }
+    body.pal-emerald { --accent-1: #34d399; --accent-2: #10b981; --accent-ink: #052e16; }
+    body.pal-blue { --accent-1: #60a5fa; --accent-2: #3b82f6; --accent-ink: #0d101b; }
+    body.pal-rose { --accent-1: #fb7185; --accent-2: #f43f5e; --accent-ink: #0d101b; }
 
     body {
       font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
       background-color: var(--bg-main);
       color: var(--text-main);
       overscroll-behavior-y: contain;
-      padding-bottom: 82px;
+      padding-bottom: 84px;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .app-card { background: var(--bg-card); border: 1px solid var(--border-col); }
-    .elevated-box { background: var(--bg-elevated); border: 1px solid var(--border-col); }
-    .app-input {
+    .soft-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-col);
+    }
+    .soft-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-col);
+    }
+    .soft-input {
       background-color: var(--bg-input) !important;
       color: var(--text-main) !important;
       border: 1.5px solid var(--border-col) !important;
     }
-    .app-input:focus { border-color: var(--accent-1) !important; outline: none; }
+    .soft-input:focus {
+      border-color: var(--accent-1) !important;
+      outline: none;
+    }
     .sub-text { color: var(--text-sub); }
     .accent-text { color: var(--accent-1); }
-    .primary-btn {
+    .soft-btn {
       background: linear-gradient(135deg, var(--accent-1) 0%, var(--accent-2) 100%);
       color: var(--accent-ink) !important;
     }
-    .primary-btn:hover { filter: brightness(1.08); }
-    .booked-highlight {
+    .soft-btn:hover { filter: brightness(1.05); }
+    .booked-glow {
       border: 2px solid var(--accent-1) !important;
-      box-shadow: 0 0 18px color-mix(in srgb, var(--accent-1) 35%, transparent);
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- AUTH GATE: MOBILE + 4-DIGIT PIN LOGIN (4 WRONG = 1 DAY BLOCK) & REGISTER -->
-  <div id="authGateScreen" class="flex-1 flex items-center justify-center p-4">
-    <div class="app-card rounded-3xl max-w-md w-full p-6 shadow-2xl">
-      <div class="text-center mb-4">
-        <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=9333ea&color=fff&bold=true'" alt="ClickHelper" class="w-20 h-20 rounded-2xl object-cover mx-auto mb-3 border-2 border-purple-500">
-        <h1 class="text-2xl font-black">Click<span class="accent-text">Helper</span></h1>
-        <p class="text-xs sub-text mt-1">Mobile & 4-Digit PIN Access</p>
+  <!-- TOP SOFT UTILITY BAR: LIVE DATE & TIME + DAY/NIGHT AUTO + SOUND -->
+  <div class="soft-card border-b px-3 py-2 sticky top-0 z-50">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2 text-[11px] font-bold">
+      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl soft-elevated">
+        <i class="fa-regular fa-clock accent-text"></i>
+        <span id="liveDateTxt">--/--/----</span>
+        <span class="opacity-40">|</span>
+        <span id="liveTimeTxt" class="accent-text">--:--:--</span>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl elevated-box mb-4">
-        <button type="button" onclick="switchAuthMode('login')" id="authTabLogin" class="py-2 rounded-xl text-xs font-extrabold primary-btn">Login</button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="cycleDayNightAuto()" class="px-2.5 py-1 rounded-xl soft-elevated font-extrabold flex items-center gap-1">
+          <i id="dnModeIcon" class="fa-solid fa-circle-half-stroke accent-text"></i>
+          <span id="dnModeLabel">Auto</span>
+        </button>
+        <button type="button" onclick="cycleSoftColor()" class="px-2.5 py-1 rounded-xl soft-elevated font-extrabold flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full soft-btn inline-block"></span>
+          <span id="softColorLabel">Violet</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH GATE: PAIRED MOBILE + 4-DIGIT PIN LOGIN (4 WRONG = 1 DAY BLOCK) & REGISTER -->
+  <div id="authGateScreen" class="flex-1 flex items-center justify-center p-4">
+    <div class="soft-card rounded-3xl max-w-md w-full p-6 shadow-xl">
+      <div class="text-center mb-4">
+        <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=a78bfa&color=0d101b&bold=true'" alt="ClickHelper" class="w-16 h-16 rounded-2xl object-cover mx-auto mb-2.5 border-2 border-purple-400/50">
+        <h1 class="text-2xl font-black">Click<span class="accent-text">Helper</span></h1>
+        <p class="text-xs sub-text mt-0.5">Soft & Clean Crew & Rental Workspace</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl soft-elevated mb-4">
+        <button type="button" onclick="switchAuthMode('login')" id="authTabLogin" class="py-2 rounded-xl text-xs font-extrabold soft-btn">Login</button>
         <button type="button" onclick="switchAuthMode('register')" id="authTabRegister" class="py-2 rounded-xl text-xs font-extrabold sub-text">Register</button>
       </div>
 
       <form id="authLoginForm" onsubmit="loginWithMobilePin(event)" class="space-y-3 text-xs">
         <div>
           <label class="block font-bold mb-1">Mobile Number *</label>
-          <input id="loginPhoneInput" required type="tel" autocomplete="off" placeholder="Enter registered mobile number" class="w-full app-input rounded-xl px-4 py-3 text-sm font-semibold">
+          <input id="loginPhoneInput" required type="tel" autocomplete="off" placeholder="Enter registered mobile number" class="w-full soft-input rounded-xl px-4 py-2.5 text-sm font-semibold">
         </div>
         <div>
           <label class="block font-bold mb-1">4-Digit PIN *</label>
-          <input id="loginPinInput" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="• • • •" class="w-full app-input rounded-xl px-4 py-3 text-lg font-extrabold tracking-[0.5em] text-center">
+          <input id="loginPinInput" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="• • • •" class="w-full soft-input rounded-xl px-4 py-2.5 text-base font-extrabold tracking-[0.5em] text-center">
         </div>
         <div id="authErrBox" class="hidden p-2.5 rounded-xl bg-red-500/15 border border-red-500 text-red-400 font-bold"></div>
-        <button type="submit" class="w-full py-3 rounded-2xl primary-btn font-extrabold text-sm">Login</button>
+        <button type="submit" class="w-full py-3 rounded-2xl soft-btn font-extrabold text-sm">Login</button>
       </form>
 
-      <form id="authRegisterForm" onsubmit="registerNewAccount(event)" class="hidden space-y-2.5 text-xs max-h-[70vh] overflow-y-auto pr-1">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold mb-1">Phone Number *</label>
-            <input id="regPhoneNum" required type="tel" oninput="syncRegWhatsapp()" autocomplete="off" placeholder="Phone number" class="w-full app-input rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block font-bold mb-1 text-emerald-400">WhatsApp Number *</label>
-            <input id="regWhatsappNum" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full app-input rounded-xl px-3 py-2">
-          </div>
-        </div>
+      <form id="authRegisterForm" onsubmit="registerNewAccount(event)" class="hidden space-y-2.5 text-xs max-h-[68vh] overflow-y-auto pr-1">
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold mb-1">Full Name *</label>
-            <input id="regFullName" required type="text" autocomplete="off" placeholder="Your name" class="w-full app-input rounded-xl px-3 py-2">
+            <input id="regFullName" required type="text" autocomplete="off" placeholder="Your full name" class="w-full soft-input rounded-xl px-3 py-2">
           </div>
           <div>
             <label class="block font-bold mb-1">4-Digit PIN *</label>
-            <input id="regPinCode" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="4 digits" class="w-full app-input rounded-xl px-3 py-2 font-extrabold tracking-widest text-center">
+            <input id="regPinCode" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="4 digits" class="w-full soft-input rounded-xl px-3 py-2 font-extrabold tracking-widest text-center">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Phone Number *</label>
+            <input id="regPhoneNum" required type="tel" oninput="syncRegWhatsapp()" autocomplete="off" placeholder="Phone number" class="w-full soft-input rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold mb-1 text-emerald-400">WhatsApp Number *</label>
+            <input id="regWhatsappNum" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full soft-input rounded-xl px-3 py-2">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold mb-1">Role *</label>
-            <select id="regUserRole" class="w-full app-input rounded-xl px-2.5 py-2 font-bold">
+            <select id="regUserRole" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold">
               <option value="Freelancers">Freelancers</option>
               <option value="Lighting Boys">Lighting Boys</option>
               <option value="Helpers">Helpers</option>
@@ -124,114 +165,112 @@
           </div>
           <div>
             <label class="block font-bold mb-1">Country *</label>
-            <input id="regCountryTxt" required type="text" value="India" class="w-full app-input rounded-xl px-3 py-2 font-bold">
+            <input id="regCountryTxt" required type="text" value="India" class="w-full soft-input rounded-xl px-3 py-2 font-bold">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold mb-1">State *</label>
-            <select id="regStateSel" onchange="cascadeRegDistricts()" class="w-full app-input rounded-xl px-2 py-2 font-bold"></select>
+            <select id="regStateSel" onchange="cascadeRegDistricts()" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
           </div>
           <div>
             <label class="block font-bold mb-1">District *</label>
-            <select id="regDistrictSel" onchange="cascadeRegTowns()" class="w-full app-input rounded-xl px-2 py-2 font-bold"></select>
+            <select id="regDistrictSel" onchange="cascadeRegTowns()" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold mb-1">Town / Mandal / Gramam *</label>
-            <select id="regTownSel" class="w-full app-input rounded-xl px-2 py-2 font-bold"></select>
+            <select id="regTownSel" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
           </div>
           <div>
-            <label class="block font-bold mb-1">Camera / Gear</label>
-            <input id="regGearTxt" type="text" autocomplete="off" placeholder="e.g. Sony FX3, Canon R5" class="w-full app-input rounded-xl px-3 py-2">
+            <label class="block font-bold mb-1">Cameras / Gear</label>
+            <input id="regGearTxt" type="text" autocomplete="off" placeholder="e.g. Sony FX3, Canon R5" class="w-full soft-input rounded-xl px-3 py-2">
           </div>
         </div>
-        <button type="submit" class="w-full py-3 rounded-2xl primary-btn font-extrabold text-sm">Register & Enter App</button>
+        <button type="submit" class="w-full py-3 rounded-2xl soft-btn font-extrabold text-sm">Register & Enter</button>
       </form>
     </div>
   </div>
 
-  <!-- MAIN APP SHELL -->
+  <!-- MAIN APP WORKSPACE -->
   <div id="mainAppContainer" class="hidden flex-1 flex flex-col">
 
-    <!-- 24H & 4H REMINDERS -->
-    <div id="reminderAlertsContainer" class="max-w-xl w-full mx-auto px-4 pt-3 space-y-1.5"></div>
+    <!-- 24H & 4H EVENT REMINDERS -->
+    <div id="reminderAlertsContainer" class="max-w-2xl w-full mx-auto px-4 pt-3 space-y-1.5"></div>
 
-    <!-- SCREEN 1: HOME DASHBOARD -->
-    <section id="screenHome" class="max-w-xl w-full mx-auto px-4 pt-3 space-y-4">
+    <!-- SCREEN 1: HOME DASHBOARD (WITH BOOKINGS, REQUESTS & BOOKED DATES PANELS + NOTIFICATIONS) -->
+    <section id="screenHome" class="max-w-2xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
-          <img id="homeTopAvatar" src="" class="w-9 h-9 rounded-full object-cover border border-purple-400">
+          <img id="homeTopAvatar" src="" class="w-10 h-10 rounded-full object-cover border-2 border-purple-400/50">
           <div>
-            <span class="text-lg font-black leading-none">Click<span class="accent-text">Helper</span></span>
-            <span id="homeAvailBadge" class="block text-[10px] text-emerald-400 font-bold">🟢 Available</span>
+            <span id="homeTopUserName" class="text-sm font-black leading-tight block">User</span>
+            <span id="homeAvailDotText" class="text-[11px] text-emerald-400 font-bold">🟢 Available</span>
           </div>
         </div>
-        <div class="flex items-center gap-2">
-          <button onclick="cycleAppColor()" class="px-2.5 py-1.5 rounded-xl elevated-box text-[11px] font-bold">
-            <i class="fa-solid fa-palette accent-text mr-1"></i><span id="colorModeLabel">Purple</span>
-          </button>
-          <button onclick="navigateScreen('screenRequestsHub')" class="relative px-2.5 py-1.5 rounded-xl elevated-box text-[11px] font-extrabold">
-            <i class="fa-solid fa-bell accent-text mr-1"></i><span id="topNotifCount">0</span>
-          </button>
-        </div>
+
+        <button type="button" onclick="navigateScreen('screenNotificationsCenter')" class="px-3 py-1.5 rounded-xl soft-elevated text-xs font-extrabold flex items-center gap-1.5">
+          <i class="fa-regular fa-bell accent-text"></i>
+          <span>Notifications</span>
+          <span id="homeNotifBadge" class="px-1.5 py-0.5 rounded-full soft-btn text-[10px] font-black">0</span>
+        </button>
       </div>
 
       <!-- 3 HOME DASHBOARD PANELS: BOOKINGS, REQUESTS & BOOKED DATES -->
       <div class="grid grid-cols-3 gap-2 text-center text-xs">
-        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-2xl p-3 border-b-2 border-purple-500">
-          <div id="homeDashBookingsCount" class="text-base font-black accent-text">0</div>
+        <button type="button" onclick="navigateScreen('screenMyRentals')" class="soft-card rounded-2xl p-3">
+          <div id="dashBookingsNum" class="text-base font-black accent-text">0</div>
           <div class="text-[10px] font-bold sub-text">Bookings Dash</div>
         </button>
-        <button onclick="navigateScreen('screenRequestsHub')" class="app-card rounded-2xl p-3 border-b-2 border-emerald-500">
-          <div id="homeDashRequestsCount" class="text-base font-black text-emerald-400">0</div>
+        <button type="button" onclick="navigateScreen('screenRequestsHub')" class="soft-card rounded-2xl p-3">
+          <div id="dashRequestsNum" class="text-base font-black text-emerald-400">0</div>
           <div class="text-[10px] font-bold sub-text">Requests Dash</div>
         </button>
-        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-2xl p-3 border-b-2 border-amber-500">
-          <div id="homeDashDatesCount" class="text-base font-black text-amber-400">0</div>
+        <button type="button" onclick="navigateScreen('screenMyRentals')" class="soft-card rounded-2xl p-3">
+          <div id="dashBookedDatesNum" class="text-base font-black text-amber-400">0</div>
           <div class="text-[10px] font-bold sub-text">Booked Dates</div>
         </button>
       </div>
 
       <!-- Booked Dates Highlight Panel (Auto-Deletes Completed) -->
-      <div class="app-card rounded-2xl p-3 space-y-1.5">
-        <div class="flex items-center justify-between text-xs">
-          <span class="font-extrabold accent-text"><i class="fa-regular fa-calendar-check mr-1.5"></i>Booked Dates Panel (Auto-Deletes After Date)</span>
+      <div class="soft-card rounded-2xl p-3.5 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-extrabold accent-text"><i class="fa-regular fa-calendar-check mr-1.5"></i>Booked Dates Panel (Auto-Deletes Completed)</span>
           <span class="text-[10px] sub-text">24h & 4h alerts</span>
         </div>
-        <div id="homeBookedDatesChips" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+        <div id="homeBookedDatesChips" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- 4 Main Category Tiles -->
+      <!-- 4 Core Category Tiles -->
       <div class="grid grid-cols-2 gap-3.5">
-        <button onclick="navigateScreen('screenFindCrew')" class="app-card rounded-3xl p-4 text-left hover:border-purple-500 transition">
-          <div class="w-11 h-11 rounded-2xl elevated-box flex items-center justify-center mb-2.5">
-            <i class="fa-solid fa-users text-xl accent-text"></i>
+        <button type="button" onclick="navigateScreen('screenFindCrew')" class="soft-card rounded-3xl p-4 text-left hover:border-purple-400 transition">
+          <div class="w-11 h-11 rounded-2xl soft-elevated flex items-center justify-center mb-2.5">
+            <i class="fa-solid fa-users text-lg accent-text"></i>
           </div>
           <div class="text-sm font-extrabold">Find Crew</div>
           <div class="text-[11px] sub-text mt-0.5">Freelancers, Boys & Helpers</div>
         </button>
 
-        <button onclick="openEquipmentRental('Cameras')" class="app-card rounded-3xl p-4 text-left hover:border-purple-500 transition">
-          <div class="w-11 h-11 rounded-2xl elevated-box flex items-center justify-center mb-2.5">
-            <i class="fa-solid fa-camera text-xl text-emerald-400"></i>
+        <button type="button" onclick="openEquipmentRental('Cameras')" class="soft-card rounded-3xl p-4 text-left hover:border-purple-400 transition">
+          <div class="w-11 h-11 rounded-2xl soft-elevated flex items-center justify-center mb-2.5">
+            <i class="fa-solid fa-camera text-lg text-emerald-400"></i>
           </div>
           <div class="text-sm font-extrabold">Camera Rental</div>
           <div class="text-[11px] sub-text mt-0.5">Cameras & Lenses</div>
         </button>
 
-        <button onclick="openEquipmentRental('Lights')" class="app-card rounded-3xl p-4 text-left hover:border-purple-500 transition">
-          <div class="w-11 h-11 rounded-2xl elevated-box flex items-center justify-center mb-2.5">
-            <i class="fa-solid fa-lightbulb text-xl text-amber-400"></i>
+        <button type="button" onclick="openEquipmentRental('Lights')" class="soft-card rounded-3xl p-4 text-left hover:border-purple-400 transition">
+          <div class="w-11 h-11 rounded-2xl soft-elevated flex items-center justify-center mb-2.5">
+            <i class="fa-solid fa-lightbulb text-lg text-amber-400"></i>
           </div>
           <div class="text-sm font-extrabold">Lighting Rental</div>
           <div class="text-[11px] sub-text mt-0.5">Video & Photo Lights</div>
         </button>
 
-        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-3xl p-4 text-left hover:border-purple-500 transition">
-          <div class="w-11 h-11 rounded-2xl elevated-box flex items-center justify-center mb-2.5">
-            <i class="fa-solid fa-box-open text-xl text-sky-400"></i>
+        <button type="button" onclick="navigateScreen('screenMyRentals')" class="soft-card rounded-3xl p-4 text-left hover:border-purple-400 transition">
+          <div class="w-11 h-11 rounded-2xl soft-elevated flex items-center justify-center mb-2.5">
+            <i class="fa-solid fa-box-open text-lg text-sky-400"></i>
           </div>
           <div class="text-sm font-extrabold">My Bookings & Rent</div>
           <div class="text-[11px] sub-text mt-0.5">Book, Give on Rent & Search</div>
@@ -239,31 +278,31 @@
       </div>
     </section>
 
-    <!-- SCREEN 2: FIND CREW (CHANGE TOWN + ONLY AVAILABLE + REQUESTS & NOTIFICATIONS) -->
-    <section id="screenFindCrew" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-3.5">
+    <!-- SCREEN 2: FIND CREW (CHANGE TOWN + ONLY AVAILABLE + DATE & TIME + MUTUAL PROFILE REQUEST) -->
+    <section id="screenFindCrew" class="hidden max-w-2xl w-full mx-auto px-4 pt-3 space-y-3.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+          <button type="button" onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
           <h2 class="text-base font-extrabold">Find Crew (Available Only)</h2>
         </div>
-        <button onclick="navigateScreen('screenRequestsHub')" class="px-3 py-1.5 rounded-xl elevated-box text-[11px] font-extrabold accent-text">
-          Requests & Notifs
+        <button type="button" onclick="navigateScreen('screenRequestsHub')" class="px-3 py-1.5 rounded-xl soft-elevated text-[11px] font-extrabold accent-text">
+          Requests Panel
         </button>
       </div>
 
-      <div class="elevated-box rounded-2xl p-3 flex items-center justify-between text-xs">
+      <div class="soft-elevated rounded-2xl p-3 flex items-center justify-between text-xs">
         <div>
           <div class="font-bold"><i class="fa-solid fa-location-dot accent-text mr-1.5"></i>Town: <span id="crewStripLocation">Tenali Town</span></div>
-          <div class="font-bold sub-text"><i class="fa-regular fa-calendar mr-1.5 accent-text"></i>Date: <span id="crewStripDate">-</span></div>
+          <div class="font-bold sub-text"><i class="fa-regular fa-calendar mr-1.5 accent-text"></i>Date & Time: <span id="crewStripDateTime">-</span></div>
         </div>
-        <button onclick="focusTownSelector()" class="px-3 py-1.5 rounded-xl primary-btn font-extrabold text-[11px]">Change Town</button>
+        <button type="button" onclick="focusTownChanger()" class="px-3 py-1.5 rounded-xl soft-btn font-extrabold text-[11px]">Change Town</button>
       </div>
 
-      <div class="app-card rounded-3xl p-4 space-y-2.5 text-xs">
+      <div class="soft-card rounded-3xl p-4 space-y-2.5 text-xs">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block sub-text font-bold mb-1">Category</label>
-            <select id="fcCategory" onchange="renderAvailableCrewList()" class="w-full app-input rounded-xl px-3 py-2 font-bold">
+            <select id="fcCategory" onchange="renderAvailableCrewList()" class="w-full soft-input rounded-xl px-3 py-2 font-bold">
               <option value="ALL">All Available Crew</option>
               <option value="Freelancers">Freelancers</option>
               <option value="Lighting Boys">Lighting Boys</option>
@@ -273,237 +312,263 @@
           </div>
           <div>
             <label class="block sub-text font-bold mb-1">State (India)</label>
-            <select id="fcState" onchange="cascadeFcDistricts()" class="w-full app-input rounded-xl px-2.5 py-2 font-bold"></select>
+            <select id="fcState" onchange="cascadeFcDistricts()" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold"></select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block sub-text font-bold mb-1">District</label>
-            <select id="fcDistrict" onchange="cascadeFcTowns()" class="w-full app-input rounded-xl px-2.5 py-2 font-bold"></select>
+            <select id="fcDistrict" onchange="cascadeFcTowns()" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold"></select>
           </div>
           <div>
             <label class="block sub-text font-bold mb-1">Town / Mandal / Gramam</label>
-            <select id="fcTown" onchange="renderAvailableCrewList()" class="w-full app-input rounded-xl px-2.5 py-2 font-bold"></select>
+            <select id="fcTown" onchange="renderAvailableCrewList()" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold"></select>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2">
           <div>
             <label class="block sub-text font-bold mb-1">Change Town / Gramam</label>
-            <input id="fcCustomPlace" type="text" oninput="renderAvailableCrewList()" placeholder="Type town / mandal / gramam" class="w-full app-input rounded-xl px-3 py-2">
+            <input id="fcCustomPlace" type="text" oninput="renderAvailableCrewList()" placeholder="Type town / gramam" class="w-full soft-input rounded-xl px-2.5 py-2">
           </div>
           <div>
-            <label class="block sub-text font-bold mb-1">Calendar Date</label>
-            <input id="fcEventDate" type="date" onclick="openCalPicker(this)" onfocus="openCalPicker(this)" onchange="renderAvailableCrewList()" class="w-full app-input rounded-xl px-3 py-2 font-bold cursor-pointer">
+            <label class="block sub-text font-bold mb-1">Date</label>
+            <input id="fcEventDate" type="date" onclick="openCalPicker(this)" onfocus="openCalPicker(this)" onchange="renderAvailableCrewList()" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold cursor-pointer">
+          </div>
+          <div>
+            <label class="block sub-text font-bold mb-1">Time</label>
+            <input id="fcEventTime" type="time" value="08:00" onchange="renderAvailableCrewList()" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold">
           </div>
         </div>
       </div>
 
-      <div class="text-sm font-extrabold">Available Only (<span id="availableCrewCount">0</span>)</div>
+      <div class="text-sm font-extrabold">Available Crew (<span id="availableCrewCount">0</span>)</div>
       <div id="crewResultsList" class="space-y-2.5"></div>
     </section>
 
     <!-- SCREEN 3: EQUIPMENT RENTAL -->
-    <section id="screenEquipmentRental" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-3.5">
+    <section id="screenEquipmentRental" class="hidden max-w-2xl w-full mx-auto px-4 pt-3 space-y-3.5">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+          <button type="button" onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
           <h2 class="text-base font-extrabold">Equipment Rental</h2>
         </div>
-        <input id="rentalSearchInput" type="text" oninput="renderEquipmentCatalog()" placeholder="Search gear..." class="app-input rounded-xl px-3 py-1.5 text-xs w-36">
+        <input id="rentalSearchInput" type="text" oninput="renderEquipmentCatalog()" placeholder="Search gear..." class="soft-input rounded-xl px-3 py-1.5 text-xs w-36">
       </div>
 
       <div class="grid grid-cols-4 gap-2">
-        <button onclick="setRentalTab('Cameras')" id="rtabCameras" class="py-2 rounded-xl text-[11px] font-extrabold primary-btn">Cameras</button>
-        <button onclick="setRentalTab('Lenses')" id="rtabLenses" class="py-2 rounded-xl text-[11px] font-bold elevated-box sub-text">Lenses</button>
-        <button onclick="setRentalTab('Lights')" id="rtabLights" class="py-2 rounded-xl text-[11px] font-bold elevated-box sub-text">Lights</button>
-        <button onclick="setRentalTab('Accessories')" id="rtabAccessories" class="py-2 rounded-xl text-[11px] font-bold elevated-box sub-text">Gear</button>
+        <button type="button" onclick="setRentalTab('Cameras')" id="rtabCameras" class="py-2 rounded-xl text-[11px] font-extrabold soft-btn">Cameras</button>
+        <button type="button" onclick="setRentalTab('Lenses')" id="rtabLenses" class="py-2 rounded-xl text-[11px] font-bold soft-elevated sub-text">Lenses</button>
+        <button type="button" onclick="setRentalTab('Lights')" id="rtabLights" class="py-2 rounded-xl text-[11px] font-bold soft-elevated sub-text">Lights</button>
+        <button type="button" onclick="setRentalTab('Accessories')" id="rtabAccessories" class="py-2 rounded-xl text-[11px] font-bold soft-elevated sub-text">Gear</button>
       </div>
 
       <div id="equipmentCatalogList" class="space-y-3"></div>
     </section>
 
     <!-- SCREEN 4: EQUIPMENT DETAILS -->
-    <section id="screenEquipmentDetails" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-3">
+    <section id="screenEquipmentDetails" class="hidden max-w-2xl w-full mx-auto px-4 pt-3 space-y-3">
       <div class="flex items-center gap-3">
-        <button onclick="navigateScreen('screenEquipmentRental')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+        <button type="button" onclick="navigateScreen('screenEquipmentRental')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
         <h2 class="text-base font-extrabold">Equipment Details</h2>
       </div>
       <div id="equipmentDetailContent"></div>
     </section>
 
-    <!-- SCREEN 5: CONFIRM BOOKING -->
-    <section id="screenConfirmBooking" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-3">
+    <!-- SCREEN 5: CONFIRM BOOKING (WITH DATE & TIME) -->
+    <section id="screenConfirmBooking" class="hidden max-w-2xl w-full mx-auto px-4 pt-3 space-y-3">
       <div class="flex items-center gap-3">
-        <button onclick="navigateScreen('screenEquipmentDetails')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+        <button type="button" onclick="navigateScreen('screenEquipmentDetails')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
         <h2 class="text-base font-extrabold">Confirm Booking</h2>
       </div>
       <div id="confirmBookingCard" class="space-y-3 text-xs"></div>
     </section>
 
-    <!-- SCREEN 6: BOOKINGS (SEARCH BAR + BOOKED ITEMS + GIVE ON RENT PANEL + HIGHLIGHTED & AUTO-DELETE COMPLETED) -->
-    <section id="screenMyRentals" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-4">
+    <!-- SCREEN 6: BOOKINGS (SEARCH BAR + BOOKED ITEMS + GIVE ON RENT PANEL) -->
+    <section id="screenMyRentals" class="hidden max-w-2xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center gap-3">
-        <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+        <button type="button" onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
         <h2 class="text-base font-extrabold">Bookings & Give on Rent</h2>
       </div>
 
-      <!-- Bookings Search Bar -->
+      <!-- Search Bar at Bookings -->
       <div class="relative">
         <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 accent-text text-xs"></i>
-        <input id="bookingsSearchBar" type="text" oninput="renderBookingsAndRentals()" placeholder="Search bookings, dates, or rentals..." class="w-full app-input rounded-xl pl-9 pr-3 py-2 text-xs">
+        <input id="bookingsSearchBar" type="text" oninput="renderBookingsAndRentals()" placeholder="Search bookings, dates, or rentals..." class="w-full soft-input rounded-xl pl-9 pr-3 py-2 text-xs">
       </div>
 
-      <!-- Panel to Enter Items You Want to Give on Rent -->
-      <div class="app-card rounded-3xl p-4 space-y-2.5 text-xs">
+      <!-- Give on Rent Panel -->
+      <div class="soft-card rounded-3xl p-4 space-y-2.5 text-xs">
         <div class="font-extrabold accent-text"><i class="fa-solid fa-plus-circle mr-1"></i>Enter Item You Want to Give on Rent</div>
         <form onsubmit="addItemToGiveOnRent(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="giveRentItemName" required type="text" placeholder="Camera / Light / Lens" class="app-input rounded-xl px-3 py-2">
-          <input id="giveRentRate" required type="text" placeholder="Rate (e.g. ₹1,500/Day)" class="app-input rounded-xl px-3 py-2">
-          <button type="submit" class="py-2 px-3 rounded-xl primary-btn font-extrabold">Add to Rent</button>
+          <input id="giveRentItemName" required type="text" placeholder="Camera / Light / Lens" class="soft-input rounded-xl px-3 py-2">
+          <input id="giveRentRate" required type="text" placeholder="Rate (e.g. ₹1,500/Day)" class="soft-input rounded-xl px-3 py-2">
+          <button type="submit" class="py-2 px-3 rounded-xl soft-btn font-extrabold">Add to Rent</button>
         </form>
         <div id="myGivenRentalsList" class="space-y-1.5 pt-1"></div>
       </div>
 
-      <!-- Active Highlighted Bookings -->
+      <!-- Highlighted Active Bookings (Auto-Deletes Completed) -->
       <div class="space-y-2.5">
-        <div class="text-xs font-extrabold uppercase sub-text">Active Booked Items (Highlighted • Auto-Deletes After Date)</div>
+        <div class="text-xs font-extrabold uppercase sub-text">Active Booked Items (Highlighted)</div>
         <div id="myRentalsList" class="space-y-3"></div>
       </div>
     </section>
 
-    <!-- SCREEN 7: REQUESTS HUB (ACCEPT REQUESTS + PREVIOUS SENT REQUESTS + WORKER REQUESTS + SEPARATE NOTIFICATIONS + DELETE/CLEAR) -->
-    <section id="screenRequestsHub" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-4">
+    <!-- SCREEN 7: REQUESTS HUB (ACCEPT REQUESTS + PREVIOUS SENT + WORKER REQUESTS + SEPARATE NOTIFICATIONS + MUTUAL PROFILES) -->
+    <section id="screenRequestsHub" class="hidden max-w-2xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+          <button type="button" onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
           <h2 class="text-base font-extrabold">Requests & Notifications</h2>
         </div>
-        <button onclick="clearAllRequestsAndNotifs()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Clear All</button>
+        <button type="button" onclick="clearAllRequestsData()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Clear All</button>
       </div>
 
       <!-- Separate Sender & Acceptor Notification Dashboards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-        <div class="app-card rounded-2xl p-3 space-y-1.5 border border-sky-500/40">
+        <div class="soft-card rounded-2xl p-3 space-y-1.5 border border-sky-400/30">
           <div class="font-extrabold text-sky-400 text-[11px] uppercase">Sender Notification Dashboard</div>
           <div id="senderNotifList" class="space-y-1"></div>
         </div>
-        <div class="app-card rounded-2xl p-3 space-y-1.5 border border-purple-500/40">
+        <div class="soft-card rounded-2xl p-3 space-y-1.5 border border-purple-400/30">
           <div class="font-extrabold text-purple-400 text-[11px] uppercase">Acceptor Notification Dashboard</div>
           <div id="acceptorNotifList" class="space-y-1"></div>
         </div>
       </div>
 
-      <!-- Accept Requests Panel (For Request Sender) -->
+      <!-- Accept Requests Panel (For Sender) -->
       <div class="space-y-2 text-xs">
-        <div class="font-extrabold accent-text uppercase text-[11px]">Accept Requests (Sender Confirmation)</div>
+        <div class="font-extrabold accent-text uppercase text-[11px]">Accept Requests (Sender Confirmation & Profile)</div>
         <div id="senderAcceptPanel" class="space-y-2"></div>
       </div>
 
-      <!-- Previous Sent Requests Separate Panel -->
+      <!-- Previous Sent Requests Panel -->
       <div class="space-y-2 text-xs">
         <div class="flex items-center justify-between">
           <span class="font-extrabold text-amber-400 uppercase text-[11px]">Previous Sent Requests Panel</span>
-          <button onclick="navigateScreen('screenFindCrew')" class="text-[11px] underline accent-text font-bold">+ New via Find Crew</button>
+          <button type="button" onclick="navigateScreen('screenFindCrew')" class="text-[11px] underline accent-text font-bold">+ New via Find Crew</button>
         </div>
         <div id="previousSentPanel" class="space-y-2"></div>
       </div>
 
-      <!-- Incoming Requests Panel (For Workers Who Accept) -->
+      <!-- Incoming Requests Panel (For Acceptor) -->
       <div class="space-y-2 text-xs">
-        <div class="font-extrabold text-emerald-400 uppercase text-[11px]">Requests Panel (Incoming to Accept)</div>
+        <div class="font-extrabold text-emerald-400 uppercase text-[11px]">Requests Panel (Incoming to Accept & Sender Profile)</div>
         <div id="workerRequestsPanel" class="space-y-2"></div>
       </div>
     </section>
 
-    <!-- SCREEN 8: PROFILE (4 OPTIONS + PHOTO CHANGE + PIN RESET AUTO-LOGOUT + FREE SOUNDS & COLORS) -->
-    <section id="screenMyProfile" class="hidden max-w-xl w-full mx-auto px-4 pt-3 space-y-4">
+    <!-- SCREEN 7B: NOTIFICATIONS CENTER -->
+    <section id="screenNotificationsCenter" class="hidden max-w-2xl w-full mx-auto px-4 pt-3 space-y-3">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <button onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl elevated-box flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+          <button type="button" onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+          <h2 class="text-base font-extrabold">Notifications</h2>
+        </div>
+        <button type="button" onclick="requestPushAlertPermission()" class="px-3 py-1.5 rounded-xl soft-btn text-[11px] font-extrabold">Enable Push</button>
+      </div>
+      <div id="notificationsListBox" class="space-y-2 text-xs"></div>
+    </section>
+
+    <!-- SCREEN 8: MY PROFILE (4 OPTIONS + PHOTO CHANGE + PHONE/ADDRESS + SOUND/NOTIF/DISPLAY COLOR/DAY-NIGHT/PIN RESET) -->
+    <section id="screenMyProfile" class="hidden max-w-2xl w-full mx-auto px-4 pt-3 space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <button type="button" onclick="navigateScreen('screenHome')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
           <h2 class="text-base font-extrabold">My Profile</h2>
         </div>
-        <button onclick="logoutCurrentSession()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Logout</button>
+        <button type="button" onclick="logoutCurrentSession()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Logout</button>
       </div>
 
-      <!-- Profile Photo Change + Availability Toggle -->
-      <div class="app-card rounded-3xl p-4 flex items-center justify-between gap-3">
+      <!-- Profile Photo Change + Single Availability Dot (Green / Red) -->
+      <div class="soft-card rounded-3xl p-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <label class="relative cursor-pointer shrink-0">
+          <label class="relative cursor-pointer shrink-0" title="Change Profile Picture">
             <img id="profilePicImg" src="" class="w-16 h-16 rounded-full object-cover border-2 border-purple-400">
-            <span class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full primary-btn flex items-center justify-center text-[10px]"><i class="fa-solid fa-camera"></i></span>
+            <span id="profileSingleDot" class="absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
             <input type="file" accept="image/*" onchange="changeProfilePictureFile(this)" class="hidden">
           </label>
           <div class="min-w-0">
             <h3 id="profileDisplayName" class="text-base font-black truncate">User</h3>
-            <p id="profileDisplayLoc" class="text-xs sub-text truncate"></p>
+            <p id="profileDisplayPhone" class="text-xs sub-text truncate"></p>
+            <p id="profileDisplayAddress" class="text-[11px] sub-text truncate"></p>
           </div>
         </div>
-        <button onclick="toggleSelfAvailability()" id="btnProfileAvailToggle" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold shrink-0">🟢 Available</button>
+        <button type="button" onclick="toggleSelfAvailability()" id="btnProfileAvailToggle" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold shrink-0">🟢 Available</button>
       </div>
 
       <!-- 4 Profile Options -->
       <div class="grid grid-cols-2 gap-2.5 text-xs font-extrabold">
-        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-2xl p-3.5 text-left flex items-center gap-2">
+        <button type="button" onclick="navigateScreen('screenMyRentals')" class="soft-card rounded-2xl p-3.5 text-left flex items-center gap-2">
           <i class="fa-regular fa-calendar-check accent-text"></i><span>1. My Bookings</span>
         </button>
-        <button onclick="navigateScreen('screenEquipmentRental')" class="app-card rounded-2xl p-3.5 text-left flex items-center gap-2">
+        <button type="button" onclick="navigateScreen('screenEquipmentRental')" class="soft-card rounded-2xl p-3.5 text-left flex items-center gap-2">
           <i class="fa-solid fa-camera text-emerald-400"></i><span>2. Equipment List</span>
         </button>
-        <button onclick="navigateScreen('screenMyRentals')" class="app-card rounded-2xl p-3.5 text-left flex items-center gap-2">
+        <button type="button" onclick="navigateScreen('screenMyRentals')" class="soft-card rounded-2xl p-3.5 text-left flex items-center gap-2">
           <i class="fa-solid fa-hand-holding-dollar text-amber-400"></i><span>3. Give on Rent</span>
         </button>
-        <button onclick="toggleSettingsDrawerSection()" class="app-card rounded-2xl p-3.5 text-left flex items-center gap-2">
-          <i class="fa-solid fa-sliders text-sky-400"></i><span>4. Sound, Color & PIN</span>
+        <button type="button" onclick="toggleSettingsPanel()" class="soft-card rounded-2xl p-3.5 text-left flex items-center gap-2">
+          <i class="fa-solid fa-sliders text-sky-400"></i><span>4. Sound, Display & PIN</span>
         </button>
       </div>
 
-      <!-- Sound + Color + PIN Reset (Auto Logout) -->
-      <div id="profileSettingsPanel" class="app-card rounded-3xl p-4 space-y-3 text-xs">
-        <div class="font-extrabold accent-text">Free Notification Sounds & App Color</div>
+      <!-- Sound + Notification + Display Color + Day/Night Auto + PIN Reset -->
+      <div id="profileSettingsPanel" class="soft-card rounded-3xl p-4 space-y-3 text-xs">
+        <div class="font-extrabold accent-text">Sound, Notification & Display Adjustments</div>
+
+        <div class="flex items-center justify-between">
+          <span class="font-bold">Notification Alerts</span>
+          <input id="setNotifToggle" type="checkbox" checked onchange="savePrefs()" class="w-4 h-4 accent-purple-500">
+        </div>
+
         <div class="flex gap-2">
-          <select id="notifSoundChoice" onchange="saveSoundPref()" class="flex-1 app-input rounded-xl px-3 py-2 font-bold">
+          <select id="notifSoundChoice" onchange="savePrefs()" class="flex-1 soft-input rounded-xl px-3 py-2 font-bold">
             <option value="chime">Free Sound 1: Soft Chime</option>
             <option value="bell">Free Sound 2: Clear Bell</option>
             <option value="pulse">Free Sound 3: Gentle Pulse</option>
             <option value="beep">Free Sound 4: Alert Beep</option>
           </select>
-          <button type="button" onclick="playFreeNotificationTone(document.getElementById('notifSoundChoice').value)" class="px-3 py-2 rounded-xl primary-btn font-extrabold">Play</button>
+          <button type="button" onclick="playFreeTone(document.getElementById('notifSoundChoice').value)" class="px-3 py-2 rounded-xl soft-btn font-extrabold">Test Sound</button>
         </div>
 
-        <div class="grid grid-cols-5 gap-1.5">
-          <button type="button" onclick="setAppColor('purple')" class="py-2 rounded-xl bg-purple-600 text-white text-[10px] font-extrabold">Purple</button>
-          <button type="button" onclick="setAppColor('gold')" class="py-2 rounded-xl bg-amber-500 text-slate-950 text-[10px] font-extrabold">Gold</button>
-          <button type="button" onclick="setAppColor('emerald')" class="py-2 rounded-xl bg-emerald-500 text-slate-950 text-[10px] font-extrabold">Green</button>
-          <button type="button" onclick="setAppColor('blue')" class="py-2 rounded-xl bg-blue-600 text-white text-[10px] font-extrabold">Blue</button>
-          <button type="button" onclick="setAppColor('rose')" class="py-2 rounded-xl bg-rose-600 text-white text-[10px] font-extrabold">Rose</button>
+        <div>
+          <label class="block font-bold mb-1">Display Color Adjustment</label>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onclick="setSoftColor('violet')" class="py-2 rounded-xl bg-violet-500 text-slate-950 text-[10px] font-extrabold">Violet</button>
+            <button type="button" onclick="setSoftColor('gold')" class="py-2 rounded-xl bg-amber-400 text-slate-950 text-[10px] font-extrabold">Gold</button>
+            <button type="button" onclick="setSoftColor('emerald')" class="py-2 rounded-xl bg-emerald-400 text-slate-950 text-[10px] font-extrabold">Green</button>
+            <button type="button" onclick="setSoftColor('blue')" class="py-2 rounded-xl bg-blue-400 text-slate-950 text-[10px] font-extrabold">Blue</button>
+            <button type="button" onclick="setSoftColor('rose')" class="py-2 rounded-xl bg-rose-400 text-slate-950 text-[10px] font-extrabold">Rose</button>
+          </div>
         </div>
 
         <form onsubmit="resetPinAndAutoLogout(event)" class="pt-2 border-t border-slate-500/20 space-y-2">
-          <div class="font-bold">Reset 4-Digit PIN (Auto Logout After Change)</div>
+          <div class="font-bold">PIN Reset (Auto Logout After Change)</div>
           <div class="grid grid-cols-2 gap-2">
-            <input id="pinResetOld" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Old 4-Digit PIN" class="app-input rounded-xl px-3 py-2 text-center font-extrabold">
-            <input id="pinResetNew" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="New 4-Digit PIN" class="app-input rounded-xl px-3 py-2 text-center font-extrabold">
+            <input id="pinResetOld" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Old 4-Digit PIN" class="soft-input rounded-xl px-3 py-2 text-center font-extrabold">
+            <input id="pinResetNew" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="New 4-Digit PIN" class="soft-input rounded-xl px-3 py-2 text-center font-extrabold">
           </div>
-          <button type="submit" class="w-full py-2 rounded-xl primary-btn font-extrabold">Update PIN & Logout</button>
+          <button type="submit" class="w-full py-2 rounded-xl soft-btn font-extrabold">Update PIN & Logout</button>
         </form>
       </div>
     </section>
 
-    <!-- BOTTOM NAVIGATION BAR -->
-    <nav class="fixed bottom-0 inset-x-0 z-40 app-card border-t px-2 py-2">
-      <div class="max-w-xl mx-auto grid grid-cols-4 gap-1 text-[11px] font-bold">
-        <button onclick="navigateScreen('screenHome')" id="bnavHome" class="py-1 rounded-xl flex flex-col items-center gap-0.5 accent-text">
+    <!-- BOTTOM NAVIGATION BAR (HOME / SEARCH / BOOKINGS / PROFILE) -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 soft-card border-t px-2 py-2">
+      <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1 text-[11px] font-bold">
+        <button type="button" onclick="navigateScreen('screenHome')" id="bnavHome" class="py-1 rounded-xl flex flex-col items-center gap-0.5 accent-text">
           <i class="fa-solid fa-house text-sm"></i><span>Home</span>
         </button>
-        <button onclick="navigateScreen('screenFindCrew')" id="bnavSearch" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
+        <button type="button" onclick="navigateScreen('screenFindCrew')" id="bnavSearch" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
           <i class="fa-solid fa-magnifying-glass text-sm"></i><span>Search</span>
         </button>
-        <button onclick="navigateScreen('screenMyRentals')" id="bnavBookings" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
+        <button type="button" onclick="navigateScreen('screenMyRentals')" id="bnavBookings" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
           <i class="fa-regular fa-calendar-check text-sm"></i><span>Bookings</span>
         </button>
-        <button onclick="navigateScreen('screenMyProfile')" id="bnavProfile" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
+        <button type="button" onclick="navigateScreen('screenMyProfile')" id="bnavProfile" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
           <i class="fa-regular fa-user text-sm"></i><span>Profile</span>
         </button>
       </div>
@@ -511,13 +576,13 @@
   </div>
 
   <!-- Toast -->
-  <div id="appToast" class="fixed bottom-20 right-4 z-50 hidden primary-btn px-4 py-2 rounded-xl shadow-2xl text-xs font-extrabold">
+  <div id="appToast" class="fixed bottom-20 right-4 z-50 hidden soft-btn px-4 py-2 rounded-xl shadow-xl text-xs font-extrabold">
     <span id="appToastMsg">Updated</span>
   </div>
 
-  <!-- INDIA STATES, DISTRICTS, TOWNS, MANDALS & GRAMALU + FREE SOUND + COLOR -->
+  <!-- INDIA STATES, DISTRICTS, TOWNS, MANDALS & GRAMALU + CLOCK + FREE SOUND + DAY/NIGHT AUTO -->
   <script>
-    const INDIA_FULL_GEO = {
+    const INDIA_GEO_MAP = {
       "Andhra Pradesh": {
         "Alluri Sitharama Raju": ["Paderu Town", "Araku Valley Mandal", "Chintapalli Gramam", "Rampachodavaram Town", "Hukumpeta Gramam"],
         "Anakapalli": ["Anakapalli Town", "Narsipatnam Town", "Yelamanchili Mandal", "Payakaraopeta Gramam"],
@@ -579,17 +644,17 @@
       "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka"] }
     };
 
-    function setupGeo(stId, dtId, twId) {
+    function bindGeoSelector(stId, dtId, twId) {
       const stEl = document.getElementById(stId);
-      stEl.innerHTML = Object.keys(INDIA_FULL_GEO).map(s => `<option value="${s}">${s}</option>`).join('');
+      stEl.innerHTML = Object.keys(INDIA_GEO_MAP).map(s => `<option value="${s}">${s}</option>`).join('');
       const upDt = () => {
-        const dMap = INDIA_FULL_GEO[stEl.value] || {};
+        const dMap = INDIA_GEO_MAP[stEl.value] || {};
         const dtEl = document.getElementById(dtId);
         dtEl.innerHTML = Object.keys(dMap).map(d => `<option value="${d}">${d}</option>`).join('');
         upTw();
       };
       const upTw = () => {
-        const dMap = INDIA_FULL_GEO[stEl.value] || {};
+        const dMap = INDIA_GEO_MAP[stEl.value] || {};
         const towns = dMap[document.getElementById(dtId).value] || [];
         document.getElementById(twId).innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
       };
@@ -597,11 +662,11 @@
       return { upDt, upTw };
     }
 
-    const gReg = setupGeo('regStateSel', 'regDistrictSel', 'regTownSel');
+    const gReg = bindGeoSelector('regStateSel', 'regDistrictSel', 'regTownSel');
     window.cascadeRegDistricts = gReg.upDt;
     window.cascadeRegTowns = gReg.upTw;
 
-    const gFc = setupGeo('fcState', 'fcDistrict', 'fcTown');
+    const gFc = bindGeoSelector('fcState', 'fcDistrict', 'fcTown');
     window.cascadeFcDistricts = () => { gFc.upDt(); if (window.renderAvailableCrewList) window.renderAvailableCrewList(); };
     window.cascadeFcTowns = () => { gFc.upTw(); if (window.renderAvailableCrewList) window.renderAvailableCrewList(); };
 
@@ -609,7 +674,48 @@
       try { if (typeof el.showPicker === 'function') el.showPicker(); } catch (e) {}
     };
 
-    window.playFreeNotificationTone = function(tone = 'chime') {
+    function tickClock() {
+      const now = new Date();
+      document.getElementById('liveDateTxt').textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('liveTimeTxt').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // Day & Night Auto + Soft Color Adjustment
+    let dnMode = localStorage.getItem('ch_soft_dn') || 'auto';
+    let softCol = localStorage.getItem('ch_soft_col') || 'violet';
+    const softPalettes = ['violet', 'gold', 'emerald', 'blue', 'rose'];
+    const softLabels = { violet: 'Violet', gold: 'Gold', emerald: 'Green', blue: 'Blue', rose: 'Rose' };
+
+    function applySoftAppearance() {
+      const hr = new Date().getHours();
+      const isDay = dnMode === 'day' || (dnMode === 'auto' && hr >= 6 && hr < 18);
+      document.body.classList.toggle('soft-day', isDay);
+      document.getElementById('dnModeLabel').textContent = dnMode === 'auto' ? (isDay ? 'Auto Day' : 'Auto Night') : (isDay ? 'Day' : 'Night');
+      document.getElementById('dnModeIcon').className = isDay ? 'fa-solid fa-sun accent-text' : 'fa-solid fa-moon accent-text';
+      document.getElementById('metaThemeColor').content = isDay ? '#f4f6fb' : '#0d101b';
+
+      softPalettes.forEach(c => document.body.classList.remove('pal-' + c));
+      if (softCol !== 'violet') document.body.classList.add('pal-' + softCol);
+      document.getElementById('softColorLabel').textContent = softLabels[softCol] || 'Violet';
+    }
+
+    window.cycleDayNightAuto = function() {
+      dnMode = dnMode === 'auto' ? 'day' : (dnMode === 'day' ? 'night' : 'auto');
+      localStorage.setItem('ch_soft_dn', dnMode);
+      applySoftAppearance();
+    };
+    window.setSoftColor = function(c) {
+      softCol = c;
+      localStorage.setItem('ch_soft_col', c);
+      applySoftAppearance();
+    };
+    window.cycleSoftColor = () => window.setSoftColor(softPalettes[(softPalettes.indexOf(softCol) + 1) % softPalettes.length]);
+    applySoftAppearance();
+
+    // Free Web Audio Notification Sounds
+    window.playFreeTone = function(tone = 'chime') {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
@@ -617,31 +723,18 @@
         const gain = ctx.createGain();
         osc.connect(gain);
         gain.connect(ctx.destination);
-        const map = { chime: 660, bell: 880, pulse: 520, beep: 760 };
+        const freqs = { chime: 660, bell: 880, pulse: 520, beep: 760 };
         osc.type = tone === 'pulse' ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(map[tone] || 660, ctx.currentTime);
+        osc.frequency.setValueAtTime(freqs[tone] || 660, ctx.currentTime);
         gain.gain.setValueAtTime(0.12, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
         osc.start();
         osc.stop(ctx.currentTime + 0.45);
       } catch (e) {}
     };
-
-    const colors = ['purple', 'gold', 'emerald', 'blue', 'rose'];
-    const labels = { purple: 'Purple', gold: 'Gold', emerald: 'Green', blue: 'Blue', rose: 'Rose' };
-    let curCol = localStorage.getItem('ch_col') || 'purple';
-    window.setAppColor = function(c) {
-      curCol = c;
-      localStorage.setItem('ch_col', c);
-      colors.forEach(x => document.body.classList.remove('palette-' + x));
-      if (c !== 'purple') document.body.classList.add('palette-' + c);
-      document.getElementById('colorModeLabel').textContent = labels[c] || 'Purple';
-    };
-    window.cycleAppColor = () => window.setAppColor(colors[(colors.indexOf(curCol) + 1) % colors.length]);
-    window.setAppColor(curCol);
   </script>
 
-  <!-- COMPLETE APP LOGIC -->
+  <!-- FULL WORKSPACE LOGIC -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -661,7 +754,7 @@
     const db = getDatabase(app);
 
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-    const GEAR_CATALOG = [
+    const GEAR_LIST = [
       { id: 'fx3', name: 'Sony FX3 Cinema Camera', category: 'Cameras', rate: 2500, img: 'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=800&q=70' },
       { id: 'r6', name: 'Canon EOS R6 Mirrorless', category: 'Cameras', rate: 1800, img: 'https://images.unsplash.com/photo-1510127034890-8c29f16e5736?auto=format&fit=crop&w=800&q=70' },
       { id: 'rf2470', name: 'Canon RF 24-70mm f/2.8L', category: 'Lenses', rate: 1200, img: 'https://images.unsplash.com/photo-1617005082133-548c4dd27f35?auto=format&fit=crop&w=800&q=70' },
@@ -670,44 +763,59 @@
     ];
 
     const SEED_CREW = [
-      { id: 's1', name: 'Ramesh Kumar', role: 'Freelancers', town: 'Tenali Town', district: 'Guntur', state: 'Andhra Pradesh', available: true, phone: '9876543210' },
-      { id: 's2', name: 'Suresh Lighting', role: 'Lighting Boys', town: 'Tenali Town', district: 'Guntur', state: 'Andhra Pradesh', available: true, phone: '9876543211' },
-      { id: 's3', name: 'Kiran Helper', role: 'Helpers', town: 'Vijayawada City', district: 'NTR', state: 'Andhra Pradesh', available: true, phone: '9876543212' }
+      { id: 'c1', name: 'Ramesh Kumar', role: 'Freelancers', town: 'Tenali Town', district: 'Guntur', state: 'Andhra Pradesh', available: true, phone: '9876543210', whatsapp: '9876543210', gear: 'Canon EOS R5' },
+      { id: 'c2', name: 'Suresh Lighting', role: 'Lighting Boys', town: 'Tenali Town', district: 'Guntur', state: 'Andhra Pradesh', available: true, phone: '9876543211', whatsapp: '9876543211', gear: 'Godox AD600 Pro II' },
+      { id: 'c3', name: 'Kiran Helper', role: 'Helpers', town: 'Vijayawada City', district: 'NTR', state: 'Andhra Pradesh', available: true, phone: '9876543212', whatsapp: '9876543212', gear: 'Assistant Crew' }
     ];
 
     function futureIso(days) {
       return new Date(Date.now() + days * 86400000).toISOString().split('T')[0];
     }
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_all_in_one_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_v9_user')) || null;
     let dbUsers = [];
-    let selectedGear = GEAR_CATALOG[0];
+    let selectedGear = GEAR_LIST[0];
     let activeGearTab = 'Cameras';
-    let tonePref = localStorage.getItem('ch_tone') || 'chime';
+    let soundTone = localStorage.getItem('ch_v9_tone') || 'chime';
+    let notifEnabled = localStorage.getItem('ch_v9_notif_on') !== 'false';
 
-    let bookings = JSON.parse(localStorage.getItem('ch_all_bookings') || 'null') || [
-      { id: 'b1', title: 'Sony FX3 Cinema Camera', eventDate: futureIso(1), total: '₹2,500/Day', img: GEAR_CATALOG[0].img },
-      { id: 'b2', title: 'Godox AD600 Pro II Strobe', eventDate: futureIso(2), total: '₹1,100/Day', img: GEAR_CATALOG[3].img }
+    let bookings = JSON.parse(localStorage.getItem('ch_v9_bookings') || 'null') || [
+      { id: 'bk1', title: 'Sony FX3 Cinema Camera', eventDate: futureIso(1), eventTime: '09:00', total: '₹2,500/Day', img: GEAR_LIST[0].img }
     ];
 
-    let givenRentals = JSON.parse(localStorage.getItem('ch_all_given_rent') || '[]');
-    let appRequests = JSON.parse(localStorage.getItem('ch_all_requests') || '[]');
+    let givenRentals = JSON.parse(localStorage.getItem('ch_v9_given_rent') || '[]');
+    let requestsStore = JSON.parse(localStorage.getItem('ch_v9_requests') || '[]');
+    let notifLogs = JSON.parse(localStorage.getItem('ch_v9_notifs') || '[]');
 
     function cleanDigits(p) { return (p || '').replace(/[^0-9]/g, ''); }
-
-    function getPinLocks() { return JSON.parse(localStorage.getItem('ch_pin_locks') || '{}'); }
-    function savePinLocks(m) { localStorage.setItem('ch_pin_locks', JSON.stringify(m)); }
+    function getPinLocks() { return JSON.parse(localStorage.getItem('ch_v9_locks') || '{}'); }
+    function savePinLocks(m) { localStorage.setItem('ch_v9_locks', JSON.stringify(m)); }
 
     function purgeCompletedBookings() {
       const today = new Date().toISOString().split('T')[0];
       const lenBefore = bookings.length;
       bookings = bookings.filter(b => !b.eventDate || b.eventDate >= today);
       if (bookings.length !== lenBefore) {
-        localStorage.setItem('ch_all_bookings', JSON.stringify(bookings));
+        localStorage.setItem('ch_v9_bookings', JSON.stringify(bookings));
       }
     }
 
-    function renderRemindersAndHomeDash() {
+    function addAppNotification(title, detail) {
+      notifLogs.unshift({ id: 'nt_' + Date.now(), title, detail, time: new Date().toLocaleTimeString('en-IN') });
+      notifLogs = notifLogs.slice(0, 40);
+      localStorage.setItem('ch_v9_notifs', JSON.stringify(notifLogs));
+
+      if (notifEnabled) {
+        window.playFreeTone(soundTone);
+        const t = document.getElementById('appToast');
+        document.getElementById('appToastMsg').textContent = `${title}: ${detail}`;
+        t.classList.remove('hidden');
+        setTimeout(() => t.classList.add('hidden'), 2400);
+      }
+      refreshHomeDashboards();
+    }
+
+    function refreshHomeDashboards() {
       purgeCompletedBookings();
       const now = Date.now();
       const alerts = [];
@@ -718,35 +826,28 @@
         else if (hrs > 4 && hrs <= 24) alerts.push(`🔔 24 Hours Before Event: <strong>${b.title}</strong> (${b.eventDate})`);
       });
       if (!alerts.length && bookings.length) {
-        alerts.push(`📅 Highlighted Booking: <strong>${bookings[0].title}</strong> on <strong>${bookings[0].eventDate}</strong> (24h & 4h alerts enabled)`);
+        alerts.push(`📅 Highlighted Booking: <strong>${bookings[0].title}</strong> on <strong>${bookings[0].eventDate}</strong> (24h & 4h alerts active)`);
       }
       document.getElementById('reminderAlertsContainer').innerHTML = alerts.map(a =>
-        `<div class="elevated-box rounded-2xl px-3.5 py-2 text-[11px] font-bold">${a}</div>`
+        `<div class="soft-elevated rounded-2xl px-3.5 py-2 text-[11px] font-bold">${a}</div>`
       ).join('');
 
-      document.getElementById('homeDashBookingsCount').textContent = bookings.length;
-      document.getElementById('homeDashRequestsCount').textContent = appRequests.length;
-      document.getElementById('homeDashDatesCount').textContent = bookings.length;
-      document.getElementById('topNotifCount').textContent = appRequests.length + alerts.length;
+      document.getElementById('dashBookingsNum').textContent = bookings.length;
+      document.getElementById('dashRequestsNum').textContent = requestsStore.length;
+      document.getElementById('dashBookedDatesNum').textContent = bookings.length;
+      document.getElementById('homeNotifBadge').textContent = notifLogs.length + alerts.length;
 
       document.getElementById('homeBookedDatesChips').innerHTML = bookings.length
-        ? bookings.map(b => `<span class="px-2.5 py-1 rounded-full primary-btn font-extrabold">${b.eventDate} • ${b.title}</span>`).join('')
+        ? bookings.map(b => `<span class="px-2.5 py-1 rounded-full soft-btn font-extrabold">${b.eventDate} • ${b.title}</span>`).join('')
         : `<span class="sub-text">No active booked dates.</span>`;
 
       if (currentUser) {
-        document.getElementById('homeTopAvatar').src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=9333ea&color=fff&bold=true';
+        document.getElementById('homeTopAvatar').src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=a78bfa&color=0d101b&bold=true';
+        document.getElementById('homeTopUserName').textContent = currentUser.name;
         const avail = currentUser.available !== false;
-        document.getElementById('homeAvailBadge').textContent = avail ? '🟢 Available' : '🔴 Not Available';
-        document.getElementById('homeAvailBadge').className = `block text-[10px] font-bold ${avail ? 'text-emerald-400' : 'text-red-400'}`;
+        document.getElementById('homeAvailDotText').textContent = avail ? '🟢 Available' : '🔴 Not Available';
+        document.getElementById('homeAvailDotText').className = `text-[11px] font-bold ${avail ? 'text-emerald-400' : 'text-red-400'}`;
       }
-    }
-
-    function showToast(msg) {
-      window.playFreeNotificationTone(tonePref);
-      const t = document.getElementById('appToast');
-      document.getElementById('appToastMsg').textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2200);
     }
 
     onValue(ref(db, 'users'), (snap) => {
@@ -768,8 +869,8 @@
       const isReg = mode === 'register';
       document.getElementById('authLoginForm').classList.toggle('hidden', isReg);
       document.getElementById('authRegisterForm').classList.toggle('hidden', !isReg);
-      document.getElementById('authTabLogin').className = !isReg ? 'py-2 rounded-xl text-xs font-extrabold primary-btn' : 'py-2 rounded-xl text-xs font-extrabold sub-text';
-      document.getElementById('authTabRegister').className = isReg ? 'py-2 rounded-xl text-xs font-extrabold primary-btn' : 'py-2 rounded-xl text-xs font-extrabold sub-text';
+      document.getElementById('authTabLogin').className = !isReg ? 'py-2 rounded-xl text-xs font-extrabold soft-btn' : 'py-2 rounded-xl text-xs font-extrabold sub-text';
+      document.getElementById('authTabRegister').className = isReg ? 'py-2 rounded-xl text-xs font-extrabold soft-btn' : 'py-2 rounded-xl text-xs font-extrabold sub-text';
       document.getElementById('authErrBox').classList.add('hidden');
     };
 
@@ -818,7 +919,7 @@
 
       currentUser = found || {
         id: 'u_' + ph,
-        name: 'Krishna Uddanti',
+        name: 'User',
         phone: ph,
         whatsapp: ph,
         pin,
@@ -827,10 +928,11 @@
         state: 'Andhra Pradesh',
         district: 'Guntur',
         town: 'Tenali Town',
+        gear: 'Sony FX3',
         available: true,
-        photoUrl: 'https://ui-avatars.com/api/?name=Krishna+Uddanti&background=9333ea&color=fff&bold=true'
+        photoUrl: 'https://ui-avatars.com/api/?name=User&background=a78bfa&color=0d101b&bold=true'
       };
-      localStorage.setItem('ch_all_in_one_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v9_user', JSON.stringify(currentUser));
       enterMainWorkspace();
     };
 
@@ -855,13 +957,13 @@
         town: document.getElementById('regTownSel').value,
         gear: document.getElementById('regGearTxt').value.trim() || 'Standard Gear',
         available: true,
-        photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nameVal)}&background=9333ea&color=fff&bold=true`
+        photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nameVal)}&background=a78bfa&color=0d101b&bold=true`
       };
       currentUser = userObj;
-      localStorage.setItem('ch_all_in_one_user', JSON.stringify(userObj));
-      await set(ref(db, 'users/' + userObj.id), userObj);
+      localStorage.setItem('ch_v9_user', JSON.stringify(userObj));
+      try { await set(ref(db, 'users/' + userObj.id), userObj); } catch (e) {}
       enterMainWorkspace();
-      showToast('Registered!');
+      addAppNotification('Registered', `Welcome ${nameVal}`);
     };
 
     function enterMainWorkspace() {
@@ -872,27 +974,28 @@
       }
       document.getElementById('authGateScreen').classList.add('hidden');
       document.getElementById('mainAppContainer').classList.remove('hidden');
-      document.getElementById('notifSoundChoice').value = tonePref;
-      renderRemindersAndHomeDash();
+      document.getElementById('notifSoundChoice').value = soundTone;
+      document.getElementById('setNotifToggle').checked = notifEnabled;
+      refreshHomeDashboards();
       navigateScreen('screenHome');
     }
 
     window.logoutCurrentSession = function() {
       currentUser = null;
-      localStorage.removeItem('ch_all_in_one_user');
+      localStorage.removeItem('ch_v9_user');
       document.getElementById('loginPinInput').value = '';
       enterMainWorkspace();
     };
 
-    const ALL_VIEWS = [
+    const ALL_SCREENS = [
       'screenHome', 'screenFindCrew', 'screenEquipmentRental',
       'screenEquipmentDetails', 'screenConfirmBooking', 'screenMyRentals',
-      'screenRequestsHub', 'screenMyProfile'
+      'screenRequestsHub', 'screenNotificationsCenter', 'screenMyProfile'
     ];
 
     window.navigateScreen = function(viewId) {
-      renderRemindersAndHomeDash();
-      ALL_VIEWS.forEach(id => document.getElementById(id).classList.toggle('hidden', id !== viewId));
+      refreshHomeDashboards();
+      ALL_SCREENS.forEach(id => document.getElementById(id).classList.toggle('hidden', id !== viewId));
 
       const map = {
         screenHome: 'bnavHome',
@@ -912,26 +1015,29 @@
       if (viewId === 'screenConfirmBooking') renderConfirmBooking();
       if (viewId === 'screenMyRentals') renderBookingsAndRentals();
       if (viewId === 'screenRequestsHub') renderRequestsHub();
+      if (viewId === 'screenNotificationsCenter') renderNotificationsCenter();
       if (viewId === 'screenMyProfile') renderProfileScreen();
     };
 
-    window.focusTownSelector = function() {
+    window.focusTownChanger = function() {
       document.getElementById('fcCustomPlace').focus();
     };
 
+    // ONLY AVAILABLE CHARACTERS + CHANGE TOWN + MUTUAL PROFILE REQUEST
     window.renderAvailableCrewList = function() {
       const cat = document.getElementById('fcCategory').value;
       const townSel = document.getElementById('fcTown').value;
       const distSel = document.getElementById('fcDistrict').value;
       const customPlace = (document.getElementById('fcCustomPlace').value || '').trim().toLowerCase();
       const evDate = document.getElementById('fcEventDate').value;
+      const evTime = document.getElementById('fcEventTime').value || '08:00';
 
-      const labelTown = customPlace ? document.getElementById('fcCustomPlace').value.trim() : townSel;
-      document.getElementById('crewStripLocation').textContent = labelTown;
-      document.getElementById('crewStripDate').textContent = evDate || 'Any Date';
+      const townLabel = customPlace ? document.getElementById('fcCustomPlace').value.trim() : townSel;
+      document.getElementById('crewStripLocation').textContent = townLabel;
+      document.getElementById('crewStripDateTime').textContent = `${evDate || 'Any Date'} • ${evTime}`;
 
       const list = [...dbUsers, ...SEED_CREW].filter(u => {
-        if (u.available === false) return false;
+        if (u.available === false) return false; // ONLY AVAILABLE
         const roleOk = cat === 'ALL' || u.role === cat;
         if (!roleOk) return false;
         if (customPlace) {
@@ -942,114 +1048,146 @@
 
       document.getElementById('availableCrewCount').textContent = list.length;
       document.getElementById('crewResultsList').innerHTML = list.map(u => `
-        <div class="app-card rounded-2xl p-3.5 flex items-center justify-between gap-3 booked-highlight text-xs">
+        <div class="soft-card rounded-2xl p-3.5 flex items-center justify-between gap-3 booked-glow text-xs">
           <div>
-            <div class="font-extrabold text-sm">${u.name}</div>
-            <div class="sub-text">${u.role} • ${u.town || townSel}, ${u.district || distSel}</div>
-            <div class="sub-text">Phone: ${u.phone || '-'}</div>
+            <div class="font-extrabold text-sm">${u.name} <span class="text-[10px] text-emerald-400">🟢 Available</span></div>
+            <div class="sub-text">${u.role} • Gear: ${u.gear || '-'}</div>
+            <div class="sub-text">Address: ${u.town || townSel}, ${u.district || distSel}, ${u.state || 'Andhra Pradesh'}</div>
+            <div class="sub-text">Phone: ${u.phone || '-'} | WhatsApp: ${u.whatsapp || u.phone || '-'}</div>
           </div>
-          <div class="flex flex-col items-end gap-1.5">
-            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold">Available</span>
-            <button onclick="sendRequestAndRoute('${u.name}', '${u.role}', '${evDate || futureIso(1)}')" class="px-3 py-1.5 rounded-xl primary-btn text-[11px] font-extrabold">Send Request</button>
-          </div>
+          <button type="button" onclick="sendRequestWithMutualProfiles('${u.id}')" class="px-3 py-2 rounded-xl soft-btn text-[11px] font-extrabold shrink-0">
+            Send Request
+          </button>
         </div>
       `).join('');
     };
 
-    window.sendRequestAndRoute = function(targetName, role, evDate) {
-      appRequests.unshift({
+    window.sendRequestWithMutualProfiles = function(workerId) {
+      const target = [...dbUsers, ...SEED_CREW].find(x => x.id === workerId) || SEED_CREW[0];
+      const sender = currentUser || { name: 'User', phone: '', whatsapp: '', town: '', district: '', state: '', role: 'Freelancers', gear: '' };
+      const evDate = document.getElementById('fcEventDate').value || futureIso(1);
+      const evTime = document.getElementById('fcEventTime').value || '08:00';
+
+      requestsStore.unshift({
         id: 'rq_' + Date.now(),
-        fromName: currentUser ? currentUser.name : 'Sender',
-        toName: targetName,
-        role,
-        town: document.getElementById('crewStripLocation').textContent,
-        district: document.getElementById('fcDistrict').value,
-        state: document.getElementById('fcState').value,
-        eventDate: evDate,
+        evDate,
+        evTime,
+        senderProfile: {
+          name: sender.name,
+          phone: sender.phone,
+          whatsapp: sender.whatsapp || sender.phone,
+          role: sender.role,
+          gear: sender.gear || '',
+          address: `${sender.town || ''}, ${sender.district || ''}, ${sender.state || ''}`
+        },
+        targetProfile: {
+          name: target.name,
+          phone: target.phone || '-',
+          whatsapp: target.whatsapp || target.phone || '-',
+          role: target.role,
+          gear: target.gear || '-',
+          address: `${target.town || ''}, ${target.district || ''}, ${target.state || 'Andhra Pradesh'}`
+        },
         status: 'Pending'
       });
-      localStorage.setItem('ch_all_requests', JSON.stringify(appRequests));
-      renderRemindersAndHomeDash();
-      showToast(`Request sent to ${targetName}`);
+
+      localStorage.setItem('ch_v9_requests', JSON.stringify(requestsStore));
+      addAppNotification('Request Sent', `Sent to ${target.name} (${target.role}) for ${evDate} at ${evTime}`);
       navigateScreen('screenRequestsHub');
     };
 
     window.renderRequestsHub = function() {
-      document.getElementById('senderNotifList').innerHTML = appRequests.length
-        ? appRequests.map(r => `<p class="p-2 rounded-xl elevated-box">• Sent to <strong>${r.toName}</strong> (${r.role}) — <strong>${r.status}</strong></p>`).join('')
+      document.getElementById('senderNotifList').innerHTML = requestsStore.length
+        ? requestsStore.map(r => `<p class="p-2 rounded-xl soft-elevated">• To <strong>${r.targetProfile.name}</strong> (${r.targetProfile.role}) — <strong>${r.status}</strong></p>`).join('')
         : `<p class="sub-text">No sender notifications.</p>`;
 
-      document.getElementById('acceptorNotifList').innerHTML = appRequests.length
-        ? appRequests.map(r => `<p class="p-2 rounded-xl elevated-box">• Request for <strong>${r.role}</strong> on <strong>${r.eventDate}</strong> — <strong>${r.status}</strong></p>`).join('')
+      document.getElementById('acceptorNotifList').innerHTML = requestsStore.length
+        ? requestsStore.map(r => `<p class="p-2 rounded-xl soft-elevated">• From <strong>${r.senderProfile.name}</strong> (${r.evDate} ${r.evTime}) — <strong>${r.status}</strong></p>`).join('')
         : `<p class="sub-text">No acceptor notifications.</p>`;
 
-      const acceptedItems = appRequests.filter(r => r.status === 'Worker Accepted' || r.status === 'Confirmed');
-      document.getElementById('senderAcceptPanel').innerHTML = acceptedItems.length
-        ? acceptedItems.map(r => `
-            <div class="app-card rounded-2xl p-3 flex items-center justify-between gap-2">
-              <div>
-                <div class="font-extrabold">${r.toName} (${r.role}) • ${r.eventDate}</div>
-                <div class="sub-text">Status: ${r.status}</div>
+      const acceptedList = requestsStore.filter(r => r.status === 'Worker Accepted' || r.status === 'Confirmed');
+      document.getElementById('senderAcceptPanel').innerHTML = acceptedList.length
+        ? acceptedList.map(r => `
+            <div class="soft-card rounded-2xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm">${r.targetProfile.name} (${r.targetProfile.role})</span>
+                <span class="px-2 py-0.5 rounded-full soft-btn text-[10px] font-extrabold">${r.status}</span>
               </div>
-              <div class="flex gap-1.5">
-                ${r.status !== 'Confirmed' ? `<button onclick="updateReqStatus('${r.id}', 'Confirmed')" class="px-3 py-1.5 rounded-xl primary-btn font-extrabold">Accept</button>` : `<span class="text-emerald-400 font-extrabold">✓ Ready</span>`}
-                <button onclick="deleteOneRequest('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 text-red-400 font-bold">Del</button>
+              <p class="sub-text"><strong>Worker Profile:</strong> Phone ${r.targetProfile.phone} | WA ${r.targetProfile.whatsapp} | ${r.targetProfile.address}</p>
+              <div class="flex gap-2 pt-1">
+                ${r.status !== 'Confirmed' ? `<button type="button" onclick="setRequestState('${r.id}', 'Confirmed')" class="px-3 py-1.5 rounded-xl soft-btn font-extrabold">Accept Request</button>` : `<span class="text-emerald-400 font-extrabold">✓ Confirmed</span>`}
+                <button type="button" onclick="deleteRequestById('${r.id}')" class="ml-auto px-2.5 py-1.5 rounded-xl bg-red-500/15 text-red-400 font-bold">Delete</button>
               </div>
             </div>
           `).join('')
         : `<div class="sub-text">No accepted requests to confirm yet.</div>`;
 
-      document.getElementById('previousSentPanel').innerHTML = appRequests.length
-        ? appRequests.map(r => `
-            <div class="app-card rounded-2xl p-3 flex items-center justify-between gap-2">
-              <div>
-                <div class="font-extrabold">To: ${r.toName} • ${r.role}</div>
-                <div class="sub-text">${r.town}, ${r.district} • ${r.eventDate} (${r.status})</div>
+      document.getElementById('previousSentPanel').innerHTML = requestsStore.length
+        ? requestsStore.map(r => `
+            <div class="soft-card rounded-2xl p-3 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold">To: ${r.targetProfile.name} • ${r.evDate} (${r.evTime})</span>
+                <span class="sub-text font-bold">${r.status}</span>
               </div>
-              <button onclick="deleteOneRequest('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 text-red-400 font-bold">Delete</button>
+              <p class="sub-text"><strong>Target Profile:</strong> ${r.targetProfile.role} • ${r.targetProfile.address} • ${r.targetProfile.phone}</p>
+              <div class="flex justify-end pt-1">
+                <button type="button" onclick="deleteRequestById('${r.id}')" class="px-2.5 py-1 rounded-xl bg-red-500/15 text-red-400 font-bold">Delete</button>
+              </div>
             </div>
           `).join('')
         : `<div class="sub-text">No previous sent requests.</div>`;
 
-      const pendingItems = appRequests.filter(r => r.status === 'Pending');
-      document.getElementById('workerRequestsPanel').innerHTML = pendingItems.length
-        ? pendingItems.map(r => `
-            <div class="app-card rounded-2xl p-3 flex items-center justify-between gap-2">
-              <div>
-                <div class="font-extrabold">From: ${r.fromName} • ${r.role}</div>
-                <div class="sub-text">${r.town}, ${r.district} • ${r.eventDate}</div>
+      const incomingList = requestsStore.filter(r => r.status === 'Pending');
+      document.getElementById('workerRequestsPanel').innerHTML = incomingList.length
+        ? incomingList.map(r => `
+            <div class="soft-card rounded-2xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold">From: ${r.senderProfile.name} • ${r.evDate} (${r.evTime})</span>
+                <span class="text-amber-400 font-bold">${r.status}</span>
               </div>
-              <div class="flex gap-1.5">
-                <button onclick="updateReqStatus('${r.id}', 'Worker Accepted')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white font-extrabold">Accept</button>
-                <button onclick="deleteOneRequest('${r.id}')" class="px-2.5 py-1.5 rounded-xl bg-red-500/15 text-red-400 font-bold">Del</button>
+              <p class="sub-text"><strong>Sender Profile:</strong> Phone ${r.senderProfile.phone} | WA ${r.senderProfile.whatsapp} | ${r.senderProfile.address}</p>
+              <div class="flex gap-2 pt-1">
+                <button type="button" onclick="setRequestState('${r.id}', 'Worker Accepted')" class="px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold">Accept</button>
+                <button type="button" onclick="deleteRequestById('${r.id}')" class="ml-auto px-2.5 py-1.5 rounded-xl bg-red-500/15 text-red-400 font-bold">Delete</button>
               </div>
             </div>
           `).join('')
         : `<div class="sub-text">No pending incoming requests.</div>`;
     };
 
-    window.updateReqStatus = function(id, status) {
-      appRequests = appRequests.map(r => r.id === id ? { ...r, status } : r);
-      localStorage.setItem('ch_all_requests', JSON.stringify(appRequests));
-      renderRemindersAndHomeDash();
+    window.setRequestState = function(id, status) {
+      requestsStore = requestsStore.map(r => r.id === id ? { ...r, status } : r);
+      localStorage.setItem('ch_v9_requests', JSON.stringify(requestsStore));
+      addAppNotification('Request Updated', `Status: ${status}`);
       renderRequestsHub();
-      showToast(`Status: ${status}`);
     };
 
-    window.deleteOneRequest = function(id) {
-      appRequests = appRequests.filter(r => r.id !== id);
-      localStorage.setItem('ch_all_requests', JSON.stringify(appRequests));
-      renderRemindersAndHomeDash();
+    window.deleteRequestById = function(id) {
+      requestsStore = requestsStore.filter(r => r.id !== id);
+      localStorage.setItem('ch_v9_requests', JSON.stringify(requestsStore));
+      refreshHomeDashboards();
       renderRequestsHub();
-      showToast('Deleted');
     };
 
-    window.clearAllRequestsAndNotifs = function() {
-      appRequests = [];
-      localStorage.setItem('ch_all_requests', '[]');
-      renderRemindersAndHomeDash();
+    window.clearAllRequestsData = function() {
+      requestsStore = [];
+      localStorage.setItem('ch_v9_requests', '[]');
+      refreshHomeDashboards();
       renderRequestsHub();
-      showToast('Cleared');
+    };
+
+    window.renderNotificationsCenter = function() {
+      const box = document.getElementById('notificationsListBox');
+      box.innerHTML = notifLogs.length
+        ? notifLogs.map(n => `<div class="soft-card rounded-2xl p-3 flex justify-between"><div><div class="font-extrabold">${n.title}</div><div class="sub-text">${n.detail}</div></div><span class="text-[10px] sub-text">${n.time}</span></div>`).join('')
+        : `<div class="soft-card rounded-2xl p-5 text-center sub-text">No notifications yet.</div>`;
+    };
+
+    window.requestPushAlertPermission = async function() {
+      if ('Notification' in window) {
+        const p = await Notification.requestPermission();
+        addAppNotification('Push Permission', `Status: ${p}`);
+      }
     };
 
     window.openEquipmentRental = function(tab) {
@@ -1061,39 +1199,39 @@
       activeGearTab = tab;
       ['Cameras', 'Lenses', 'Lights', 'Accessories'].forEach(t => {
         const b = document.getElementById('rtab' + t);
-        b.className = (t === tab) ? 'py-2 rounded-xl text-[11px] font-extrabold primary-btn' : 'py-2 rounded-xl text-[11px] font-bold elevated-box sub-text';
+        b.className = (t === tab) ? 'py-2 rounded-xl text-[11px] font-extrabold soft-btn' : 'py-2 rounded-xl text-[11px] font-bold soft-elevated sub-text';
       });
       renderEquipmentCatalog();
     };
 
     window.renderEquipmentCatalog = function() {
       const q = (document.getElementById('rentalSearchInput').value || '').toLowerCase().trim();
-      const list = GEAR_CATALOG.filter(eq => (q ? eq.name.toLowerCase().includes(q) : eq.category === activeGearTab));
+      const list = GEAR_LIST.filter(eq => (q ? eq.name.toLowerCase().includes(q) : eq.category === activeGearTab));
       document.getElementById('equipmentCatalogList').innerHTML = list.map(eq => `
-        <div onclick="openEquipmentDetails('${eq.id}')" class="cursor-pointer app-card rounded-2xl p-3 flex items-center gap-3">
+        <div onclick="openEquipmentDetails('${eq.id}')" class="cursor-pointer soft-card rounded-2xl p-3 flex items-center gap-3">
           <img src="${eq.img}" class="w-16 h-16 rounded-xl object-cover">
           <div class="flex-1">
             <div class="text-sm font-extrabold">${eq.name}</div>
             <div class="text-xs font-black accent-text mt-1">₹${eq.rate.toLocaleString('en-IN')}/Day</div>
           </div>
-          <span class="px-3 py-1 rounded-xl primary-btn text-[11px] font-extrabold">Rent Now</span>
+          <span class="px-3 py-1 rounded-xl soft-btn text-[11px] font-extrabold">Rent Now</span>
         </div>
       `).join('');
     };
 
     window.openEquipmentDetails = function(id) {
-      selectedGear = GEAR_CATALOG.find(x => x.id === id) || GEAR_CATALOG[0];
+      selectedGear = GEAR_LIST.find(x => x.id === id) || GEAR_LIST[0];
       navigateScreen('screenEquipmentDetails');
     };
 
     window.renderEquipmentDetails = function() {
       document.getElementById('equipmentDetailContent').innerHTML = `
-        <div class="app-card rounded-3xl overflow-hidden text-xs">
+        <div class="soft-card rounded-3xl overflow-hidden text-xs">
           <img src="${selectedGear.img}" class="w-full h-48 object-cover">
           <div class="p-4 space-y-3">
             <h3 class="text-base font-black">${selectedGear.name}</h3>
             <div class="text-base font-black accent-text">₹${selectedGear.rate.toLocaleString('en-IN')}/Day</div>
-            <button onclick="navigateScreen('screenConfirmBooking')" class="w-full py-3 rounded-2xl primary-btn font-extrabold text-sm">Rent Now</button>
+            <button type="button" onclick="navigateScreen('screenConfirmBooking')" class="w-full py-3 rounded-2xl soft-btn font-extrabold text-sm">Rent Now</button>
           </div>
         </div>
       `;
@@ -1101,29 +1239,36 @@
 
     window.renderConfirmBooking = function() {
       document.getElementById('confirmBookingCard').innerHTML = `
-        <div class="app-card rounded-3xl p-4 space-y-3">
+        <div class="soft-card rounded-3xl p-4 space-y-3">
           <div class="text-sm font-black">${selectedGear.name}</div>
-          <div>
-            <label class="block font-bold mb-1">Booking Date *</label>
-            <input id="cbEventDate" type="date" onclick="openCalPicker(this)" onfocus="openCalPicker(this)" value="${futureIso(1)}" class="w-full app-input rounded-xl px-3 py-2 font-bold">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Booking Date *</label>
+              <input id="cbEventDate" type="date" onclick="openCalPicker(this)" onfocus="openCalPicker(this)" value="${futureIso(1)}" class="w-full soft-input rounded-xl px-3 py-2 font-bold cursor-pointer">
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Time *</label>
+              <input id="cbEventTime" type="time" value="09:00" class="w-full soft-input rounded-xl px-3 py-2 font-bold">
+            </div>
           </div>
-          <button onclick="saveConfirmedBooking()" class="w-full py-3 rounded-2xl primary-btn font-extrabold text-sm">Confirm Booking</button>
+          <button type="button" onclick="saveConfirmedBooking()" class="w-full py-3 rounded-2xl soft-btn font-extrabold text-sm">Confirm Booking</button>
         </div>
       `;
     };
 
     window.saveConfirmedBooking = function() {
       const dt = document.getElementById('cbEventDate').value || futureIso(1);
+      const tm = document.getElementById('cbEventTime').value || '09:00';
       bookings.unshift({
         id: 'bk_' + Date.now(),
         title: selectedGear.name,
         eventDate: dt,
+        eventTime: tm,
         total: '₹' + selectedGear.rate.toLocaleString('en-IN') + '/Day',
         img: selectedGear.img
       });
-      localStorage.setItem('ch_all_bookings', JSON.stringify(bookings));
-      renderRemindersAndHomeDash();
-      showToast('Booking Highlighted!');
+      localStorage.setItem('ch_v9_bookings', JSON.stringify(bookings));
+      addAppNotification('Booked & Highlighted', `${selectedGear.name} on ${dt} at ${tm}`);
       navigateScreen('screenMyRentals');
     };
 
@@ -1132,11 +1277,11 @@
       const itemName = document.getElementById('giveRentItemName').value.trim();
       const rateVal = document.getElementById('giveRentRate').value.trim();
       givenRentals.unshift({ id: 'gr_' + Date.now(), itemName, rateVal });
-      localStorage.setItem('ch_all_given_rent', JSON.stringify(givenRentals));
+      localStorage.setItem('ch_v9_given_rent', JSON.stringify(givenRentals));
       document.getElementById('giveRentItemName').value = '';
       document.getElementById('giveRentRate').value = '';
       renderBookingsAndRentals();
-      showToast('Added to Give on Rent!');
+      addAppNotification('Added to Give on Rent', `${itemName} (${rateVal})`);
     };
 
     window.renderBookingsAndRentals = function() {
@@ -1144,32 +1289,35 @@
       const q = (document.getElementById('bookingsSearchBar').value || '').toLowerCase().trim();
 
       document.getElementById('myGivenRentalsList').innerHTML = givenRentals.length
-        ? givenRentals.map(g => `<div class="elevated-box rounded-xl px-3 py-2 flex justify-between"><span><strong>Giving on Rent:</strong> ${g.itemName}</span><span class="accent-text font-extrabold">${g.rateVal}</span></div>`).join('')
+        ? givenRentals.map(g => `<div class="soft-elevated rounded-xl px-3 py-2 flex justify-between"><span><strong>Giving on Rent:</strong> ${g.itemName}</span><span class="accent-text font-extrabold">${g.rateVal}</span></div>`).join('')
         : `<div class="sub-text text-[11px]">No items listed to give on rent yet.</div>`;
 
       const list = bookings.filter(b => !q || (b.title || '').toLowerCase().includes(q) || (b.eventDate || '').toLowerCase().includes(q));
       document.getElementById('myRentalsList').innerHTML = list.length
         ? list.map(b => `
-            <div class="app-card rounded-2xl p-3.5 flex items-center justify-between gap-3 booked-highlight text-xs">
+            <div class="soft-card rounded-2xl p-3.5 flex items-center justify-between gap-3 booked-glow text-xs">
               <div class="flex items-center gap-3">
-                <img src="${b.img || GEAR_CATALOG[0].img}" class="w-12 h-12 rounded-xl object-cover">
+                <img src="${b.img || GEAR_LIST[0].img}" class="w-12 h-12 rounded-xl object-cover">
                 <div>
                   <div class="text-sm font-extrabold">${b.title}</div>
-                  <div class="accent-text font-bold">Booked Date: ${b.eventDate} • ${b.total}</div>
+                  <div class="accent-text font-bold">Date: ${b.eventDate} • Time: ${b.eventTime || '09:00'} • ${b.total}</div>
                 </div>
               </div>
-              <span class="px-2.5 py-1 rounded-full primary-btn text-[10px] font-extrabold">Booked</span>
+              <span class="px-2.5 py-1 rounded-full soft-btn text-[10px] font-extrabold">Booked</span>
             </div>
           `).join('')
-        : `<div class="app-card rounded-2xl p-6 text-center text-xs sub-text">No active bookings. Completed ones auto-delete.</div>`;
+        : `<div class="soft-card rounded-2xl p-6 text-center text-xs sub-text">No active bookings. Completed bookings auto-delete.</div>`;
     };
 
     window.renderProfileScreen = function() {
-      const u = currentUser || { name: 'User', town: 'Tenali Town', district: 'Guntur', state: 'Andhra Pradesh', available: true, photoUrl: 'https://ui-avatars.com/api/?name=CH&background=9333ea&color=fff&bold=true' };
-      document.getElementById('profilePicImg').src = u.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=9333ea&color=fff&bold=true';
+      const u = currentUser || { name: 'User', phone: '-', whatsapp: '-', town: '', district: '', state: '', available: true, photoUrl: 'https://ui-avatars.com/api/?name=CH&background=a78bfa&color=0d101b&bold=true' };
+      document.getElementById('profilePicImg').src = u.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=a78bfa&color=0d101b&bold=true';
       document.getElementById('profileDisplayName').textContent = u.name;
-      document.getElementById('profileDisplayLoc').textContent = `${u.town || ''}, ${u.district || ''}, ${u.state || ''}`;
+      document.getElementById('profileDisplayPhone').textContent = `Phone: ${u.phone || '-'} | WhatsApp: ${u.whatsapp || u.phone || '-'}`;
+      document.getElementById('profileDisplayAddress').textContent = `Address: ${u.town || '-'}, ${u.district || '-'}, ${u.state || '-'}`;
+
       const avail = u.available !== false;
+      document.getElementById('profileSingleDot').className = `absolute top-0 right-0 w-3.5 h-3.5 rounded-full ${avail ? 'bg-emerald-400' : 'bg-red-500'} border-2 border-slate-900`;
       const btn = document.getElementById('btnProfileAvailToggle');
       btn.textContent = avail ? '🟢 Available' : '🔴 Not Available';
       btn.className = `px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 ${avail ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`;
@@ -1182,11 +1330,11 @@
       reader.onload = async (ev) => {
         if (!currentUser) return;
         currentUser.photoUrl = ev.target.result;
-        localStorage.setItem('ch_all_in_one_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_v9_user', JSON.stringify(currentUser));
         try { await update(ref(db, 'users/' + currentUser.id), { photoUrl: currentUser.photoUrl }); } catch (e) {}
         renderProfileScreen();
-        renderRemindersAndHomeDash();
-        showToast('Profile Picture Updated!');
+        refreshHomeDashboards();
+        addAppNotification('Profile Picture', 'Photo updated');
       };
       reader.readAsDataURL(file);
     };
@@ -1194,22 +1342,23 @@
     window.toggleSelfAvailability = async function() {
       if (!currentUser) return;
       currentUser.available = currentUser.available === false ? true : false;
-      localStorage.setItem('ch_all_in_one_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_v9_user', JSON.stringify(currentUser));
       try { await update(ref(db, 'users/' + currentUser.id), { available: currentUser.available }); } catch (e) {}
       renderProfileScreen();
-      renderRemindersAndHomeDash();
-      showToast(currentUser.available ? 'Marked Available' : 'Marked Not Available');
+      refreshHomeDashboards();
+      addAppNotification('Availability', currentUser.available ? 'Marked Available' : 'Marked Not Available');
     };
 
-    window.toggleSettingsDrawerSection = function() {
+    window.toggleSettingsPanel = function() {
       document.getElementById('profileSettingsPanel').classList.toggle('hidden');
     };
 
-    window.saveSoundPref = function() {
-      tonePref = document.getElementById('notifSoundChoice').value;
-      localStorage.setItem('ch_tone', tonePref);
-      window.playFreeNotificationTone(tonePref);
-      showToast('Sound Saved');
+    window.savePrefs = function() {
+      soundTone = document.getElementById('notifSoundChoice').value;
+      notifEnabled = document.getElementById('setNotifToggle').checked;
+      localStorage.setItem('ch_v9_tone', soundTone);
+      localStorage.setItem('ch_v9_notif_on', String(notifEnabled));
+      if (notifEnabled) window.playFreeTone(soundTone);
     };
 
     window.resetPinAndAutoLogout = async function(e) {

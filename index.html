@@ -1,1323 +1,219 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="te">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ClickHelper</title>
-  <meta name="theme-color" content="#0b0e17" id="metaThemeColor" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ClickHelper" />
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./logo.png" />
-  <link rel="apple-touch-icon" href="./logo.png" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Telugu:wght@400;600;700;800&display=swap');
-
-    :root {
-      --bg-os: #0b0e17;
-      --bg-card: #131826;
-      --bg-soft: #1a2134;
-      --bg-input: #080b12;
-      --line-soft: rgba(56, 189, 248, 0.24);
-      --ink-main: #f8fafc;
-      --ink-sub: #94a3b8;
-      --accent-col: #38bdf8;
-      --accent-2: #0284c7;
-    }
-
-    body.day-mode {
-      --bg-os: #f4f7fc;
-      --bg-card: #ffffff;
-      --bg-soft: #eef2fa;
-      --bg-input: #f8fafc;
-      --line-soft: rgba(15, 23, 42, 0.14);
-      --ink-main: #0f172a;
-      --ink-sub: #475569;
-    }
-
-    body {
-      font-family: 'Inter', 'Noto Sans Telugu', sans-serif;
-      background-color: var(--bg-os);
-      color: var(--ink-main);
-      overscroll-behavior-y: contain;
-      padding-bottom: 88px;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .os-card { background: var(--bg-card); border: 1px solid var(--line-soft); }
-    .os-soft { background: var(--bg-soft); border: 1px solid var(--line-soft); }
-    .os-input {
-      background-color: var(--bg-input) !important;
-      color: var(--ink-main) !important;
-      border: 1.5px solid var(--line-soft) !important;
-    }
-    .os-input:focus { border-color: var(--accent-col) !important; outline: none; }
-    .sub-ink { color: var(--ink-sub); }
-    .accent-ink { color: var(--accent-col); }
-    .os-btn {
-      background: linear-gradient(135deg, var(--accent-col) 0%, var(--accent-2) 100%);
-      color: #ffffff !important;
-    }
-    .os-btn:hover { filter: brightness(1.06); }
-
-    /* Notification-style glowing card for My Bookings */
-    .notif-booking-card {
-      background: linear-gradient(135deg, color-mix(in srgb, var(--accent-col) 16%, var(--bg-card)) 0%, var(--bg-card) 100%);
-      border-left: 5px solid var(--accent-col);
-      border-top: 1px solid color-mix(in srgb, var(--accent-col) 45%, transparent);
-      border-right: 1px solid color-mix(in srgb, var(--accent-col) 30%, transparent);
-      border-bottom: 1px solid color-mix(in srgb, var(--accent-col) 30%, transparent);
-      box-shadow: 0 10px 26px -6px color-mix(in srgb, var(--accent-col) 32%, transparent);
-    }
-
-    .slide-notif-bar {
-      transform: translateY(140%);
-      opacity: 0;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-    }
-    .slide-notif-bar.show {
-      transform: translateY(0);
-      opacity: 1;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClickHelper 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0e1320;color:#fff}
+header{padding:18px;background:#151e30;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:bold;color:#55d6be}
+button{border:0;border-radius:9px;padding:11px 15px;background:#55d6be;color:#07151a;font-weight:bold;cursor:pointer}
+nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#151e30}
+nav button{white-space:nowrap}
+.container{padding:16px;max-width:1000px;margin:auto}
+h2{margin-top:25px}
+input,select,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #34445e;border-radius:9px;background:#182338;color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:#19253a;border:1px solid #34445e;border-radius:13px;padding:14px}
+.card img{width:100%;height:145px;object-fit:cover;border-radius:9px;background:#26344b}
+.price{color:#55d6be;font-size:19px;font-weight:bold}
+.tag{color:#aabbd3;font-size:13px}
+.hidden{display:none}
+footer{text-align:center;padding:25px;color:#91a2ba}
+</style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- TOP OS BAR -->
-  <header class="os-card border-b sticky top-0 z-50">
-    <div class="max-w-3xl mx-auto px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-bold">
-      <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl os-soft">
-        <i class="fa-regular fa-clock accent-ink"></i>
-        <span id="osDate">--/--/----</span>
-        <span class="opacity-40">|</span>
-        <span id="osTime" class="accent-ink">--:--:--</span>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <span class="font-black text-xs">Click<span class="accent-ink">Helper</span></span>
-      </div>
-    </div>
-  </header>
-
-  <!-- AUTH GATE (LOGIN / REGISTER) -->
-  <div id="authGate" class="flex-1 flex items-center justify-center p-4">
-    <div class="os-card rounded-3xl max-w-md w-full p-6 shadow-xl">
-      <div class="text-center mb-4">
-        <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=38bdf8&color=080b12&bold=true'" alt="ClickHelper" class="w-16 h-16 rounded-2xl object-cover mx-auto mb-2.5 border-2 border-sky-400/50">
-        <h1 class="text-2xl font-black">Click<span class="accent-ink">Helper</span></h1>
-        <p class="text-xs sub-ink mt-0.5">Photography, Crew & Rentals Network</p>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl os-soft mb-4">
-        <button type="button" onclick="switchAuth('login')" id="authTabLogin" class="py-2 rounded-xl text-xs font-extrabold os-btn">Login</button>
-        <button type="button" onclick="switchAuth('register')" id="authTabRegister" class="py-2 rounded-xl text-xs font-extrabold sub-ink">Register</button>
-      </div>
-
-      <form id="loginForm" onsubmit="loginUser(event)" class="space-y-3 text-xs">
-        <div>
-          <label class="block font-bold mb-1">Mobile Number *</label>
-          <input id="loginMobile" required type="tel" autocomplete="off" placeholder="Registered mobile number" class="w-full os-input rounded-xl px-4 py-2.5 text-sm font-semibold">
-        </div>
-        <div>
-          <label class="block font-bold mb-1">4-Digit PIN *</label>
-          <input id="loginPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="• • • •" class="w-full os-input rounded-xl px-4 py-2.5 text-base font-extrabold tracking-[0.5em] text-center">
-        </div>
-        <div id="loginErr" class="hidden p-2.5 rounded-xl bg-red-500/15 border border-red-500 text-red-400 font-bold"></div>
-        <button type="submit" class="w-full py-3 rounded-2xl os-btn font-extrabold text-sm">Login</button>
-      </form>
-
-      <form id="registerForm" onsubmit="registerUser(event)" class="hidden space-y-2.5 text-xs max-h-[68vh] overflow-y-auto pr-1">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold mb-1">Full Name *</label>
-            <input id="regName" required type="text" autocomplete="off" placeholder="Full name" class="w-full os-input rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block font-bold mb-1">4-Digit PIN *</label>
-            <input id="regPin" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="4 digits" class="w-full os-input rounded-xl px-3 py-2 font-extrabold tracking-widest text-center">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold mb-1">Mobile Number *</label>
-            <input id="regMobile" required type="tel" oninput="syncWa()" autocomplete="off" placeholder="Mobile number" class="w-full os-input rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block font-bold mb-1 text-emerald-400">WhatsApp Number *</label>
-            <input id="regWa" required type="tel" autocomplete="off" placeholder="WhatsApp number" class="w-full os-input rounded-xl px-3 py-2">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold mb-1">Country *</label>
-            <select id="regCountry" onchange="onRegCountryChange()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">State *</label>
-            <select id="regState" onchange="cascadeRegDistricts()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-3 gap-2">
-          <div>
-            <label class="block font-bold mb-1">District *</label>
-            <select id="regDistrict" onchange="cascadeRegTowns()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Town *</label>
-            <select id="regTown" onchange="cascadeRegGramams()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Gramam *</label>
-            <select id="regGramam" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-bold mb-1">Instagram Link</label>
-          <input id="regInsta" type="url" autocomplete="off" placeholder="https://instagram.com/yourhandle" class="w-full os-input rounded-xl px-3 py-2">
-        </div>
-
-        <button type="submit" class="w-full py-3 rounded-2xl os-btn font-extrabold text-sm">Register & Enter</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MAIN APP WORKSPACE -->
-  <div id="mainOsApp" class="hidden flex-1 flex flex-col">
-
-    <!-- 1. EXPLORE (COMPLETELY EMPTY CLEAN PAGE) -->
-    <section id="tabExplore" class="flex-1 max-w-3xl w-full mx-auto px-4 pt-4"></section>
-
-    <!-- 2. POST -->
-    <section id="tabPost" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
-      <h2 class="text-base font-black">Create Post</h2>
-
-      <form onsubmit="createPostItem(event)" class="os-card rounded-3xl p-4 space-y-3 text-xs">
-        <!-- Step 1: Country -> State -> District -> Town -> Gramam -->
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          <div>
-            <label class="block font-bold mb-1">Country *</label>
-            <select id="postCountry" onchange="onPostCountryChange()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">State *</label>
-            <select id="postState" onchange="cascadePostDistricts()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">District *</label>
-            <select id="postDistrict" onchange="cascadePostTowns()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Town *</label>
-            <select id="postTown" onchange="cascadePostGramams()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Gramam *</label>
-            <select id="postGramam" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-        </div>
-
-        <!-- Step 2: Category & Option -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block font-bold mb-1">Category *</label>
-            <select id="postCategory" onchange="syncOptionTwo()" class="w-full os-input rounded-xl px-3 py-2.5 font-extrabold">
-              <option value="Cameras">Cameras (కెమెరాస్)</option>
-              <option value="Lenses">Lenses (లెన్స్ లు)</option>
-              <option value="Helpers">Helpers (హెల్పర్స్)</option>
-              <option value="LED Wall">LED Wall (ఎల్ఈడి వాల్)</option>
-              <option value="Drone">Drone (డ్రోన్)</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="block font-bold mb-1 text-emerald-400">Option *</label>
-            <select id="postOptionTwo" class="w-full os-input rounded-xl px-3 py-2.5 font-extrabold"></select>
-          </div>
-        </div>
-
-        <!-- Step 3: Manual Model / Service Title -->
-        <div>
-          <label class="block font-bold mb-1">Model / Work Details *</label>
-          <input id="postModelManual" required type="text" autocomplete="off" placeholder="Enter camera model, lens, helper work, LED wall size, or drone details..." class="w-full os-input rounded-xl px-3.5 py-2.5 font-semibold">
-        </div>
-
-        <!-- Step 4: Optional Target District & Town -->
-        <div class="p-3 rounded-2xl os-soft space-y-2">
-          <div class="font-bold accent-ink">Target Location (Optional — ఏ డిస్ట్రిక్ట్ & ఏ టౌన్ లో కావాలి / ఇవ్వాలి)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block font-bold mb-1">Target District (Optional)</label>
-              <select id="postTargetDistrict" onchange="cascadeTargetTowns()" class="os-input w-full rounded-xl px-2.5 py-2 font-bold"></select>
-            </div>
-            <div>
-              <label class="block font-bold mb-1">Target Town (Optional)</label>
-              <select id="postTargetTown" class="os-input w-full rounded-xl px-2.5 py-2 font-bold"></select>
-            </div>
-          </div>
-        </div>
-
-        <!-- Step 5: Date & Event Shift -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block font-bold mb-1">Date *</label>
-            <input id="postDate" required type="date" onclick="openCal(this)" onfocus="openCal(this)" class="w-full os-input rounded-xl px-3 py-2 font-bold cursor-pointer">
-          </div>
-          <div>
-            <label class="block font-bold mb-1 text-amber-400">Event Shift *</label>
-            <select id="postEventShift" class="w-full os-input rounded-xl px-3 py-2 font-extrabold">
-              <option value="Morning Event">Morning Event (మార్నింగ్ ఈవెంట్)</option>
-              <option value="Evening Event">Evening Event (ఈవెనింగ్ ఈవెంట్)</option>
-              <option value="Full Day Event">Full Day Event (ఫుల్ డే ఈవెంట్)</option>
-            </select>
-          </div>
-        </div>
-
-        <button type="submit" class="w-full py-3 rounded-2xl os-btn font-extrabold text-sm">
-          Post Request
-        </button>
-      </form>
-    </section>
-
-    <!-- 3. REQUESTS -->
-    <section id="tabRequests" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-base font-black">Requests</h2>
-        <button type="button" onclick="clearAllRequests()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Clear</button>
-      </div>
-      <div id="requestsCardsList" class="space-y-2.5 text-xs"></div>
-    </section>
-
-    <!-- 4. MY BOOKINGS -->
-    <section id="tabBookings" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-3">
-      <div id="myBookingsCardsList" class="space-y-3 text-xs"></div>
-    </section>
-
-    <!-- 5. PROFILE -->
-    <section id="tabProfile" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
-      <div class="os-card rounded-3xl p-4 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="relative shrink-0">
-            <img id="profPhotoImg" src="" class="w-16 h-16 rounded-full object-cover border-2 border-sky-400">
-            <span id="profOnlineDot" class="absolute bottom-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-slate-950"></span>
-          </div>
-          <div class="min-w-0 text-xs space-y-0.5">
-            <div class="flex items-center gap-2">
-              <h3 id="profCardName" class="text-base font-black truncate">User</h3>
-              <span id="profOnlineBadge" class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-extrabold">● Online</span>
-            </div>
-            <p id="profCardMobile" class="sub-ink truncate"></p>
-            <p id="profCardLoc" class="accent-ink font-bold truncate"></p>
-          </div>
-        </div>
-
-        <div class="flex flex-col items-end gap-1.5 shrink-0">
-          <button type="button" onclick="toggleOnlineStatus()" id="btnToggleOnline" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold">
-            🟢 Online
-          </button>
-          <label class="px-2.5 py-1 rounded-xl os-soft text-[10px] font-extrabold cursor-pointer accent-ink">
-            <i class="fa-solid fa-crop-simple mr-1"></i>Change / Crop Photo
-            <input type="file" accept="image/*" onchange="openPhotoCropper(this)" class="hidden">
-          </label>
-        </div>
-      </div>
-
-      <form onsubmit="saveProfileForm(event)" class="os-card rounded-3xl p-4 space-y-2.5 text-xs">
-        <div class="font-extrabold accent-ink">Profile Details</div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div>
-            <label class="block font-bold mb-1">Full Name *</label>
-            <input id="pName" required type="text" class="os-input w-full rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Mobile Number *</label>
-            <input id="pMobile" required type="tel" class="os-input w-full rounded-xl px-3 py-2">
-          </div>
-          <div>
-            <label class="block font-bold mb-1 text-emerald-400">WhatsApp Number *</label>
-            <input id="pWhatsapp" required type="tel" class="os-input w-full rounded-xl px-3 py-2">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          <div>
-            <label class="block font-bold mb-1">Country *</label>
-            <select id="pCountry" onchange="onProfCountryChange()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">State *</label>
-            <select id="pState" onchange="cascadeProfDistricts()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">District *</label>
-            <select id="pDistrict" onchange="cascadeProfTowns()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Town *</label>
-            <select id="pTown" onchange="cascadeProfGramams()" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Gramam *</label>
-            <select id="pGramam" class="os-input w-full rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block font-bold mb-1">Instagram Link</label>
-          <input id="pInstaLink" type="url" placeholder="https://instagram.com/yourhandle" class="os-input w-full rounded-xl px-3 py-2">
-        </div>
-
-        <button type="submit" class="w-full py-2.5 rounded-2xl os-btn font-extrabold">Save Profile</button>
-      </form>
-
-      <div class="os-card rounded-3xl p-4 space-y-3 text-xs">
-        <div class="font-extrabold accent-ink">Sound Notifications & Color Grades</div>
-
-        <div class="p-3 rounded-2xl os-soft space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold">Sound Notification</span>
-            <input id="soundToggleBox" type="checkbox" checked onchange="saveSoundConfig()" class="w-4 h-4 accent-sky-400">
-          </div>
-          <div class="flex gap-2">
-            <select id="soundTonePicker" onchange="saveSoundConfig()" class="flex-1 os-input rounded-xl px-3 py-2 font-bold">
-              <option value="chime">Chime Tone</option>
-              <option value="bell">Bell Tone</option>
-              <option value="pulse">Pulse Tone</option>
-            </select>
-            <button type="button" onclick="playToneNow()" class="px-3 py-2 rounded-xl os-btn font-extrabold">Test</button>
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Notification Volume</label>
-            <input id="soundVolPicker" type="range" min="0.1" max="1" step="0.1" value="0.5" onchange="saveSoundConfig()" class="w-full accent-sky-400">
-          </div>
-        </div>
-
-        <div class="p-3 rounded-2xl os-soft space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold">Color Grades Adjust</span>
-            <input id="profColorGradePicker" type="color" value="#38bdf8" oninput="setOsColor(this.value)" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent p-0">
-          </div>
-          <div class="grid grid-cols-6 gap-1.5">
-            <button type="button" onclick="setOsColor('#38bdf8')" class="h-7 rounded-lg bg-sky-400" title="Cinema Sky"></button>
-            <button type="button" onclick="setOsColor('#34d399')" class="h-7 rounded-lg bg-emerald-400" title="Emerald Grade"></button>
-            <button type="button" onclick="setOsColor('#fbbf24')" class="h-7 rounded-lg bg-amber-400" title="Warm Gold"></button>
-            <button type="button" onclick="setOsColor('#c084fc')" class="h-7 rounded-lg bg-purple-400" title="Royal Violet"></button>
-            <button type="button" onclick="setOsColor('#fb7185')" class="h-7 rounded-lg bg-rose-400" title="Rose Grade"></button>
-            <button type="button" onclick="setOsColor('#22d3ee')" class="h-7 rounded-lg bg-cyan-400" title="Teal Grade"></button>
-          </div>
-          <div class="grid grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="setDayNightMode('dark')" id="btnModeDark" class="py-1.5 rounded-xl os-card font-extrabold">Dark Grade</button>
-            <button type="button" onclick="setDayNightMode('light')" id="btnModeLight" class="py-1.5 rounded-xl os-card font-extrabold">Light Grade</button>
-            <button type="button" onclick="setDayNightMode('auto')" id="btnModeAuto" class="py-1.5 rounded-xl os-btn font-extrabold">Auto</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="logoutUser()" class="py-2.5 rounded-xl os-soft accent-ink font-extrabold">
-            <i class="fa-solid fa-right-to-bracket mr-1"></i>Login
-          </button>
-          <button type="button" onclick="logoutUser()" class="py-2.5 rounded-xl bg-red-500/20 text-red-400 font-extrabold">
-            <i class="fa-solid fa-right-from-bracket mr-1"></i>Logout
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- PHOTO CROP & ADJUST MODAL -->
-    <div id="photoCropModal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
-      <div class="os-card rounded-3xl max-w-sm w-full p-5 space-y-3 text-xs">
-        <div class="flex items-center justify-between">
-          <span class="font-extrabold text-sm accent-ink">Crop & Adjust Profile Photo</span>
-          <button type="button" onclick="closePhotoCropper()" class="w-8 h-8 rounded-lg os-soft"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <canvas id="cropCanvas" width="240" height="240" class="w-48 h-48 rounded-full mx-auto border-2 border-sky-400 bg-slate-900 block"></canvas>
-        <div class="space-y-2">
-          <div>
-            <label class="block font-bold">Zoom</label>
-            <input id="cropZoom" type="range" min="1" max="3" step="0.05" value="1.2" oninput="redrawCropPreview()" class="w-full accent-sky-400">
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block font-bold">Horizontal (X)</label>
-              <input id="cropOffsetX" type="range" min="-120" max="120" step="2" value="0" oninput="redrawCropPreview()" class="w-full accent-sky-400">
-            </div>
-            <div>
-              <label class="block font-bold">Vertical (Y)</label>
-              <input id="cropOffsetY" type="range" min="-120" max="120" step="2" value="0" oninput="redrawCropPreview()" class="w-full accent-sky-400">
-            </div>
-          </div>
-        </div>
-        <button type="button" onclick="applyCroppedPhoto()" class="w-full py-2.5 rounded-xl os-btn font-extrabold">Save Cropped Photo</button>
-      </div>
-    </div>
-
-    <!-- BOTTOM SLIDING NOTIFICATION BAR -->
-    <div id="bottomSlideNotif" onclick="openOsTab('tabRequests')" class="slide-notif-bar fixed bottom-16 inset-x-3 z-50 max-w-3xl mx-auto cursor-pointer">
-      <div class="os-btn rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold">
-        <span id="bottomSlideNotifMsg"><i class="fa-solid fa-bell mr-1.5"></i>New Notification</span>
-        <span class="underline">View →</span>
-      </div>
-    </div>
-
-    <!-- BOTTOM NAV: 5 COLUMNS WITH LIVE REQUEST COUNT BADGE -->
-    <nav class="fixed bottom-0 inset-x-0 z-40 os-card border-t px-1.5 py-2">
-      <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1 text-[10px] font-bold">
-        <button type="button" onclick="openOsTab('tabExplore')" id="navExplore" class="py-1 rounded-xl flex flex-col items-center gap-0.5 accent-ink">
-          <i class="fa-solid fa-compass text-sm"></i><span>Explore</span>
-        </button>
-        <button type="button" onclick="openOsTab('tabPost')" id="navPost" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-ink">
-          <i class="fa-solid fa-plus-circle text-sm"></i><span>Post</span>
-        </button>
-        <button type="button" onclick="openOsTab('tabRequests')" id="navRequests" class="relative py-1 rounded-xl flex flex-col items-center gap-0.5 sub-ink">
-          <i class="fa-solid fa-inbox text-sm"></i>
-          <span>Requests <span id="reqNavBadge" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 text-[9px] font-black">0</span></span>
-        </button>
-        <button type="button" onclick="openOsTab('tabBookings')" id="navBookings" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-ink">
-          <i class="fa-regular fa-calendar-check text-sm"></i><span>My Bookings</span>
-        </button>
-        <button type="button" onclick="openOsTab('tabProfile')" id="navProfile" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-ink">
-          <i class="fa-regular fa-user text-sm"></i><span>Profile</span>
-        </button>
-      </div>
-    </nav>
-  </div>
-
-  <!-- COUNTRY -> STATE -> DISTRICT -> TOWN -> GRAMAM + CATEGORY OPTIONS + PHOTO CROPPER + SOUND -->
-  <script>
-    const GLOBAL_GEO_5LEVEL = {
-      "India": {
-        "Andhra Pradesh": {
-          "Guntur": {
-            "Tenali": ["Angalakuduru", "Burripalem", "Chinaravuru", "Nelapadu", "Tenali Town"],
-            "Guntur": ["Gorantla", "Nallapadu", "Pedakakani", "Guntur City"],
-            "Mangalagiri": ["Atmakur", "Chinakakani", "Nutakki", "Mangalagiri Town"],
-            "Ponnur": ["Brahmanakoduru", "Chintalapudi", "Ponnur Town"]
-          },
-          "Krishna": {
-            "Machilipatnam": ["Chilakalapudi", "Pedana", "Machilipatnam Town"],
-            "Gudivada": ["Angaluru", "Moturu", "Gudivada Town"],
-            "Penamaluru": ["Chodavaram", "Poranki", "Yanamalakuduru"]
-          },
-          "NTR": {
-            "Vijayawada": ["Gollapudi", "Kanuru", "Patamata", "Vijayawada City"],
-            "Nandigama": ["Chandarlapadu", "Kanchikacherla", "Nandigama Town"]
-          },
-          "Bapatla": {
-            "Bapatla": ["Karlapalem", "Suryalanka", "Bapatla Town"],
-            "Chirala": ["Epurupalem", "Vetapalem", "Chirala Town"]
-          },
-          "Visakhapatnam": {
-            "Visakhapatnam": ["Madhurawada", "Rushikonda", "Visakhapatnam City"],
-            "Gajuwaka": ["Kurmannapalem", "Pedagantyada", "Gajuwaka Town"]
-          },
-          "Tirupati": {
-            "Tirupati": ["Chandragiri", "Renigunta", "Tirupati City"],
-            "Srikalahasti": ["Thottambedu", "Srikalahasti Town"]
-          }
-        },
-        "Telangana": {
-          "Hyderabad": {
-            "Hyderabad": ["Ameerpet", "Gachibowli", "Kukatpally", "Secunderabad"],
-            "Shamshabad": ["Mamidipally", "Shamshabad Town"]
-          },
-          "Warangal": {
-            "Warangal": ["Hanamkonda", "Kazipet", "Warangal City"]
-          }
-        },
-        "Karnataka": {
-          "Bengaluru Urban": {
-            "Bengaluru": ["Whitefield", "Yelahanka", "Indiranagar", "Bengaluru City"]
-          }
-        },
-        "Tamil Nadu": {
-          "Chennai": {
-            "Chennai": ["T. Nagar", "Anna Nagar", "Velachery", "Chennai City"]
-          }
-        },
-        "Maharashtra": {
-          "Mumbai City": {
-            "Mumbai": ["Bandra", "Andheri", "Colaba", "Mumbai City"]
-          }
-        },
-        "Kerala": {
-          "Ernakulam": {
-            "Kochi": ["Aluva", "Edappally", "Kochi City"]
-          }
-        },
-        "Delhi": {
-          "New Delhi": {
-            "New Delhi": ["Connaught Place", "Dwarka", "Saket"]
-          }
-        }
-      },
-      "United States": {
-        "California": { "Los Angeles": { "Los Angeles": ["Burbank", "Hollywood", "Santa Monica"] } }
-      },
-      "United Kingdom": {
-        "England": { "Greater London": { "London": ["Soho", "Camden", "Westminster"] } }
-      },
-      "United Arab Emirates": {
-        "Dubai": { "Dubai": { "Dubai": ["Dubai Marina", "Deira", "Business Bay"] } }
-      }
-    };
-
-    const CATEGORY_OPTIONS = {
-      "Cameras": [
-        "Give on Rent (కెమెరాస్ రెంట్ కి ఇస్తున్నా)",
-        "Take on Rent (కెమెరాస్ రెంట్ కి తీసుకుంటున్నా)"
-      ],
-      "Lenses": [
-        "Give on Rent (లెన్స్ లు రెంట్ కి ఇస్తున్నా)",
-        "Take on Rent (లెన్స్ లు రెంట్ కి తెచ్చుకుంటున్నా)"
-      ],
-      "Helpers": [
-        "Go for Work (హెల్పర్ గా వర్క్ చేయడానికి వెళ్తాను)",
-        "Give Work / Need Helper (హెల్పర్ కి వర్క్ ఇస్తాను)"
-      ],
-      "LED Wall": [
-        "Take on Rent (LED వాల్ రెంట్ కి తెచ్చుకుంటున్నా)",
-        "Give on Rent (LED వాల్ రెంట్ కి ఇస్తున్నా)"
-      ],
-      "Drone": [
-        "Take on Rent (డ్రోన్ రెంట్ కి తెచ్చుకుంటున్నా)",
-        "Give on Rent (డ్రోన్ రెంట్ కి ఇస్తున్నా)"
-      ]
-    };
-
-    window.syncOptionTwo = function() {
-      const cat = document.getElementById('postCategory').value;
-      document.getElementById('postOptionTwo').innerHTML = (CATEGORY_OPTIONS[cat] || [])
-        .map(o => `<option value="${o}">${o}</option>`).join('');
-    };
-
-    function bind5LevelGeo(cId, sId, dId, tId, gId) {
-      const cEl = document.getElementById(cId);
-      const sEl = document.getElementById(sId);
-      const dEl = document.getElementById(dId);
-      const tEl = document.getElementById(tId);
-      const gEl = document.getElementById(gId);
-
-      cEl.innerHTML = Object.keys(GLOBAL_GEO_5LEVEL).map(c => `<option value="${c}">${c}</option>`).join('');
-      cEl.value = "India";
-
-      const upStates = () => {
-        const sMap = GLOBAL_GEO_5LEVEL[cEl.value] || GLOBAL_GEO_5LEVEL["India"];
-        sEl.innerHTML = Object.keys(sMap).map(s => `<option value="${s}">${s}</option>`).join('');
-        upDistricts();
-      };
-      const upDistricts = () => {
-        const sMap = GLOBAL_GEO_5LEVEL[cEl.value] || GLOBAL_GEO_5LEVEL["India"];
-        const dMap = sMap[sEl.value] || {};
-        dEl.innerHTML = Object.keys(dMap).map(d => `<option value="${d}">${d}</option>`).join('');
-        upTowns();
-      };
-      const upTowns = () => {
-        const sMap = GLOBAL_GEO_5LEVEL[cEl.value] || GLOBAL_GEO_5LEVEL["India"];
-        const tMap = (sMap[sEl.value] || {})[dEl.value] || {};
-        tEl.innerHTML = Object.keys(tMap).map(t => `<option value="${t}">${t}</option>`).join('');
-        upGramams();
-      };
-      const upGramams = () => {
-        const sMap = GLOBAL_GEO_5LEVEL[cEl.value] || GLOBAL_GEO_5LEVEL["India"];
-        const grams = ((sMap[sEl.value] || {})[dEl.value] || {})[tEl.value] || [];
-        gEl.innerHTML = grams.map(g => `<option value="${g}">${g}</option>`).join('');
-      };
-
-      upStates();
-      return { upStates, upDistricts, upTowns, upGramams };
-    }
-
-    const rGeo = bind5LevelGeo('regCountry', 'regState', 'regDistrict', 'regTown', 'regGramam');
-    window.onRegCountryChange = rGeo.upStates;
-    window.cascadeRegDistricts = rGeo.upDistricts;
-    window.cascadeRegTowns = rGeo.upTowns;
-    window.cascadeRegGramams = rGeo.upGramams;
-
-    const poGeo = bind5LevelGeo('postCountry', 'postState', 'postDistrict', 'postTown', 'postGramam');
-    window.onPostCountryChange = () => { poGeo.upStates(); syncTargetLocationOptions(); };
-    window.cascadePostDistricts = () => { poGeo.upDistricts(); syncTargetLocationOptions(); };
-    window.cascadePostTowns = poGeo.upTowns;
-    window.cascadePostGramams = poGeo.upGramams;
-
-    const prGeo = bind5LevelGeo('pCountry', 'pState', 'pDistrict', 'pTown', 'pGramam');
-    window.onProfCountryChange = prGeo.upStates;
-    window.cascadeProfDistricts = prGeo.upDistricts;
-    window.cascadeProfTowns = prGeo.upTowns;
-    window.cascadeProfGramams = prGeo.upGramams;
-
-    window.syncTargetLocationOptions = function() {
-      const cVal = document.getElementById('postCountry').value;
-      const sVal = document.getElementById('postState').value;
-      const dMap = (GLOBAL_GEO_5LEVEL[cVal] || GLOBAL_GEO_5LEVEL["India"])[sVal] || {};
-      const tdEl = document.getElementById('postTargetDistrict');
-      tdEl.innerHTML = `<option value="">-- Any District --</option>` + Object.keys(dMap).map(d => `<option value="${d}">${d}</option>`).join('');
-      window.cascadeTargetTowns();
-    };
-
-    window.cascadeTargetTowns = function() {
-      const cVal = document.getElementById('postCountry').value;
-      const sVal = document.getElementById('postState').value;
-      const tdVal = document.getElementById('postTargetDistrict').value;
-      const ttEl = document.getElementById('postTargetTown');
-      if (!tdVal) {
-        ttEl.innerHTML = `<option value="">-- Any Town --</option>`;
-        return;
-      }
-      const tMap = ((GLOBAL_GEO_5LEVEL[cVal] || GLOBAL_GEO_5LEVEL["India"])[sVal] || {})[tdVal] || {};
-      ttEl.innerHTML = `<option value="">-- Any Town --</option>` + Object.keys(tMap).map(t => `<option value="${t}">${t}</option>`).join('');
-    };
-
-    window.openCal = function(el) {
-      try { if (typeof el.showPicker === 'function') el.showPicker(); } catch (e) {}
-    };
-
-    function tickOsClock() {
-      const now = new Date();
-      document.getElementById('osDate').textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-      document.getElementById('osTime').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
-    }
-    tickOsClock();
-    setInterval(tickOsClock, 1000);
-
-    let osColorHex = localStorage.getItem('ch_os_color') || '#38bdf8';
-    window.setOsColor = function(hex) {
-      osColorHex = hex;
-      localStorage.setItem('ch_os_color', hex);
-      document.documentElement.style.setProperty('--accent-col', hex);
-      document.documentElement.style.setProperty('--accent-2', hex);
-      const pk = document.getElementById('profColorGradePicker');
-      if (pk) pk.value = hex;
-    };
-    window.setOsColor(osColorHex);
-
-    let osDn = localStorage.getItem('ch_os_dn') || 'dark';
-    window.setDayNightMode = function(mode) {
-      osDn = mode;
-      localStorage.setItem('ch_os_dn', osDn);
-      const hr = new Date().getHours();
-      const day = osDn === 'light' || (osDn === 'auto' && hr >= 6 && hr < 18);
-      document.body.classList.toggle('day-mode', day);
-      document.getElementById('metaThemeColor').content = day ? '#f4f7fc' : '#0b0e17';
-      ['Dark', 'Light', 'Auto'].forEach(m => {
-        const b = document.getElementById('btnMode' + m);
-        if (b) b.className = (osDn === m.toLowerCase()) ? 'py-1.5 rounded-xl os-btn font-extrabold' : 'py-1.5 rounded-xl os-card font-extrabold';
-      });
-    };
-    window.setDayNightMode(osDn);
-
-    let rawCropImage = null;
-    window.openPhotoCropper = function(inp) {
-      const f = inp.files[0];
-      if (!f) return;
-      const rd = new FileReader();
-      rd.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          rawCropImage = img;
-          document.getElementById('cropZoom').value = '1.2';
-          document.getElementById('cropOffsetX').value = '0';
-          document.getElementById('cropOffsetY').value = '0';
-          document.getElementById('photoCropModal').classList.remove('hidden');
-          window.redrawCropPreview();
-        };
-        img.src = ev.target.result;
-      };
-      rd.readAsDataURL(f);
-    };
-
-    window.redrawCropPreview = function() {
-      if (!rawCropImage) return;
-      const canvas = document.getElementById('cropCanvas');
-      const ctx = canvas.getContext('2d');
-      const zoom = Number(document.getElementById('cropZoom').value || 1.2);
-      const offX = Number(document.getElementById('cropOffsetX').value || 0);
-      const offY = Number(document.getElementById('cropOffsetY').value || 0);
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const baseScale = Math.max(canvas.width / rawCropImage.width, canvas.height / rawCropImage.height) * zoom;
-      const drawW = rawCropImage.width * baseScale;
-      const drawH = rawCropImage.height * baseScale;
-      const dx = (canvas.width - drawW) / 2 + offX;
-      const dy = (canvas.height - drawH) / 2 + offY;
-      ctx.drawImage(rawCropImage, dx, dy, drawW, drawH);
-    };
-
-    window.closePhotoCropper = function() {
-      document.getElementById('photoCropModal').classList.add('hidden');
-    };
-
-    window.playOsSound = function(tone = 'chime', vol = 0.5) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        const freqs = { chime: 740, bell: 920, pulse: 540 };
-        osc.type = tone === 'pulse' ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(freqs[tone] || 740, ctx.currentTime);
-        gain.gain.setValueAtTime(Math.min(1, Math.max(0.05, Number(vol) || 0.5)) * 0.25, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.35);
-      } catch (e) {}
-    };
-  </script>
-
-  <!-- FIREBASE SYNC: MUTUAL 2-STEP REQUEST -> FINAL CONFIRMATION -> MY BOOKINGS + INSTANT ALERTS -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyDzXwPk2ngmzkQnfNdDJGWOssbuHtg11XQ",
-      authDomain: "clickhelper-4bba8.firebaseapp.com",
-      databaseURL: "https://clickhelper-4bba8-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "clickhelper-4bba8",
-      storageBucket: "clickhelper-4bba8.firebasestorage.app",
-      messagingId: "29805545121",
-      appId: "1:29805545121:web:141819d49f5132e0a492e0",
-      measurementId: "G-DNN3E3SQ28"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    let currentUser = JSON.parse(localStorage.getItem('ch_os_v20_user')) || null;
-    let dbUsers = [];
-    let requestsList = [];
-    let bookingsList = [];
-    let slideTimer = null;
-    let firstReqSyncDone = false;
-
-    let soundEnabled = localStorage.getItem('ch_os_snd_on') !== 'false';
-    let soundTone = localStorage.getItem('ch_os_snd_tone') || 'chime';
-    let soundVol = Number(localStorage.getItem('ch_os_snd_vol') || '0.5');
-
-    function cleanDigits(p) { return (p || '').replace(/[^0-9]/g, ''); }
-
-    function triggerSlideNotification(msg) {
-      if (soundEnabled) window.playOsSound(soundTone, soundVol);
-      const bar = document.getElementById('bottomSlideNotif');
-      document.getElementById('bottomSlideNotifMsg').innerHTML = `<i class="fa-solid fa-bell mr-1.5"></i>${msg}`;
-      bar.classList.add('show');
-      if (slideTimer) clearTimeout(slideTimer);
-      slideTimer = setTimeout(() => bar.classList.remove('show'), 3600);
-    }
-
-    window.playToneNow = function() {
-      window.playOsSound(soundTone, soundVol);
-    };
-
-    window.applyCroppedPhoto = async function() {
-      const canvas = document.getElementById('cropCanvas');
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.88);
-      window.closePhotoCropper();
-      if (!currentUser) return;
-      currentUser.photoUrl = dataUrl;
-      localStorage.setItem('ch_os_v20_user', JSON.stringify(currentUser));
-      await update(ref(db, 'users/' + currentUser.id), { photoUrl: dataUrl });
-      initProfileForm();
-      triggerSlideNotification('Profile Photo Cropped & Saved');
-    };
-
-    async function autoRemoveExpiredBookings() {
-      const todayIso = new Date().toISOString().split('T')[0];
-      for (const b of bookingsList) {
-        if (b.eventDate && b.eventDate < todayIso) {
-          await remove(ref(db, 'bookings/' + b.id));
-        }
-      }
-    }
-
-    function updateRequestNavBadge() {
-      const openCount = requestsList.filter(r => !(r.workerAccepted && r.posterConfirmed)).length;
-      const badge = document.getElementById('reqNavBadge');
-      if (!badge) return;
-      if (openCount > 0) {
-        badge.textContent = String(openCount);
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
-    }
-
-    onValue(ref(db, 'users'), (snap) => {
-      const val = snap.val();
-      dbUsers = val ? Object.values(val).reverse() : [];
-      if (currentUser && val && val[currentUser.id]) {
-        currentUser = val[currentUser.id];
-        localStorage.setItem('ch_os_v20_user', JSON.stringify(currentUser));
-      }
-    });
-
-    onValue(ref(db, 'requests'), (snap) => {
-      const val = snap.val();
-      const incoming = val ? Object.values(val).reverse() : [];
-      if (firstReqSyncDone && incoming.length > requestsList.length) {
-        triggerSlideNotification(`New Request: ${incoming[0].title}`);
-      }
-      firstReqSyncDone = true;
-      requestsList = incoming;
-      updateRequestNavBadge();
-      if (!document.getElementById('tabRequests').classList.contains('hidden')) renderRequestsList();
-    });
-
-    onValue(ref(db, 'bookings'), async (snap) => {
-      const val = snap.val();
-      bookingsList = val ? Object.values(val).reverse() : [];
-      await autoRemoveExpiredBookings();
-      if (!document.getElementById('tabBookings').classList.contains('hidden')) renderBookingsList();
-    });
-
-    window.syncWa = function() {
-      const ph = document.getElementById('regMobile').value;
-      const wa = document.getElementById('regWa');
-      if (!wa.dataset.edited) wa.value = ph;
-    };
-    document.getElementById('regWa').addEventListener('input', function() { this.dataset.edited = 'true'; });
-
-    window.switchAuth = function(tab) {
-      const isReg = tab === 'register';
-      document.getElementById('loginForm').classList.toggle('hidden', isReg);
-      document.getElementById('registerForm').classList.toggle('hidden', !isReg);
-      document.getElementById('authTabLogin').className = !isReg ? 'py-2 rounded-xl text-xs font-extrabold os-btn' : 'py-2 rounded-xl text-xs font-extrabold sub-ink';
-      document.getElementById('authTabRegister').className = isReg ? 'py-2 rounded-xl text-xs font-extrabold os-btn' : 'py-2 rounded-xl text-xs font-extrabold sub-ink';
-      document.getElementById('loginErr').classList.add('hidden');
-    };
-
-    window.loginUser = async function(e) {
-      e.preventDefault();
-      const ph = cleanDigits(document.getElementById('loginMobile').value);
-      const pin = document.getElementById('loginPin').value.trim();
-      const errBox = document.getElementById('loginErr');
-
-      const found = dbUsers.find(u => cleanDigits(u.mobile) === ph);
-      if (!found) {
-        errBox.textContent = 'Account not registered yet. Please Register first.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-      if ((found.pin || '') !== pin) {
-        errBox.textContent = 'Wrong 4-digit PIN.';
-        errBox.classList.remove('hidden');
-        return;
-      }
-
-      errBox.classList.add('hidden');
-      found.isOnline = true;
-      currentUser = found;
-      localStorage.setItem('ch_os_v20_user', JSON.stringify(found));
-      await update(ref(db, 'users/' + found.id), { isOnline: true });
-      enterMainOs();
-    };
-
-    window.registerUser = async function(e) {
-      e.preventDefault();
-      const ph = cleanDigits(document.getElementById('regMobile').value);
-      const wa = cleanDigits(document.getElementById('regWa').value) || ph;
-      const pin = document.getElementById('regPin').value.trim();
-
-      const dup = dbUsers.find(u => cleanDigits(u.mobile) === ph);
-      if (dup) { alert('Mobile already registered. Please Login.'); switchAuth('login'); return; }
-
-      const nm = document.getElementById('regName').value.trim();
-      const uid = 'u_' + Date.now();
-      const userObj = {
-        id: uid,
-        name: nm,
-        mobile: ph,
-        whatsapp: wa,
-        country: document.getElementById('regCountry').value,
-        state: document.getElementById('regState').value,
-        district: document.getElementById('regDistrict').value,
-        town: document.getElementById('regTown').value,
-        gramam: document.getElementById('regGramam').value,
-        instaLink: document.getElementById('regInsta').value.trim(),
-        pin,
-        isOnline: true,
-        isAdmin: dbUsers.length === 0,
-        photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nm)}&background=38bdf8&color=080b12&bold=true`
-      };
-
-      currentUser = userObj;
-      localStorage.setItem('ch_os_v20_user', JSON.stringify(userObj));
-      await set(ref(db, 'users/' + uid), userObj);
-      enterMainOs();
-      triggerSlideNotification(`Welcome ${nm}`);
-    };
-
-    function enterMainOs() {
-      if (!currentUser) {
-        document.getElementById('authGate').classList.remove('hidden');
-        document.getElementById('mainOsApp').classList.add('hidden');
-        return;
-      }
-      document.getElementById('authGate').classList.add('hidden');
-      document.getElementById('mainOsApp').classList.remove('hidden');
-      document.getElementById('soundToggleBox').checked = soundEnabled;
-      document.getElementById('soundTonePicker').value = soundTone;
-      document.getElementById('soundVolPicker').value = String(soundVol);
-      openOsTab('tabExplore');
-    }
-
-    window.logoutUser = async function() {
-      if (currentUser) {
-        try { await update(ref(db, 'users/' + currentUser.id), { isOnline: false }); } catch (e) {}
-      }
-      currentUser = null;
-      localStorage.removeItem('ch_os_v20_user');
-      document.getElementById('loginPin').value = '';
-      enterMainOs();
-    };
-
-    const OS_TABS = ['tabExplore', 'tabPost', 'tabRequests', 'tabBookings', 'tabProfile'];
-    const NAV_IDS = {
-      tabExplore: 'navExplore',
-      tabPost: 'navPost',
-      tabRequests: 'navRequests',
-      tabBookings: 'navBookings',
-      tabProfile: 'navProfile'
-    };
-
-    window.openOsTab = function(tabId) {
-      OS_TABS.forEach(t => {
-        const sec = document.getElementById(t);
-        if (sec) sec.classList.toggle('hidden', t !== tabId);
-      });
-      Object.entries(NAV_IDS).forEach(([t, bId]) => {
-        const b = document.getElementById(bId);
-        if (b) {
-          b.classList.toggle('accent-ink', t === tabId);
-          b.classList.toggle('sub-ink', t !== tabId);
-        }
-      });
-
-      if (tabId === 'tabPost') initPostForm();
-      if (tabId === 'tabRequests') renderRequestsList();
-      if (tabId === 'tabBookings') renderBookingsList();
-      if (tabId === 'tabProfile') initProfileForm();
-    };
-
-    function initPostForm() {
-      window.syncOptionTwo();
-      if (!document.getElementById('postDate').value) {
-        document.getElementById('postDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-      }
-      if (currentUser && currentUser.country && GLOBAL_GEO_5LEVEL[currentUser.country]) {
-        document.getElementById('postCountry').value = currentUser.country;
-        window.onPostCountryChange();
-        if (currentUser.state && GLOBAL_GEO_5LEVEL[currentUser.country][currentUser.state]) {
-          document.getElementById('postState').value = currentUser.state;
-          window.cascadePostDistricts();
-          if (currentUser.district && GLOBAL_GEO_5LEVEL[currentUser.country][currentUser.state][currentUser.district]) {
-            document.getElementById('postDistrict').value = currentUser.district;
-            window.cascadePostTowns();
-            if (currentUser.town) {
-              document.getElementById('postTown').value = currentUser.town;
-              window.cascadePostGramams();
-              if (currentUser.gramam) document.getElementById('postGramam').value = currentUser.gramam;
-            }
-          }
-        }
-      }
-      window.syncTargetLocationOptions();
-    }
-
-    window.createPostItem = async function(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-
-      const rid = 'rq_' + Date.now();
-      const titleVal = document.getElementById('postModelManual').value.trim();
-
-      await set(ref(db, 'requests/' + rid), {
-        id: rid,
-        posterName: currentUser.name,
-        posterMobile: cleanDigits(currentUser.mobile),
-        posterWa: cleanDigits(currentUser.whatsapp || currentUser.mobile),
-        posterInsta: currentUser.instaLink || '',
-        workerName: '',
-        workerMobile: '',
-        workerAccepted: false,
-        posterConfirmed: false,
-        country: document.getElementById('postCountry').value,
-        state: document.getElementById('postState').value,
-        district: document.getElementById('postDistrict').value,
-        town: document.getElementById('postTown').value,
-        gramam: document.getElementById('postGramam').value,
-        targetDistrict: document.getElementById('postTargetDistrict').value,
-        targetTown: document.getElementById('postTargetTown').value,
-        category: document.getElementById('postCategory').value,
-        optionTwo: document.getElementById('postOptionTwo').value,
-        title: titleVal,
-        eventDate: document.getElementById('postDate').value,
-        eventShift: document.getElementById('postEventShift').value,
-        status: 'Open'
-      });
-
-      document.getElementById('postModelManual').value = '';
-      triggerSlideNotification(`Posted in Requests: ${titleVal}`);
-      openOsTab('tabRequests');
-    };
-
-    window.renderRequestsList = function() {
-      const box = document.getElementById('requestsCardsList');
-      const openItems = requestsList.filter(r => !(r.workerAccepted && r.posterConfirmed));
-      if (!openItems.length) {
-        box.innerHTML = `<div class="os-card rounded-2xl p-6 text-center sub-ink">No active requests.</div>`;
-        return;
-      }
-
-      const myPh = currentUser ? cleanDigits(currentUser.mobile) : '';
-
-      box.innerHTML = openItems.map(r => {
-        const isPoster = cleanDigits(r.posterMobile) === myPh;
-        const canWorkerAccept = !isPoster && !r.workerAccepted;
-        const canPosterConfirm = isPoster && r.workerAccepted && !r.posterConfirmed;
-
-        let badge = 'Waiting for Worker';
-        if (r.workerAccepted && !r.posterConfirmed) badge = 'Accepted by Worker — Needs Poster Confirm';
-
-        const targetStr = (r.targetDistrict || r.targetTown)
-          ? ` | Target: ${r.targetTown || ''} ${r.targetDistrict || ''}`
-          : '';
-
-        return `
-          <div class="os-card rounded-3xl p-4 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-extrabold text-sm">${r.title}</span>
-              <span class="px-2.5 py-0.5 rounded-full os-soft accent-ink text-[10px] font-extrabold">${badge}</span>
-            </div>
-
-            <p class="font-bold text-emerald-400">${r.category} • ${r.optionTwo}</p>
-            <p class="sub-ink"><strong>By:</strong> ${r.posterName} (${r.posterMobile}) • <strong>Date:</strong> ${r.eventDate} (${r.eventShift})</p>
-            <p class="sub-ink"><strong>Place:</strong> ${r.gramam}, ${r.town}, ${r.district}, ${r.state}, ${r.country}${targetStr}</p>
-            ${r.workerName ? `<p class="text-amber-400 font-bold">Worker: ${r.workerName} (${r.workerMobile})</p>` : ''}
-
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              ${canWorkerAccept ? `
-                <button type="button" onclick="workerAcceptOrder('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">
-                  Accept Order
-                </button>
-              ` : ''}
-
-              ${canPosterConfirm ? `
-                <button type="button" onclick="posterFinalConfirmOrder('${r.id}')" class="px-3.5 py-1.5 rounded-xl os-btn font-extrabold">
-                  Confirm Order (Move to Bookings)
-                </button>
-              ` : ''}
-
-              ${isPoster && !r.workerAccepted ? `<span class="sub-ink">Visible to both sides. Waiting for worker accept...</span>` : ''}
-              ${!isPoster && r.workerAccepted && !r.posterConfirmed ? `<span class="text-amber-400 font-bold">Sent back to poster for final confirmation...</span>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-    };
-
-    window.workerAcceptOrder = async function(rid) {
-      if (!currentUser) return;
-      await update(ref(db, 'requests/' + rid), {
-        workerAccepted: true,
-        workerName: currentUser.name,
-        workerMobile: cleanDigits(currentUser.mobile),
-        workerWa: cleanDigits(currentUser.whatsapp || currentUser.mobile),
-        workerInsta: currentUser.instaLink || '',
-        status: 'Worker Accepted'
-      });
-      triggerSlideNotification('Accepted! Sent to Poster for Final Confirmation');
-    };
-
-    window.posterFinalConfirmOrder = async function(rid) {
-      const r = requestsList.find(x => x.id === rid);
-      if (!r || !r.workerAccepted) return;
-
-      await update(ref(db, 'requests/' + rid), {
-        posterConfirmed: true,
-        status: 'Confirmed'
-      });
-
-      const bid = 'bk_' + Date.now();
-      await set(ref(db, 'bookings/' + bid), {
-        id: bid,
-        title: r.title,
-        category: r.category,
-        optionTwo: r.optionTwo,
-        posterName: r.posterName,
-        posterMobile: cleanDigits(r.posterMobile),
-        posterWa: cleanDigits(r.posterWa || r.posterMobile),
-        posterInsta: r.posterInsta || '',
-        workerName: r.workerName,
-        workerMobile: cleanDigits(r.workerMobile),
-        workerWa: cleanDigits(r.workerWa || r.workerMobile),
-        workerInsta: r.workerInsta || '',
-        country: r.country,
-        state: r.state,
-        district: r.district,
-        town: r.town,
-        gramam: r.gramam,
-        eventDate: r.eventDate,
-        eventShift: r.eventShift
-      });
-
-      triggerSlideNotification('Both Sides Confirmed! Added to My Bookings');
-      openOsTab('tabBookings');
-    };
-
-    window.clearAllRequests = async function() {
-      for (const r of requestsList) {
-        if (!(r.workerAccepted && r.posterConfirmed)) {
-          await remove(ref(db, 'requests/' + r.id));
-        }
-      }
-      triggerSlideNotification('Requests Cleared');
-    };
-
-    window.renderBookingsList = function() {
-      const box = document.getElementById('myBookingsCardsList');
-      if (!box) return;
-
-      const myPh = currentUser ? cleanDigits(currentUser.mobile) : '';
-      const isAdmin = !!(currentUser && currentUser.isAdmin);
-
-      const confirmedMine = bookingsList.filter(b => {
-        if (!myPh) return true;
-        return cleanDigits(b.posterMobile) === myPh || cleanDigits(b.workerMobile) === myPh;
-      });
-
-      if (!confirmedMine.length) {
-        box.innerHTML = '';
-        return;
-      }
-
-      box.innerHTML = confirmedMine.map(b => {
-        const isPoster = cleanDigits(b.posterMobile) === myPh;
-        const otherPhone = isPoster ? cleanDigits(b.workerMobile) : cleanDigits(b.posterMobile);
-        const otherWa = isPoster ? cleanDigits(b.workerWa || b.workerMobile) : cleanDigits(b.posterWa || b.posterMobile);
-
-        return `
-          <div class="notif-booking-card rounded-3xl p-4 flex items-start justify-between gap-3">
-            <div class="space-y-1.5">
-              <div class="flex flex-wrap items-center gap-2">
-                <i class="fa-solid fa-bell accent-ink"></i>
-                <span class="font-black text-sm">${b.title}</span>
-                <span class="px-2 py-0.5 rounded-full os-btn text-[10px] font-extrabold">${b.category}</span>
-              </div>
-              <div class="text-emerald-400 font-bold">${b.optionTwo}</div>
-              <div class="sub-ink">${b.eventDate} • ${b.eventShift} • ${b.gramam || ''}, ${b.town || ''}, ${b.district || ''}</div>
-              <div class="text-[11px] font-semibold">${b.posterName} (${b.posterMobile}) ↔ ${b.workerName} (${b.workerMobile})</div>
-              <div class="flex flex-wrap gap-2 pt-1">
-                ${otherPhone ? `<a href="tel:${otherPhone}" class="px-2.5 py-1 rounded-xl os-soft accent-ink text-[11px] font-extrabold"><i class="fa-solid fa-phone mr-1"></i>Call</a>` : ''}
-                ${otherWa ? `<a href="https://wa.me/91${otherWa}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp</a>` : ''}
-              </div>
-              ${b.posterInsta ? `<div class="text-[11px] accent-ink"><a href="${b.posterInsta}" target="_blank" rel="noopener noreferrer" class="underline"><i class="fa-brands fa-instagram mr-1"></i>${b.posterInsta}</a></div>` : ''}
-              ${b.workerInsta ? `<div class="text-[11px] accent-ink"><a href="${b.workerInsta}" target="_blank" rel="noopener noreferrer" class="underline"><i class="fa-brands fa-instagram mr-1"></i>${b.workerInsta}</a></div>` : ''}
-            </div>
-            ${isAdmin ? `<button type="button" onclick="adminDeleteBooking('${b.id}')" class="px-2.5 py-1 rounded-xl bg-red-500/20 text-red-400 text-[10px] font-extrabold shrink-0">Admin</button>` : ''}
-          </div>
-        `;
-      }).join('');
-    };
-
-    window.adminDeleteBooking = async function(bid) {
-      if (!currentUser || !currentUser.isAdmin) return;
-      await remove(ref(db, 'bookings/' + bid));
-    };
-
-    function initProfileForm() {
-      if (!currentUser) return;
-      document.getElementById('profPhotoImg').src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=38bdf8&color=080b12&bold=true';
-      document.getElementById('profCardName').textContent = currentUser.name || 'User';
-      document.getElementById('profCardMobile').textContent = `Mobile: ${currentUser.mobile} | WA: ${currentUser.whatsapp || currentUser.mobile}`;
-      document.getElementById('profCardLoc').textContent = `${currentUser.gramam || ''}, ${currentUser.town || ''}, ${currentUser.district || ''}, ${currentUser.state || ''}, ${currentUser.country || 'India'}`;
-
-      document.getElementById('pName').value = currentUser.name || '';
-      document.getElementById('pMobile').value = currentUser.mobile || '';
-      document.getElementById('pWhatsapp').value = currentUser.whatsapp || '';
-      document.getElementById('pInstaLink').value = currentUser.instaLink || '';
-
-      const cVal = currentUser.country || 'India';
-      if (GLOBAL_GEO_5LEVEL[cVal]) {
-        document.getElementById('pCountry').value = cVal;
-        window.onProfCountryChange();
-        if (currentUser.state && GLOBAL_GEO_5LEVEL[cVal][currentUser.state]) {
-          document.getElementById('pState').value = currentUser.state;
-          window.cascadeProfDistricts();
-          if (currentUser.district && GLOBAL_GEO_5LEVEL[cVal][currentUser.state][currentUser.district]) {
-            document.getElementById('pDistrict').value = currentUser.district;
-            window.cascadeProfTowns();
-            if (currentUser.town) {
-              document.getElementById('pTown').value = currentUser.town;
-              window.cascadeProfGramams();
-              if (currentUser.gramam) document.getElementById('pGramam').value = currentUser.gramam;
-            }
-          }
-        }
-      }
-
-      const online = currentUser.isOnline !== false;
-      document.getElementById('profOnlineDot').className = `absolute bottom-0 right-0 w-4 h-4 rounded-full ${online ? 'bg-emerald-400' : 'bg-red-500'} border-2 border-slate-950`;
-      const badge = document.getElementById('profOnlineBadge');
-      badge.textContent = online ? '● Online' : '● Offline';
-      badge.className = `px-2 py-0.5 rounded-full text-[10px] font-extrabold ${online ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`;
-
-      const btn = document.getElementById('btnToggleOnline');
-      btn.textContent = online ? '🟢 Online' : '🔴 Offline';
-      btn.className = `px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${online ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`;
-    }
-
-    window.toggleOnlineStatus = async function() {
-      if (!currentUser) return;
-      currentUser.isOnline = currentUser.isOnline === false ? true : false;
-      localStorage.setItem('ch_os_v20_user', JSON.stringify(currentUser));
-      await update(ref(db, 'users/' + currentUser.id), { isOnline: currentUser.isOnline });
-      initProfileForm();
-      triggerSlideNotification(currentUser.isOnline ? 'Status: Online' : 'Status: Offline');
-    };
-
-    window.saveProfileForm = async function(e) {
-      e.preventDefault();
-      if (!currentUser) return;
-      const patch = {
-        name: document.getElementById('pName').value.trim(),
-        mobile: cleanDigits(document.getElementById('pMobile').value),
-        whatsapp: cleanDigits(document.getElementById('pWhatsapp').value),
-        country: document.getElementById('pCountry').value,
-        state: document.getElementById('pState').value,
-        district: document.getElementById('pDistrict').value,
-        town: document.getElementById('pTown').value,
-        gramam: document.getElementById('pGramam').value,
-        instaLink: document.getElementById('pInstaLink').value.trim()
-      };
-      Object.assign(currentUser, patch);
-      localStorage.setItem('ch_os_v20_user', JSON.stringify(currentUser));
-      await update(ref(db, 'users/' + currentUser.id), patch);
-      initProfileForm();
-      triggerSlideNotification('Profile Saved');
-    };
-
-    window.saveSoundConfig = function() {
-      soundEnabled = document.getElementById('soundToggleBox').checked;
-      soundTone = document.getElementById('soundTonePicker').value;
-      soundVol = Number(document.getElementById('soundVolPicker').value || 0.5);
-      localStorage.setItem('ch_os_snd_on', String(soundEnabled));
-      localStorage.setItem('ch_os_snd_tone', soundTone);
-      localStorage.setItem('ch_os_snd_vol', String(soundVol));
-      if (soundEnabled) window.playOsSound(soundTone, soundVol);
-    };
-
-    enterMainOs();
-  </script>
+<body>
+
+<header>
+  <div class="logo">📸 ClickHelper</div>
+  <div id="userLabel">Guest</div>
+</header>
+
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('rent')">Rent Equipment</button>
+<button onclick="showPage('add')">Post Equipment</button>
+<button onclick="showPage('bookings')">Bookings</button>
+<button onclick="showPage('profile')">Profile</button>
+</nav>
+
+<div class="container">
+
+<section id="home">
+<h2>Photography Rental Marketplace</h2>
+<p>కెమెరాలు, లెన్స్‌లు, లైట్స్ మరియు ఫోటోగ్రఫీ పరికరాలు అద్దెకు తీసుకోండి.</p>
+<input id="search" placeholder="Search camera, lens, lights..." oninput="renderItems()">
+<select id="categoryFilter" onchange="renderItems()">
+<option value="">All Categories</option>
+<option>Camera</option><option>Lens</option>
+<option>Video Light</option><option>Photo Light</option>
+<option>Accessories</option><option>Drone</option>
+</select>
+<div class="grid" id="items"></div>
+</section>
+
+<section id="rent" class="hidden">
+<h2>Available Equipment</h2>
+<div class="grid" id="rentItems"></div>
+</section>
+
+<section id="add" class="hidden">
+<h2>Post Your Equipment</h2>
+<input id="owner" placeholder="Your Name">
+<input id="equipment" placeholder="Equipment Name">
+<select id="category">
+<option>Camera</option><option>Lens</option>
+<option>Video Light</option><option>Photo Light</option>
+<option>Accessories</option><option>Drone</option>
+</select>
+<input id="rentPrice" type="number" placeholder="Rent per day ₹">
+<input id="deposit" type="number" placeholder="Security deposit ₹">
+<input id="location" placeholder="Your Town / Location">
+<input id="phone" placeholder="Mobile Number">
+<input id="photo" type="file" accept="image/*">
+<textarea id="description" placeholder="Equipment details and condition"></textarea>
+<button onclick="addItem()">Publish Equipment</button>
+</section>
+
+<section id="bookings" class="hidden">
+<h2>My Booking Requests</h2>
+<div id="bookingList"></div>
+</section>
+
+<section id="profile" class="hidden">
+<h2>My Profile</h2>
+<input id="profileName" placeholder="Your Name">
+<input id="profilePhone" placeholder="Mobile Number">
+<input id="profileTown" placeholder="Town">
+<button onclick="saveProfile()">Save Profile</button>
+<p id="profileMessage"></p>
+</section>
+
+</div>
+
+<footer>ClickHelper 2.0 • Photography Rental Community</footer>
+
+<script>
+const sampleItems=[
+{name:"Sony Camera",category:"Camera",price:1500,deposit:5000,location:"Tenali",owner:"Demo Owner",phone:"",description:"Camera rental per day",image:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600"},
+{name:"Camera Lens",category:"Lens",price:700,deposit:2000,location:"Guntur",owner:"Demo Owner",phone:"",description:"Professional lens rental",image:"https://images.unsplash.com/photo-1510127034890-1e5899e9f2a2?w=600"},
+{name:"Video Light",category:"Video Light",price:500,deposit:1500,location:"Tenali",owner:"Demo Owner",phone:"",description:"LED video light",image:"https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?w=600"},
+{name:"Photo Light Kit",category:"Photo Light",price:800,deposit:2500,location:"Vijayawada",owner:"Demo Owner",phone:"",description:"Studio lighting kit",image:"https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=600"}
+];
+
+let products=JSON.parse(localStorage.getItem("ch_products")||"null")||sampleItems;
+let bookings=JSON.parse(localStorage.getItem("ch_bookings")||"[]");
+
+function save(){
+ localStorage.setItem("ch_products",JSON.stringify(products));
+ localStorage.setItem("ch_bookings",JSON.stringify(bookings));
+}
+
+function showPage(page){
+ document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ if(page==="rent")renderRent();
+ if(page==="bookings")renderBookings();
+}
+
+function cardHTML(item,index){
+ return `<div class="card">
+ <img src="${escapeHTML(item.image||"")}" alt="Equipment">
+ <h3>${escapeHTML(item.name)}</h3>
+ <div class="tag">${escapeHTML(item.category)} • ${escapeHTML(item.location)}</div>
+ <p>${escapeHTML(item.description||"")}</p>
+ <div class="price">₹${Number(item.price).toLocaleString("en-IN")} / day</div>
+ <p class="tag">Deposit: ₹${Number(item.deposit).toLocaleString("en-IN")}</p>
+ <p class="tag">Owner: ${escapeHTML(item.owner)}</p>
+ <button onclick="bookItem(${index})">Request Booking</button>
+ </div>`;
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function renderItems(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const cat=document.getElementById("categoryFilter").value;
+ document.getElementById("items").innerHTML=products.map((p,i)=>({p,i}))
+ .filter(x=>(!cat||x.p.category===cat)&&
+ (x.p.name.toLowerCase().includes(q)||x.p.category.toLowerCase().includes(q)||x.p.location.toLowerCase().includes(q)))
+ .map(x=>cardHTML(x.p,x.i)).join("")||"<p>No equipment found.</p>";
+}
+function renderRent(){
+ document.getElementById("rentItems").innerHTML=products.map(cardHTML).join("");
+}
+function addItem(){
+ const name=document.getElementById("equipment").value.trim();
+ const price=Number(document.getElementById("rentPrice").value);
+ const phone=document.getElementById("phone").value.trim();
+ if(!name||!price||price<1||!phone){alert("Equipment name, rent and mobile number enter చేయండి");return}
+ const file=document.getElementById("photo").files[0];
+ const create=image=>{
+  products.unshift({
+   name,category:document.getElementById("category").value,
+   price,deposit:Number(document.getElementById("deposit").value)||0,
+   location:document.getElementById("location").value||"Not specified",
+   owner:document.getElementById("owner").value||"Owner",
+   phone,description:document.getElementById("description").value,
+   image:image||"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600"
+  });
+  save();renderItems();alert("Equipment published!");
+  showPage("home");
+ };
+ if(file){
+  const reader=new FileReader();
+  reader.onload=()=>create(reader.result);
+  reader.readAsDataURL(file);
+ }else create("");
+}
+function bookItem(index){
+ const item=products[index];
+ const date=prompt("Booking date (YYYY-MM-DD):");
+ if(!date)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("Correct date enter చేయండి");return}
+ const days=Number(prompt("How many days?"));
+ if(!Number.isInteger(days)||days<1){alert("Valid days enter చేయండి");return}
+ bookings.unshift({
+  name:item.name,owner:item.owner,phone:item.phone,
+  date,days,total:item.price*days,deposit:item.deposit,
+  status:"Pending"
+ });
+ save();alert("Booking request saved. Owner confirmation ఇంకా అవసరం.");
+}
+function renderBookings(){
+ document.getElementById("bookingList").innerHTML=bookings.map((b,i)=>`
+ <div class="card">
+ <h3>${escapeHTML(b.name)}</h3>
+ <p>Date: ${escapeHTML(b.date)} • ${b.days} days</p>
+ <p>Rent: ₹${b.total} | Deposit: ₹${b.deposit}</p>
+ <p>Status: ${escapeHTML(b.status)}</p>
+ </div>`).join("")||"<p>No bookings yet.</p>";
+}
+function saveProfile(){
+ const profile={
+ name:document.getElementById("profileName").value,
+ phone:document.getElementById("profilePhone").value,
+ town:document.getElementById("profileTown").value
+ };
+ localStorage.setItem("ch_profile",JSON.stringify(profile));
+ document.getElementById("userLabel").textContent=profile.name||"Guest";
+ document.getElementById("profileMessage").textContent="Profile saved on this device.";
+}
+function loadProfile(){
+ const p=JSON.parse(localStorage.getItem("ch_profile")||"{}");
+ profileName.value=p.name||"";
+ profilePhone.value=p.phone||"";
+ profileTown.value=p.town||"";
+ userLabel.textContent=p.name||"Guest";
+}
+renderItems();loadProfile();
+</script>
 </body>
 </html>

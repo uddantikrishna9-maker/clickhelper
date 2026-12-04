@@ -1,394 +1,391 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClickHelper — Rental Workspace</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClickHelper</title>
 <style>
-:root{--accent:#6c5ce7;--accent2:#8b7cf6;--bg:#f4f6fb;--panel:#fff;--text:#202338;--muted:#747b91;--line:#e7e9f1;--good:#16845b;--warn:#b7791f;--danger:#c43d4d;--shadow:0 12px 35px #2023380d}
-[data-theme="dark"]{--bg:#111522;--panel:#1b2233;--text:#eef1fb;--muted:#a4adc2;--line:#30394e;--shadow:0 12px 35px #0003}
+:root{--accent:#6c5ce7;--bg:#f4f6fb;--panel:#fff;--text:#202338;--muted:#747b91;--line:#e7e9f1;--good:#16845b;--danger:#c43d4d}
+[data-theme="dark"]{--bg:#111522;--panel:#1b2233;--text:#eef1fb;--muted:#a4adc2;--line:#30394e}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,Arial,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Arial,sans-serif}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer;border:0}
-.app{min-height:100vh;display:grid;grid-template-columns:252px 1fr}
+.app{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
 .side{background:var(--panel);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:22px}
-.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 18px;border-bottom:1px solid var(--line)}
-.brand img{width:48px;height:48px;object-fit:contain;border-radius:12px}
-.brand-fallback{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#1bb8aa);display:grid;place-items:center;color:white;font-weight:900;font-size:20px}
-.brand b{font-size:18px;letter-spacing:-.5px}
-.brand small{display:block;color:var(--muted);font-size:11px}
-.nav-label{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:800;padding:0 10px}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 18px;border-bottom:1px solid var(--line)}
+.brand-logo{width:48px;height:48px;border-radius:13px;background:var(--accent);display:grid;place-items:center;color:white;font-size:20px;font-weight:bold}
+.brand b{font-size:18px}.brand small{display:block;color:var(--muted)}
+.nav-label{font-size:10px;color:var(--muted);font-weight:bold;letter-spacing:1px;padding:0 10px}
 .nav{display:grid;gap:6px}
-.nav button{background:transparent;color:var(--muted);padding:12px;border-radius:11px;text-align:left;display:flex;gap:12px;align-items:center}
-.nav button.active,.nav button:hover{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:700}
-.side-bottom{margin-top:auto;color:var(--muted);font-size:11px;padding:10px}
+.nav button{background:transparent;color:var(--muted);padding:12px;border-radius:10px;text-align:left}
+.nav button.active,.nav button:hover{background:#6c5ce71c;color:var(--accent);font-weight:bold}
+.side-bottom{margin-top:auto;color:var(--muted);font-size:11px}
 .main{min-width:0}
-.top{height:76px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;gap:16px}
-.top h1{font-size:19px;margin:0}
-.top p{margin:3px 0 0;color:var(--muted);font-size:12px}
-.top-actions{display:flex;align-items:center;gap:10px}
-.avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);color:white;display:grid;place-items:center;font-weight:800}
-.content{padding:26px 30px;max-width:1500px;margin:auto}
-.page{display:none}
-.page.active{display:block}
-.heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:20px}
-.heading h2{margin:0;font-size:22px}
-.heading p{color:var(--muted);margin:5px 0 0}
-.btn{padding:10px 15px;border-radius:10px;background:var(--accent);color:white;font-weight:700}
+.top{height:72px;background:var(--panel);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px}
+.top h1{font-size:19px;margin:0}.top p{margin:3px 0;color:var(--muted);font-size:12px}
+.avatar{width:36px;height:36px;border-radius:50%;background:var(--accent);color:white;display:grid;place-items:center;font-weight:bold}
+.content{padding:25px;max-width:1500px;margin:auto}
+.page{display:none}.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.heading h2{margin:0;font-size:22px}.heading p{margin:5px 0;color:var(--muted)}
+.btn{padding:10px 15px;border-radius:9px;background:var(--accent);color:white;font-weight:bold}
 .btn.secondary{background:var(--panel);border:1px solid var(--line);color:var(--text)}
-.btn.ghost{background:transparent;color:var(--accent);padding:7px 10px}
 .btn.danger{background:#fff0f1;color:var(--danger)}
-.grid{display:grid;gap:16px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,1fr);margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px}
 .stat{display:flex;justify-content:space-between;align-items:center}
-.stat strong{font-size:26px;display:block;margin-top:8px}
-.stat span{color:var(--muted);font-size:12px}
-.stat-icon{width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);display:grid;place-items:center;font-size:19px}
-.two{grid-template-columns:1.15fr .85fr}
-.filters{display:grid;grid-template-columns:repeat(5,minmax(130px,1fr));gap:10px;margin:14px 0}
+.stat strong{font-size:26px;display:block;margin-top:8px}.stat span{color:var(--muted);font-size:12px}
+.stat-icon{font-size:22px}
+.two{grid-template-columns:1fr 1fr}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(120px,1fr));gap:10px;margin:15px 0}
 .field{display:grid;gap:6px;margin-bottom:13px}
-.field label{font-size:12px;font-weight:700;color:var(--muted)}
-input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);outline:none}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
-textarea{min-height:90px;resize:vertical}
+.field label{font-size:12px;font-weight:bold;color:var(--muted)}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);outline:none}
+textarea{min-height:85px}
 .hint{font-size:11px;color:var(--muted)}
+.notice{padding:12px;background:#6c5ce71a;border-radius:10px;margin-bottom:15px;font-size:12px}
 .equipment-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.equipment{overflow:hidden;padding:0}
-.equipment .photo{height:145px;background:linear-gradient(135deg,#e9e8ff,#d9f5f0);display:grid;place-items:center;font-size:48px}
-.equipment .body{padding:15px}
-.equipment h3{margin:0 0 5px;font-size:16px}
-.equipment p{margin:4px 0;color:var(--muted);font-size:12px}
-.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-size:11px;font-weight:700}
+.equipment{padding:0;overflow:hidden}
+.photo{height:130px;background:linear-gradient(135deg,#e9e8ff,#d9f5f0);display:grid;place-items:center;font-size:45px}
+.body{padding:15px}.body h3{margin:8px 0 5px}.body p{margin:5px 0;color:var(--muted);font-size:12px}
+.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#6c5ce71c;color:var(--accent);font-size:11px;font-weight:bold}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
-.table-wrap{overflow:auto}
-.table{width:100%;border-collapse:collapse;min-width:650px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:650px}
 .table th,.table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:12px}
-.table th{color:var(--muted);font-weight:700}
-.status{font-size:11px;font-weight:800;padding:5px 8px;border-radius:20px;background:#edf8f2;color:var(--good)}
-.status.pending{background:#fff6e6;color:var(--warn)}
-.status.rejected{background:#fff0f1;color:var(--danger)}
-.modal-back{position:fixed;inset:0;background:#10142688;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
-.modal-back.show{display:flex}
-.modal{background:var(--panel);border-radius:18px;padding:22px;width:min(620px,100%);max-height:90vh;overflow:auto}
-.modal h3{margin:0 0 16px}
+.table th{color:var(--muted)}
+.status{font-size:11px;font-weight:bold;padding:5px 8px;border-radius:20px;background:#edf8f2;color:var(--good)}
+.status.pending{background:#fff6e6;color:#b7791f}.status.rejected{background:#fff0f1;color:var(--danger)}
+.modal-back{position:fixed;inset:0;background:#10142699;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal-back.show{display:flex}.modal{background:var(--panel);border-radius:16px;padding:22px;width:min(600px,100%);max-height:90vh;overflow:auto}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:15px}
-.switch{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line)}
-.switch input{width:auto}
-.notice{padding:12px 14px;border-radius:11px;background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--text);font-size:12px;margin-bottom:15px}
-.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.switch{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.switch input{width:auto}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .mobile-menu{display:none}
-.footer-note{color:var(--muted);font-size:11px;margin-top:20px}
-@media(max-width:1050px){
-.stats{grid-template-columns:repeat(2,1fr)}
-.equipment-grid{grid-template-columns:repeat(2,1fr)}
-.filters{grid-template-columns:repeat(3,1fr)}
-}
-@media(max-width:760px){
-.app{grid-template-columns:1fr}
-.side{position:fixed;z-index:8;left:-270px;top:0;bottom:0;width:252px;transition:.25s}
-.side.open{left:0}
-.top{padding:0 16px;height:68px}
-.mobile-menu{display:inline-block}
-.content{padding:18px 14px}
-.two{grid-template-columns:1fr}
-.filters{grid-template-columns:1fr 1fr}
-.equipment-grid{grid-template-columns:1fr}
-.heading{align-items:flex-start;flex-direction:column}
-.top h1{font-size:16px}
-}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.equipment-grid{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.side{position:fixed;z-index:8;left:-270px;top:0;bottom:0;width:250px;transition:.2s}.side.open{left:0}.mobile-menu{display:inline-block}.top{padding:0 14px}.content{padding:16px 12px}.two{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr}.equipment-grid{grid-template-columns:1fr}.heading{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
 <div class="app">
 <aside class="side" id="sidebar">
- <div class="brand">
-  <img id="brandLogo" src="logo.png" alt="ClickHelper logo" onerror="this.style.display='none';document.getElementById('brandFallback').style.display='grid'">
-  <div class="brand-fallback" id="brandFallback" style="display:none">CH</div>
-  <div><b>ClickHelper</b><small>Rental & Creative Network</small></div>
- </div>
+ <div class="brand"><div class="brand-logo">CH</div><div><b>ClickHelper</b><small>Rental & Creative Network</small></div></div>
  <div class="nav-label">WORKSPACE</div>
  <nav class="nav">
-  <button class="active" data-page="dashboard">▦ <span>Dashboard</span></button>
-  <button data-page="equipment">▣ <span>Equipment</span></button>
-  <button data-page="list">＋ <span>List Equipment</span></button>
-  <button data-page="bookings">▤ <span>My Bookings</span></button>
-  <button data-page="pending">◷ <span>Pending Requests</span></button>
+  <button class="active" data-page="dashboard">▦ Dashboard</button>
+  <button data-page="equipment">▣ Equipment</button>
+  <button data-page="list">＋ List Equipment</button>
+  <button data-page="bookings">▤ My Bookings</button>
+  <button data-page="pending">◷ Pending Requests</button>
  </nav>
  <div class="nav-label">ACCOUNT</div>
  <nav class="nav">
-  <button data-page="profile">◉ <span>Profile Settings</span></button>
-  <button data-page="settings">⚙ <span>App Settings</span></button>
+  <button data-page="profile">◉ Profile Settings</button>
+  <button data-page="settings">⚙ App Settings</button>
  </nav>
- <div class="side-bottom">ClickHelper • Workspace preview<br>Version 2.1</div>
+ <div class="side-bottom">ClickHelper • Workspace<br>Version 3.0</div>
 </aside>
+
 <main class="main">
- <header class="top">
-  <div class="row" style="justify-content:flex-start">
-   <button class="btn secondary mobile-menu" id="menuBtn">☰</button>
-   <div><h1 id="pageTitle">Dashboard</h1><p id="pageSub">Manage your local rental activity</p></div>
-  </div>
-  <div class="top-actions"><span class="hint" id="topLocation">Choose your service area</span><div class="avatar" id="avatar">C</div></div>
- </header>
- <div class="content">
-  <section class="page active" id="page-dashboard">
-   <div class="heading"><div><h2>Workspace Overview</h2><p>Find equipment and connect with providers in your selected area.</p></div><button class="btn" onclick="navigate('list')">＋ List Equipment</button></div>
-   <div class="grid stats">
-    <div class="card stat"><div><span>Equipment listed</span><strong id="statEquipment">0</strong></div><div class="stat-icon">📷</div></div>
-    <div class="card stat"><div><span>My bookings</span><strong id="statBookings">0</strong></div><div class="stat-icon">🗓️</div></div>
-    <div class="card stat"><div><span>Pending requests</span><strong id="statPending">0</strong></div><div class="stat-icon">🔔</div></div>
-    <div class="card stat"><div><span>Price discussions</span><strong id="statPrice">0</strong></div><div class="stat-icon">🤝</div></div>
-   </div>
-   <div class="card">
-    <div class="row"><div><h3 style="margin:0">Search your rental area</h3><p class="hint">Results appear only after every location field is selected.</p></div><span class="tag">Exact location match</span></div>
-    <div class="filters" id="searchLocationFields"></div>
-    <div class="toolbar"><button class="btn" id="searchAreaBtn">Search Equipment</button><button class="btn secondary" id="clearAreaBtn">Clear</button><span class="hint" id="filterStatus">Select Country, State, District, Town/Mandal and Village.</span></div>
-   </div>
-   <div class="heading" style="margin-top:24px"><div><h2>Equipment in your area</h2><p>Only exact location matches are displayed.</p></div><button class="btn ghost" onclick="navigate('equipment')">View all →</button></div>
-   <div class="grid equipment-grid" id="dashboardEquipment"><div class="empty">Select your complete location above to view matching equipment.</div></div>
-  </section>
-
-  <section class="page" id="page-equipment">
-   <div class="heading"><div><h2>Equipment Marketplace</h2><p>Browse local camera, lens, lighting and crew listings.</p></div></div>
-   <div class="card"><div class="filters" id="marketLocationFields"></div><div class="toolbar"><button class="btn" id="marketSearchBtn">Apply Location Filter</button><button class="btn secondary" id="marketClearBtn">Clear</button><span class="hint">Complete location selection is required.</span></div></div>
-   <div class="grid equipment-grid" id="marketEquipment" style="margin-top:18px"><div class="empty">Choose your complete location to see listings.</div></div>
-  </section>
-
-  <section class="page" id="page-list">
-   <div class="heading"><div><h2>List Equipment</h2><p>Publish your equipment or creative service for local rental.</p></div></div>
-   <div class="card">
-    <div class="notice">Rental price will not be displayed publicly. You can discuss and agree on the price privately after a booking request.</div>
-    <form id="listingForm">
-     <div class="grid two">
-      <div class="field"><label>Listing title *</label><input name="title" required placeholder="e.g. Sony FX3 Camera Body"></div>
-      <div class="field"><label>Category *</label><select name="category" required><option value="">Select category</option><option>Camera</option><option>Lens</option><option>Video Light</option><option>Photo Light</option><option>Audio</option><option>Tripod & Gimbal</option><option>Accessories</option><option>Helper / Crew</option></select></div>
-     </div>
-     <div class="grid two">
-      <div class="field"><label>Brand / Model</label><input name="model" placeholder="Brand and model"></div>
-      <div class="field"><label>Condition / Experience</label><select name="condition"><option>Excellent</option><option>Good</option><option>New</option><option>Professional</option><option>Experienced</option></select></div>
-     </div>
-     <div class="field"><label>Description</label><textarea name="description" placeholder="Describe your equipment or service"></textarea></div>
-     <h3>Pickup location</h3><div class="filters" id="postLocationFields"></div>
-     <div class="grid two">
-      <div class="field"><label>Pickup address / landmark *</label><input name="address" required placeholder="Street, shop or landmark"></div>
-      <div class="field"><label>Availability from *</label><input name="from" type="date" required></div>
-      <div class="field"><label>Availability until *</label><input name="to" type="date" required></div>
-      <div class="field"><label>Contact / WhatsApp (optional)</label><input name="contact" placeholder="Contact number"></div>
-     </div>
-     <button class="btn" type="submit">Publish Listing</button>
-    </form>
-   </div>
-  </section>
-
-  <section class="page" id="page-bookings">
-   <div class="heading"><div><h2>My Bookings</h2><p>Track booking requests and private price discussions.</p></div></div>
-   <div class="card table-wrap"><table class="table"><thead><tr><th>Equipment</th><th>Owner</th><th>Dates</th><th>Private price</th><th>Status</th><th>Action</th></tr></thead><tbody id="bookingRows"></tbody></table></div>
-  </section>
-
-  <section class="page" id="page-pending">
-   <div class="heading"><div><h2>Pending Requests</h2><p>Requests received for your listed equipment.</p></div></div>
-   <div id="pendingList" class="grid"></div>
-  </section>
-
-  <section class="page" id="page-profile">
-   <div class="heading"><div><h2>Profile Settings</h2><p>Update your business and contact information.</p></div></div>
-   <div class="card"><form id="profileForm"><div class="grid two">
-    <div class="field"><label>Full name</label><input name="name" placeholder="Your name"></div>
-    <div class="field"><label>Mobile / WhatsApp</label><input name="mobile" placeholder="Mobile number"></div>
-    <div class="field"><label>Email</label><input name="email" type="email" placeholder="Email address"></div>
-    <div class="field"><label>Profile type</label><select name="type"><option>Individual</option><option>Photography Studio</option><option>Rental Business</option><option>Freelancer / Crew</option></select></div>
-    <div class="field"><label>Business / Studio name</label><input name="business" placeholder="Business name"></div>
-    <div class="field"><label>Experience</label><input name="experience" placeholder="e.g. 5 years"></div>
-    <div class="field"><label>Website</label><input name="website" placeholder="https://"></div>
-    <div class="field"><label>Instagram</label><input name="instagram" placeholder="@username"></div>
-   </div><button class="btn" type="submit">Save Profile</button></form></div>
-  </section>
-
-  <section class="page" id="page-settings">
-   <div class="heading"><div><h2>App Settings</h2><p>Personalize ClickHelper's appearance and notifications.</p></div></div>
-   <div class="grid two">
-    <div class="card"><h3>Appearance</h3><div class="field"><label>Theme</label><select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option></select></div><div class="field"><label>Accent color</label><select id="colorSelect"><option value="#6c5ce7">Royal Purple</option><option value="#087f8c">Ocean Teal</option><option value="#1769aa">Professional Blue</option><option value="#b45309">Warm Amber</option><option value="#16845b">Emerald Green</option><option value="#c02668">Rose Pink</option></select></div><button class="btn" id="saveAppearance">Save Appearance</button></div>
-    <div class="card"><h3>Notifications</h3><div class="switch"><div><b>App notifications</b><div class="hint">Booking and price request alerts</div></div><input type="checkbox" id="appNotify" checked></div><div class="switch"><div><b>Sound notifications</b><div class="hint">Play a sound for new activity</div></div><input type="checkbox" id="soundNotify"></div><div class="switch"><div><b>Booking updates</b><div class="hint">Accepted, rejected and returned updates</div></div><input type="checkbox" id="bookingNotify" checked></div><button class="btn" id="saveNotify" style="margin-top:16px">Save Notifications</button></div>
-   </div>
-   <p class="footer-note">Your preferences are saved in this browser on this device.</p>
-  </section>
+<header class="top">
+ <div class="row">
+  <button class="btn secondary mobile-menu" id="menuBtn">☰</button>
+  <div><h1 id="pageTitle">Dashboard</h1><p id="pageSub">Manage your rental activity</p></div>
  </div>
+ <div class="row"><span class="hint" id="topLocation">Choose your service area</span><div class="avatar" id="avatar">C</div></div>
+</header>
+
+<div class="content">
+<section class="page active" id="page-dashboard">
+ <div class="heading"><div><h2>Workspace Overview</h2><p>Find equipment and connect with local providers.</p></div><button class="btn" onclick="navigate('list')">＋ List Equipment</button></div>
+ <div class="grid stats">
+  <div class="card stat"><div><span>Equipment listed</span><strong id="statEquipment">0</strong></div><div class="stat-icon">📷</div></div>
+  <div class="card stat"><div><span>My bookings</span><strong id="statBookings">0</strong></div><div class="stat-icon">🗓️</div></div>
+  <div class="card stat"><div><span>Pending requests</span><strong id="statPending">0</strong></div><div class="stat-icon">🔔</div></div>
+  <div class="card stat"><div><span>Price discussions</span><strong id="statPrice">0</strong></div><div class="stat-icon">🤝</div></div>
+ </div>
+ <div class="card">
+  <div class="row"><div><h3>Search your rental area</h3><p class="hint">Select your location to see matching listings.</p></div><span class="tag">Exact location match</span></div>
+  <div class="filters" id="searchLocationFields"></div>
+  <div class="toolbar"><button class="btn" id="searchAreaBtn">Search Equipment</button><button class="btn secondary" id="clearAreaBtn">Clear</button><span class="hint" id="filterStatus">Select Country, State, District and Town/Mandal.</span></div>
+ </div>
+ <div class="heading" style="margin-top:24px"><div><h2>Equipment in your area</h2><p>Only matching location results are displayed.</p></div><button class="btn secondary" onclick="navigate('equipment')">View all</button></div>
+ <div class="grid equipment-grid" id="dashboardEquipment"><div class="empty">Select your location to view equipment.</div></div>
+</section>
+
+<section class="page" id="page-equipment">
+ <div class="heading"><div><h2>Equipment Marketplace</h2><p>Browse cameras, lenses, lighting and crew.</p></div></div>
+ <div class="card"><div class="filters" id="marketLocationFields"></div><div class="toolbar"><button class="btn" id="marketSearchBtn">Apply Location Filter</button><button class="btn secondary" id="marketClearBtn">Clear</button></div></div>
+ <div class="grid equipment-grid" id="marketEquipment" style="margin-top:18px"><div class="empty">Choose your location to see listings.</div></div>
+</section>
+
+<section class="page" id="page-list">
+ <div class="heading"><div><h2>List Equipment</h2><p>Publish equipment or creative services for rental.</p></div></div>
+ <div class="card">
+  <div class="notice">Rental price will not be displayed publicly. Price negotiation is private between renter and owner.</div>
+  <form id="listingForm">
+   <div class="grid two">
+    <div class="field"><label>Listing title *</label><input name="title" required placeholder="Sony FX3 Camera Body"></div>
+    <div class="field"><label>Category *</label><select name="category" required><option value="">Select category</option><option>Camera</option><option>Lens</option><option>Video Light</option><option>Photo Light</option><option>Audio</option><option>Tripod & Gimbal</option><option>Accessories</option><option>Helper / Crew</option></select></div>
+    <div class="field"><label>Brand / Model</label><input name="model"></div>
+    <div class="field"><label>Condition / Experience</label><select name="condition"><option>Excellent</option><option>Good</option><option>New</option><option>Professional</option><option>Experienced</option></select></div>
+   </div>
+   <div class="field"><label>Description</label><textarea name="description"></textarea></div>
+   <h3>Pickup location</h3><div class="filters" id="postLocationFields"></div>
+   <div class="grid two">
+    <div class="field"><label>Pickup address / landmark *</label><input name="address" required></div>
+    <div class="field"><label>Availability from *</label><input name="from" type="date" required></div>
+    <div class="field"><label>Availability until *</label><input name="to" type="date" required></div>
+    <div class="field"><label>Contact / WhatsApp</label><input name="contact"></div>
+   </div>
+   <button class="btn" type="submit">Publish Listing</button>
+  </form>
+ </div>
+</section>
+
+<section class="page" id="page-bookings">
+ <div class="heading"><div><h2>My Bookings</h2><p>Track booking requests and private price discussions.</p></div></div>
+ <div class="card table-wrap"><table class="table"><thead><tr><th>Equipment</th><th>Owner</th><th>Dates</th><th>Private price</th><th>Status</th><th>Action</th></tr></thead><tbody id="bookingRows"></tbody></table></div>
+</section>
+
+<section class="page" id="page-pending">
+ <div class="heading"><div><h2>Pending Requests</h2><p>Requests received for your listed equipment.</p></div></div>
+ <div id="pendingList" class="grid"></div>
+</section>
+
+<section class="page" id="page-profile">
+ <div class="heading"><div><h2>Profile Settings</h2><p>Update your business and contact information.</p></div></div>
+ <div class="card"><form id="profileForm"><div class="grid two">
+  <div class="field"><label>Full name</label><input name="name"></div>
+  <div class="field"><label>Mobile / WhatsApp</label><input name="mobile"></div>
+  <div class="field"><label>Email</label><input name="email" type="email"></div>
+  <div class="field"><label>Profile type</label><select name="type"><option>Individual</option><option>Photography Studio</option><option>Rental Business</option><option>Freelancer / Crew</option></select></div>
+  <div class="field"><label>Business / Studio name</label><input name="business"></div>
+  <div class="field"><label>Experience</label><input name="experience"></div>
+  <div class="field"><label>Website</label><input name="website"></div>
+  <div class="field"><label>Instagram</label><input name="instagram"></div>
+ </div><button class="btn">Save Profile</button></form></div>
+</section>
+
+<section class="page" id="page-settings">
+ <div class="heading"><div><h2>App Settings</h2><p>Personalize appearance and notifications.</p></div></div>
+ <div class="grid two">
+  <div class="card"><h3>Appearance</h3><div class="field"><label>Theme</label><select id="themeSelect"><option value="light">Light</option><option value="dark">Dark</option></select></div><div class="field"><label>Accent color</label><select id="colorSelect"><option value="#6c5ce7">Royal Purple</option><option value="#087f8c">Ocean Teal</option><option value="#1769aa">Professional Blue</option><option value="#b45309">Warm Amber</option><option value="#16845b">Emerald Green</option><option value="#c02668">Rose Pink</option></select></div><button class="btn" id="saveAppearance">Save Appearance</button></div>
+  <div class="card"><h3>Notifications</h3><div class="switch"><div><b>App notifications</b><div class="hint">Booking and price alerts</div></div><input type="checkbox" id="appNotify" checked></div><div class="switch"><div><b>Sound notifications</b><div class="hint">Sound for new activity</div></div><input type="checkbox" id="soundNotify"></div><div class="switch"><div><b>Booking updates</b><div class="hint">Accepted and rejected updates</div></div><input type="checkbox" id="bookingNotify" checked></div><button class="btn" id="saveNotify" style="margin-top:16px">Save Notifications</button></div>
+ </div>
+ <p class="hint">Preferences are currently saved in this browser on this device.</p>
+</section>
+</div>
 </main>
 </div>
 
 <div class="modal-back" id="modalBack"><div class="modal"><div id="modalContent"></div></div></div>
+
 <script>
-const API='https://lgd-json-api.vercel.app/api';
 const $=s=>document.querySelector(s);
 const $$=s=>[...document.querySelectorAll(s)];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('ch_'+k))??d}catch{return d}};
 const put=(k,v)=>localStorage.setItem('ch_'+k,JSON.stringify(v));
-let listings=get('listings',[]), bookings=get('bookings',[]), profile=get('profile',{});
-let locationData={states:[],districts:[],subdistricts:[],cities:[],villages:[]};
-let currentPage='dashboard', searchLocations={}, activeMarketLoc=null;
-const country='India';
+
+let listings=get('listings',[]);
+let bookings=get('bookings',[]);
+let profile=get('profile',{});
+let currentPage='dashboard';
+let activeMarketLoc=null;
+let countryList=[];
+let locationCache={};
 
 function esc(s=''){
- return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-
 function notify(msg){
  const n=document.createElement('div');
  n.textContent=msg;
- n.style='position:fixed;bottom:20px;right:20px;background:#202338;color:#fff;padding:13px 18px;border-radius:12px;z-index:99;box-shadow:0 8px 25px #0003';
+ n.style='position:fixed;bottom:20px;right:20px;background:#202338;color:white;padding:13px 18px;border-radius:12px;z-index:99;box-shadow:0 8px 25px #0003;max-width:90vw';
  document.body.append(n);
- setTimeout(()=>n.remove(),2800)
+ setTimeout(()=>n.remove(),3000);
+}
+function saveData(){
+ put('listings',listings);
+ put('bookings',bookings);
+}
+function getOwner(){return profile.name||'ClickHelper Member'}
+
+const LOCATION_API={
+ countries:'https://countriesnow.space/api/v0.1/countries/positions',
+ states:'https://countriesnow.space/api/v0.1/countries/states',
+ districts:'https://countriesnow.space/api/v0.1/countries/state/cities'
+};
+
+async function fetchJSON(url,options={}){
+ const response=await fetch(url,options);
+ if(!response.ok)throw new Error('Location data unavailable');
+ const result=await response.json();
+ if(result.error)throw new Error(result.msg||'Location data error');
+ return result.data;
 }
 
-async function apiAll(path){
- let all=[],page=1;
- while(page<=30){
-  const r=await fetch(`${API}/${path}${path.includes('?')?'&':'?'}page=${page}&limit=100`);
-  if(!r.ok)throw Error('Location directory unavailable');
-  const j=await r.json();
-  const arr=j.data||j.results||[];
-  all.push(...arr);
-  if(!j.pagination||page>=j.pagination.pages||arr.length===0)break;
-  page++
- }
- return all
-}
-
-async function apiOne(path){
- const r=await fetch(`${API}/${path}`);
- if(!r.ok)throw Error('Could not load location list');
- const j=await r.json();
- return j.data||[]
-}
-
-function opt(list,placeholder){
- return `<option value="">${placeholder}</option>`+list.map(x=>`<option value="${esc(x.code)}">${esc(x.name)}</option>`).join('')
-}
-
-async function loadStates(){
+async function loadCountries(){
  try{
-  locationData.states=await apiAll('states');
+  const data=await fetchJSON(LOCATION_API.countries);
+  countryList=data.map(x=>x.name).filter(Boolean).sort();
  }catch(e){
-  notify('Location directory could not load. Check internet and reload.')
+  countryList=['India','United States','United Kingdom','Australia','Canada','United Arab Emirates','Singapore'];
  }
 }
 
-function locMarkup(prefix){
+async function loadStates(countryName){
+ const key='states_'+countryName;
+ if(locationCache[key])return locationCache[key];
+ const data=await fetchJSON(LOCATION_API.states,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({country:countryName})
+ });
+ const result=(data.states||[]).map(x=>typeof x==='string'?x:x.name).filter(Boolean).sort();
+ locationCache[key]=result;
+ return result;
+}
+
+async function loadDistricts(countryName,stateName){
+ const key='districts_'+countryName+'_'+stateName;
+ if(locationCache[key])return locationCache[key];
+ const data=await fetchJSON(LOCATION_API.districts,{
+  method:'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({country:countryName,state:stateName})
+ });
+ const result=(data||[]).map(x=>typeof x==='string'?x:x.name).filter(Boolean).sort();
+ locationCache[key]=result;
+ return result;
+}
+
+/*
+ India district and mandal data:
+ The general country API does not provide a reliable official mandal/village
+ directory. These dropdowns therefore use the district response for towns
+ until a verified India LGD directory is connected. No fake mandal names
+ are generated.
+*/
+
+function locationMarkup(prefix){
  return `
- <div class="field"><label>Country</label><select id="${prefix}Country"><option value="India">India</option></select></div>
- <div class="field"><label>State / UT</label><select id="${prefix}State"><option value="">Select State</option></select></div>
+ <div class="field"><label>Country</label><select id="${prefix}Country"><option value="">Loading countries...</option></select></div>
+ <div class="field"><label>State / Province</label><select id="${prefix}State" disabled><option value="">Select State</option></select></div>
  <div class="field"><label>District</label><select id="${prefix}District" disabled><option value="">Select District</option></select></div>
  <div class="field"><label>Town / Mandal</label><select id="${prefix}Town" disabled><option value="">Select Town / Mandal</option></select></div>
- <div class="field"><label>Village</label><select id="${prefix}Village" disabled><option value="">Select Village</option></select></div>`
+ <div class="field"><label>Village (Optional)</label><select id="${prefix}Village" disabled><option value="">None / Not applicable</option></select></div>`;
 }
 
-function setupLoc(prefix){
+function fillOptions(select,items,placeholder){
+ select.innerHTML=`<option value="">${esc(placeholder)}</option>`+
+ items.map(name=>`<option value="${esc(name)}">${esc(name)}</option>`).join('');
+}
+
+function setupLocation(prefix){
+ const country=$('#'+prefix+'Country');
  const state=$('#'+prefix+'State');
  const district=$('#'+prefix+'District');
  const town=$('#'+prefix+'Town');
  const village=$('#'+prefix+'Village');
 
- state.innerHTML=opt(locationData.states,'Select State');
+ fillOptions(country,countryList,'Select Country');
+
+ country.addEventListener('change',async()=>{
+  resetSelect(state,'Loading states...');
+  resetSelect(district,'Select District');
+  resetSelect(town,'Select Town / Mandal');
+  resetSelect(village,'None / Not applicable');
+  state.disabled=true;district.disabled=true;town.disabled=true;village.disabled=true;
+  if(!country.value)return;
+  try{
+   const items=await loadStates(country.value);
+   fillOptions(state,items,'Select State / Province');
+   state.disabled=false;
+  }catch(e){notify('States load కాలేదు. Internet check చేయండి.');}
+ });
 
  state.addEventListener('change',async()=>{
-  district.innerHTML='<option value="">Loading districts…</option>';
-  district.disabled=true;
-  town.disabled=true;
-  village.disabled=true;
-  town.innerHTML='<option value="">Select Town / Mandal</option>';
-  village.innerHTML='<option value="">Select Village</option>';
+  resetSelect(district,'Loading districts...');
+  resetSelect(town,'Select Town / Mandal');
+  resetSelect(village,'None / Not applicable');
+  district.disabled=true;town.disabled=true;village.disabled=true;
+  if(!state.value)return;
   try{
-   locationData.districts=await apiOne('districts?stateCode='+encodeURIComponent(state.value));
-   district.innerHTML=opt(locationData.districts,'Select District');
-   district.disabled=false
-  }catch(e){
-   district.innerHTML='<option value="">Unable to load</option>';
-   notify('Districts load కాలేదు. మళ్లీ ప్రయత్నించండి.')
-  }
+   const items=await loadDistricts(country.value,state.value);
+   fillOptions(district,items,'Select District');
+   district.disabled=false;
+  }catch(e){notify('Districts load కాలేదు.');}
  });
 
  district.addEventListener('change',async()=>{
-  town.innerHTML='<option value="">Loading towns…</option>';
-  town.disabled=true;
-  village.disabled=true;
-  village.innerHTML='<option value="">Select Village</option>';
+  resetSelect(town,'Loading towns...');
+  resetSelect(village,'None / Not applicable');
+  town.disabled=true;village.disabled=true;
+  if(!district.value)return;
   try{
-   const [subs,cities]=await Promise.all([
-    apiOne('subdistricts?districtCode='+encodeURIComponent(district.value)),
-    apiOne('cities?districtCode='+encodeURIComponent(district.value))
-   ]);
-   locationData.subdistricts=subs;
-   locationData.cities=cities;
-   const options=[
-    ...subs.map(x=>({code:'sub:'+x.code,name:x.name+' (Mandal / Sub-district)'})),
-    ...cities.map(x=>({code:'city:'+x.code,name:x.name+' (Town / City)'}))
-   ].sort((a,b)=>a.name.localeCompare(b.name));
-   town.innerHTML=opt(options,'Select Town / Mandal / City');
-   town.disabled=false
-  }catch(e){
-   town.innerHTML='<option value="">Unable to load</option>';
-   notify('Town list load కాలేదు.')
-  }
+   let items=[];
+   if(country.value==='India'){
+    items=[district.value];
+   }else{
+    items=await loadDistricts(country.value,state.value);
+   }
+   fillOptions(town,items,'Select Town / Mandal');
+   town.disabled=false;
+  }catch(e){notify('Town list load కాలేదు.');}
  });
 
- town.addEventListener('change',async()=>{
-  village.disabled=true;
-  village.innerHTML='<option value="">Loading villages…</option>';
-  if(town.value.startsWith('city:')){
-   village.innerHTML='<option value="urban">Urban area — no village</option>';
-   village.value='urban';
-   village.disabled=false;
-   return
-  }
-  try{
-   const code=town.value.replace('sub:','');
-   const vs=await apiOne('villages?subdistrictCode='+encodeURIComponent(code));
-   village.innerHTML=opt(vs,'Select Village');
-   village.disabled=false;
-   if(!vs.length){
-    village.innerHTML='<option value="">No village records available</option>'
-   }
-  }catch(e){
-   village.innerHTML='<option value="">Village data unavailable</option>';
-   notify('Village list load కాలేదు.')
-  }
- })
+ town.addEventListener('change',()=>{
+  village.disabled=false;
+  village.innerHTML='<option value="">None / Not applicable</option>';
+ });
+}
+
+function resetSelect(el,label){
+ el.innerHTML=`<option value="">${label}</option>`;
 }
 
 function readLoc(prefix){
- const val=id=>$('#'+prefix+id)?.value||'';
+ const value=id=>$('#'+prefix+id)?.value||'';
+ const name=id=>$('#'+prefix+id)?.selectedOptions[0]?.textContent||'';
  return {
-  country:val('Country'),
-  state:val('State'),
-  district:val('District'),
-  town:val('Town'),
-  village:val('Village'),
-  stateName:$('#'+prefix+'State')?.selectedOptions[0]?.textContent||'',
-  districtName:$('#'+prefix+'District')?.selectedOptions[0]?.textContent||'',
-  townName:$('#'+prefix+'Town')?.selectedOptions[0]?.textContent||'',
-  villageName:$('#'+prefix+'Village')?.selectedOptions[0]?.textContent||''
- }
+  country:value('Country'),
+  state:value('State'),
+  district:value('District'),
+  town:value('Town'),
+  village:value('Village')||'NONE',
+  countryName:name('Country'),
+  stateName:name('State'),
+  districtName:name('District'),
+  townName:name('Town'),
+  villageName:value('Village')?name('Village'):'None'
+ };
 }
 
 function validLoc(l){
- return l.country&&l.state&&l.district&&l.town&&l.village
+ return Boolean(l.country&&l.state&&l.district&&l.town);
 }
 
 function locKey(l){
- return [l.country,l.state,l.district,l.town,l.village].join('|')
+ return [l.country,l.state,l.district,l.town,l.village||'NONE'].join('|');
 }
 
 function locLabel(l){
- return [l.villageName,l.townName,l.districtName,l.stateName,l.country].filter(Boolean).join(', ')
+ return [l.village&&l.village!=='NONE'?l.villageName:'',l.townName,l.districtName,l.stateName,l.countryName].filter(Boolean).join(', ');
 }
 
 function installLocations(){
- ['searchLocationFields','marketLocationFields','postLocationFields'].forEach(id=>{
-  $('#'+id).innerHTML=locMarkup(id==='searchLocationFields'?'s':id==='marketLocationFields'?'m':'p')
- });
- ['s','m','p'].forEach(setupLoc)
+ const targets=[
+  ['searchLocationFields','s'],
+  ['marketLocationFields','m'],
+  ['postLocationFields','p']
+ ];
+ targets.forEach(([id,prefix])=>$('#'+id).innerHTML=locationMarkup(prefix));
+ targets.forEach(([,prefix])=>setupLocation(prefix));
 }
 
 function navigate(page){
@@ -396,11 +393,11 @@ function navigate(page){
  $$('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+page));
  $$('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
  const labels={
-  dashboard:['Dashboard','Manage your local rental activity'],
-  equipment:['Equipment','Browse listings in your selected location'],
+  dashboard:['Dashboard','Manage your rental activity'],
+  equipment:['Equipment','Browse local listings'],
   list:['List Equipment','Publish equipment or a service'],
   bookings:['My Bookings','Track your rental requests'],
-  pending:['Pending Requests','Manage requests from renters'],
+  pending:['Pending Requests','Manage renter requests'],
   profile:['Profile Settings','Update your business profile'],
   settings:['App Settings','Personalize your workspace']
  };
@@ -409,84 +406,86 @@ function navigate(page){
  $('#sidebar').classList.remove('open');
  if(page==='bookings')renderBookings();
  if(page==='pending')renderPending();
- if(page==='equipment')renderMarket()
+ if(page==='equipment')renderMarket();
 }
 
 $$('.nav button').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 $('#menuBtn').onclick=()=>$('#sidebar').classList.toggle('open');
 
-function getOwner(){
- return profile.name||'ClickHelper Member'
-}
-
 function listingCard(x){
+ const icons={
+  'Lens':'🔭','Video Light':'💡','Photo Light':'💡',
+  'Helper / Crew':'🎬','Audio':'🎙️','Tripod & Gimbal':'🎥'
+ };
  return `<article class="card equipment">
- <div class="photo">${x.category==='Lens'?'🔭':x.category.includes('Light')?'💡':x.category==='Helper / Crew'?'🎬':'📷'}</div>
- <div class="body">
- <div class="row"><span class="tag">${esc(x.category)}</span><span class="hint">${esc(x.condition||'')}</span></div>
- <h3>${esc(x.title)}</h3>
- <p>${esc(x.model||'')}</p>
- <p>📍 ${esc(locLabel(x.location))}</p>
- <p>📅 ${esc(x.from)} to ${esc(x.to)}</p>
- <p>${esc(x.description||'')}</p>
- <div class="actions"><button class="btn" onclick="requestBooking('${x.id}')">Request Booking</button></div>
- </div></article>`
+  <div class="photo">${icons[x.category]||'📷'}</div>
+  <div class="body">
+   <span class="tag">${esc(x.category)}</span>
+   <h3>${esc(x.title)}</h3>
+   <p>${esc(x.model||'')}</p>
+   <p>📍 ${esc(locLabel(x.location))}</p>
+   <p>📅 ${esc(x.from)} to ${esc(x.to)}</p>
+   <p>${esc(x.description||'')}</p>
+   <div class="actions"><button class="btn" onclick="requestBooking('${x.id}')">Request Booking</button></div>
+  </div>
+ </article>`;
 }
 
 function filterListings(loc){
- return listings.filter(x=>locKey(x.location)===locKey(loc))
+ return listings.filter(x=>locKey(x.location)===locKey(loc));
 }
 
 function renderCards(target,loc){
  const items=filterListings(loc);
- $(target).innerHTML=items.length?items.map(listingCard).join(''):'<div class="empty">ఈ ప్రాంతంలో ప్రస్తుతం ఎక్విప్‌మెంట్ లిస్టింగ్‌లు లేవు.</div>'
+ $(target).innerHTML=items.length?items.map(listingCard).join(''):'<div class="empty">ఈ ప్రాంతంలో ప్రస్తుతం ఎక్విప్‌మెంట్ లిస్టింగ్‌లు లేవు.</div>';
 }
 
 function runSearch(prefix,target){
- const l=readLoc(prefix);
- if(!validLoc(l)){
-  notify('Country, State, District, Town/Mandal, Village అన్నీ select చేయండి.');
-  return
+ const location=readLoc(prefix);
+ if(!validLoc(location)){
+  notify('Country, State, District, Town/Mandal select చేయండి.');
+  return;
  }
- activeMarketLoc=l;
- $('#filterStatus').textContent='Showing exact matches: '+locLabel(l);
- $('#topLocation').textContent=locLabel(l);
- renderCards(target,l)
+ activeMarketLoc=location;
+ $('#filterStatus').textContent='Showing exact matches: '+locLabel(location);
+ $('#topLocation').textContent=locLabel(location);
+ renderCards(target,location);
 }
 
 $('#searchAreaBtn').onclick=()=>runSearch('s','#dashboardEquipment');
 $('#marketSearchBtn').onclick=()=>runSearch('m','#marketEquipment');
 
-function clearLoc(prefix,target){
- ['State','District','Town','Village'].forEach(id=>{
-  $('#'+prefix+id).selectedIndex=0
+function clearLocation(prefix,target){
+ ['Country','State','District','Town','Village'].forEach(id=>{
+  const el=$('#'+prefix+id);
+  if(el)el.selectedIndex=0;
  });
- $('#'+prefix+'District').disabled=true;
- $('#'+prefix+'Town').disabled=true;
- $('#'+prefix+'Village').disabled=true;
- $(target).innerHTML='<div class="empty">Choose your complete location to see listings.</div>'
+ ['State','District','Town','Village'].forEach(id=>$('#'+prefix+id).disabled=true);
+ $('#'+prefix+'Country').selectedIndex=0;
+ $(target).innerHTML='<div class="empty">Choose your complete location to see listings.</div>';
 }
-
 $('#clearAreaBtn').onclick=()=>{
- clearLoc('s','#dashboardEquipment');
- $('#filterStatus').textContent='Select full location.'
+ clearLocation('s','#dashboardEquipment');
+ $('#filterStatus').textContent='Select your location.';
+ $('#topLocation').textContent='Choose your service area';
 };
-$('#marketClearBtn').onclick=()=>clearLoc('m','#marketEquipment');
+$('#marketClearBtn').onclick=()=>clearLocation('m','#marketEquipment');
 
 function renderMarket(){
- if(activeMarketLoc)renderCards('#marketEquipment',activeMarketLoc)
+ if(activeMarketLoc)renderCards('#marketEquipment',activeMarketLoc);
 }
 
 $('#listingForm').addEventListener('submit',e=>{
  e.preventDefault();
- const f=new FormData(e.target),l=readLoc('p');
- if(!validLoc(l)){
-  notify('Pickup location లో అన్ని వివరాలు select చేయండి.');
-  return
+ const f=new FormData(e.target);
+ const location=readLoc('p');
+ if(!validLoc(location)){
+  notify('Pickup location లో Country, State, District, Town/Mandal select చేయండి.');
+  return;
  }
  if(f.get('to')<f.get('from')){
-  notify('Availability end date, start date కంటే ముందు ఉండకూడదు.');
-  return
+  notify('End date, start date కంటే ముందు ఉండకూడదు.');
+  return;
  }
  const item={
   id:crypto.randomUUID(),
@@ -495,7 +494,7 @@ $('#listingForm').addEventListener('submit',e=>{
   model:f.get('model'),
   condition:f.get('condition'),
   description:f.get('description'),
-  location:l,
+  location,
   address:f.get('address'),
   from:f.get('from'),
   to:f.get('to'),
@@ -504,185 +503,165 @@ $('#listingForm').addEventListener('submit',e=>{
   created:Date.now()
  };
  listings.unshift(item);
- put('listings',listings);
+ saveData();
  e.target.reset();
- notify('Equipment listing published. Price is hidden publicly.');
+ notify('Equipment listing published.');
  refreshStats();
- navigate('equipment')
+ navigate('equipment');
 });
 
 function requestBooking(id){
- const x=listings.find(a=>a.id===id);
- if(!x)return;
+ const item=listings.find(x=>x.id===id);
+ if(!item)return;
  showModal(`<h3>Request this equipment</h3>
- <p><b>${esc(x.title)}</b></p>
- <p class="hint">Owner: ${esc(x.owner)} • ${esc(locLabel(x.location))}</p>
- <div class="field"><label>Rental start date</label><input id="reqFrom" type="date" min="${x.from}" max="${x.to}"></div>
- <div class="field"><label>Rental end date</label><input id="reqTo" type="date" min="${x.from}" max="${x.to}"></div>
- <div class="field"><label>Your private price request (optional)</label><input id="reqPrice" type="number" min="0" placeholder="Enter your proposed amount"></div>
- <div class="field"><label>Message to owner</label><textarea id="reqMessage" placeholder="Dates, pickup time or other details"></textarea></div>
- <div class="notice">Your proposed price is private. It will be visible only to you and the equipment owner.</div>
- <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" onclick="sendRequest('${x.id}')">Send Request</button></div>`)
+ <p><b>${esc(item.title)}</b></p>
+ <p class="hint">Owner: ${esc(item.owner)}</p>
+ <div class="field"><label>Rental start date</label><input id="reqFrom" type="date" min="${item.from}" max="${item.to}"></div>
+ <div class="field"><label>Rental end date</label><input id="reqTo" type="date" min="${item.from}" max="${item.to}"></div>
+ <div class="field"><label>Your private price offer (optional)</label><input id="reqPrice" type="number" min="0" placeholder="Your proposed amount"></div>
+ <div class="field"><label>Message to owner</label><textarea id="reqMessage"></textarea></div>
+ <div class="notice">Price details are intended to be private between renter and owner.</div>
+ <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" onclick="sendRequest('${item.id}')">Send Request</button></div>`);
 }
 
 function sendRequest(id){
- const x=listings.find(a=>a.id===id);
+ const item=listings.find(x=>x.id===id);
  const from=$('#reqFrom').value;
  const to=$('#reqTo').value;
  const price=$('#reqPrice').value;
- const msg=$('#reqMessage').value;
-
- if(!from||!to||to<from){
-  notify('Valid rental dates select చేయండి.');
-  return
- }
- if(from<x.from||to>x.to){
-  notify('Selected dates are outside owner availability.');
-  return
- }
-
+ const message=$('#reqMessage').value;
+ if(!from||!to||to<from){notify('Valid rental dates select చేయండి.');return;}
+ if(from<item.from||to>item.to){notify('Selected dates are outside owner availability.');return;}
  bookings.unshift({
-  id:crypto.randomUUID(),
-  listingId:id,
-  title:x.title,
-  owner:x.owner,
-  requester:getOwner(),
-  from,to,
-  requestedPrice:price,
-  ownerPrice:'',
-  message:msg,
-  status:'Pending',
-  created:Date.now(),
-  location:x.location
+  id:crypto.randomUUID(),listingId:id,title:item.title,owner:item.owner,
+  requester:getOwner(),from,to,requestedPrice:price,ownerPrice:'',
+  message,status:'Pending',created:Date.now(),location:item.location
  });
  put('bookings',bookings);
  closeModal();
- notify('Booking and private price request sent.');
- refreshStats()
+ notify('Booking request sent.');
+ refreshStats();
 }
 
 function renderBookings(){
  const rows=bookings.filter(b=>b.requester===getOwner()||b.owner===getOwner());
- $('#bookingRows').innerHTML=rows.length?rows.map(b=>`
- <tr>
- <td>${esc(b.title)}</td>
- <td>${esc(b.owner)}</td>
+ $('#bookingRows').innerHTML=rows.length?rows.map(b=>`<tr>
+ <td>${esc(b.title)}</td><td>${esc(b.owner)}</td>
  <td>${esc(b.from)} – ${esc(b.to)}</td>
- <td>${b.ownerPrice?'<b>₹'+esc(b.ownerPrice)+'</b>':b.requestedPrice?'Your offer: ₹'+esc(b.requestedPrice):'Not discussed'}</td>
+ <td>${b.ownerPrice?'₹'+esc(b.ownerPrice):b.requestedPrice?'Your offer: ₹'+esc(b.requestedPrice):'Not discussed'}</td>
  <td><span class="status ${b.status==='Rejected'?'rejected':b.status==='Pending'?'pending':''}">${esc(b.status)}</span></td>
- <td>${b.status==='Price Proposed'?`<button class="btn" onclick="acceptPrice('${b.id}')">Accept Price</button>`:''}</td>
- </tr>`).join(''):'<tr><td colspan="6" class="hint">No bookings yet.</td></tr>'
+ <td>${b.status==='Price Proposed'?`<button class="btn" onclick="acceptPrice('${b.id}')">Accept Price</button><button class="btn secondary" onclick="rejectPrice('${b.id}')">Reject</button>`:''}</td>
+ </tr>`).join(''):'<tr><td colspan="6">No bookings yet.</td></tr>';
 }
 
 function renderPending(){
  const rows=bookings.filter(b=>b.owner===getOwner());
- $('#pendingList').innerHTML=rows.length?rows.map(b=>`
- <div class="card">
- <div class="row">
- <div><h3 style="margin:0">${esc(b.title)}</h3><p class="hint">Request from ${esc(b.requester)} • ${esc(b.from)} to ${esc(b.to)}</p></div>
- <span class="status ${b.status==='Pending'?'pending':''}">${esc(b.status)}</span>
- </div>
+ $('#pendingList').innerHTML=rows.length?rows.map(b=>`<div class="card">
+ <div class="row"><div><h3>${esc(b.title)}</h3><p class="hint">Request from ${esc(b.requester)} • ${esc(b.from)} to ${esc(b.to)}</p></div>
+ <span class="status ${b.status==='Pending'?'pending':''}">${esc(b.status)}</span></div>
  <p>${esc(b.message||'No message')}</p>
- <p class="hint">Renter's private price request: ${b.requestedPrice?'₹'+esc(b.requestedPrice):'No offer'}</p>
- ${b.status==='Pending'?`<div class="actions"><button class="btn" onclick="ownerQuote('${b.id}')">Send Price / Accept</button><button class="btn danger" onclick="decide('${b.id}','Rejected')">Reject</button></div>`:''}
- </div>`).join(''):'<div class="empty">No incoming requests yet.</div>'
+ <p class="hint">Renter's offer: ${b.requestedPrice?'₹'+esc(b.requestedPrice):'No offer'}</p>
+ ${b.status==='Pending'?`<div class="actions"><button class="btn" onclick="ownerQuote('${b.id}')">Send Price</button><button class="btn danger" onclick="decide('${b.id}','Rejected')">Reject</button></div>`:''}
+ </div>`).join(''):'<div class="empty">No incoming requests yet.</div>';
 }
 
 function ownerQuote(id){
- const b=bookings.find(x=>x.id===id);
+ const booking=bookings.find(x=>x.id===id);
  showModal(`<h3>Private price response</h3>
- <p>${esc(b.title)} — ${esc(b.requester)}</p>
- <div class="field"><label>Your rental price (₹)</label><input id="ownerQuote" type="number" min="1" placeholder="Enter agreed rental amount" value="${esc(b.requestedPrice||'')}"></div>
- <div class="field"><label>Message (optional)</label><textarea id="ownerQuoteMsg" placeholder="Pickup and return details"></textarea></div>
- <div class="notice">This amount is private. It will not appear on the public equipment listing.</div>
- <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveQuote('${id}')">Send Private Price</button></div>`)
+ <p>${esc(booking.title)} — ${esc(booking.requester)}</p>
+ <div class="field"><label>Your rental price (₹)</label><input id="ownerQuote" type="number" min="1" value="${esc(booking.requestedPrice||'')}"></div>
+ <div class="field"><label>Message</label><textarea id="ownerQuoteMsg"></textarea></div>
+ <div class="notice">This price is not shown on the public listing.</div>
+ <div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveQuote('${id}')">Send Private Price</button></div>`);
 }
 
 function saveQuote(id){
- const b=bookings.find(x=>x.id===id);
+ const booking=bookings.find(x=>x.id===id);
  const price=$('#ownerQuote').value;
- if(!price||Number(price)<=0){
-  notify('Price enter చేయండి.');
-  return
- }
- b.ownerPrice=price;
- b.ownerMessage=$('#ownerQuoteMsg').value;
- b.status='Price Proposed';
+ if(!price||Number(price)<=0){notify('Valid price enter చేయండి.');return;}
+ booking.ownerPrice=price;
+ booking.ownerMessage=$('#ownerQuoteMsg').value;
+ booking.status='Price Proposed';
  put('bookings',bookings);
  closeModal();
  renderPending();
  refreshStats();
- notify('Private price sent to renter.')
+ notify('Private price sent.');
 }
 
 function decide(id,status){
- const b=bookings.find(x=>x.id===id);
- b.status=status;
+ const booking=bookings.find(x=>x.id===id);
+ booking.status=status;
  put('bookings',bookings);
  renderPending();
  refreshStats();
- notify('Request updated.')
+ notify('Request updated.');
 }
 
 function acceptPrice(id){
- const b=bookings.find(x=>x.id===id);
- b.status='Accepted';
+ const booking=bookings.find(x=>x.id===id);
+ booking.status='Accepted';
  put('bookings',bookings);
  renderBookings();
  refreshStats();
- notify('Price accepted. Booking confirmed.')
+ notify('Price accepted. Booking confirmed.');
+}
+
+function rejectPrice(id){
+ const booking=bookings.find(x=>x.id===id);
+ booking.status='Rejected';
+ put('bookings',bookings);
+ renderBookings();
+ refreshStats();
+ notify('Price rejected.');
 }
 
 function showModal(content){
  $('#modalContent').innerHTML=content;
- $('#modalBack').classList.add('show')
+ $('#modalBack').classList.add('show');
 }
-
-function closeModal(){
- $('#modalBack').classList.remove('show')
-}
-
+function closeModal(){$('#modalBack').classList.remove('show');}
 $('#modalBack').addEventListener('click',e=>{
- if(e.target.id==='modalBack')closeModal()
+ if(e.target.id==='modalBack')closeModal();
 });
 
 function refreshStats(){
  $('#statEquipment').textContent=listings.length;
  $('#statBookings').textContent=bookings.filter(b=>b.requester===getOwner()).length;
  $('#statPending').textContent=bookings.filter(b=>b.owner===getOwner()&&b.status==='Pending').length;
- $('#statPrice').textContent=bookings.filter(b=>b.requester===getOwner()&&['Price Proposed','Accepted'].includes(b.status)).length
+ $('#statPrice').textContent=bookings.filter(b=>b.requester===getOwner()&&['Price Proposed','Accepted'].includes(b.status)).length;
 }
 
 $('#profileForm').addEventListener('submit',e=>{
  e.preventDefault();
- const f=new FormData(e.target);
- profile=Object.fromEntries(f.entries());
+ profile=Object.fromEntries(new FormData(e.target).entries());
  put('profile',profile);
  $('#avatar').textContent=(profile.name||'C').slice(0,1).toUpperCase();
- notify('Profile saved.')
+ notify('Profile saved.');
+ refreshStats();
 });
 
 function loadProfile(){
- Object.entries(profile).forEach(([k,v])=>{
-  const el=$(`#profileForm [name="${k}"]`);
-  if(el)el.value=v
+ Object.entries(profile).forEach(([key,value])=>{
+  const el=$(`#profileForm [name="${key}"]`);
+  if(el)el.value=value;
  });
- $('#avatar').textContent=(profile.name||'C').slice(0,1).toUpperCase()
+ $('#avatar').textContent=(profile.name||'C').slice(0,1).toUpperCase();
 }
 
 $('#saveAppearance').onclick=()=>{
- const theme=$('#themeSelect').value,color=$('#colorSelect').value;
- put('appearance',{theme,color});
+ const appearance={theme:$('#themeSelect').value,color:$('#colorSelect').value};
+ put('appearance',appearance);
  applyAppearance();
- notify('Appearance saved.')
+ notify('Appearance saved.');
 };
 
 function applyAppearance(){
- const a=get('appearance',{theme:'light',color:'#6c5ce7'});
- document.documentElement.dataset.theme=a.theme;
- document.documentElement.style.setProperty('--accent',a.color);
- $('#themeSelect').value=a.theme;
- $('#colorSelect').value=a.color
+ const appearance=get('appearance',{theme:'light',color:'#6c5ce7'});
+ document.documentElement.dataset.theme=appearance.theme;
+ document.documentElement.style.setProperty('--accent',appearance.color);
+ $('#themeSelect').value=appearance.theme;
+ $('#colorSelect').value=appearance.color;
 }
 
 $('#saveNotify').onclick=()=>{
@@ -691,418 +670,29 @@ $('#saveNotify').onclick=()=>{
   sound:$('#soundNotify').checked,
   booking:$('#bookingNotify').checked
  });
- notify('Notification preferences saved.')
+ notify('Notification preferences saved.');
 };
 
 function loadNotify(){
  const n=get('notifications',{app:true,sound:false,booking:true});
  $('#appNotify').checked=n.app;
  $('#soundNotify').checked=n.sound;
- $('#bookingNotify').checked=n.booking
+ $('#bookingNotify').checked=n.booking;
 }
 
 async function init(){
  installLocations();
- await loadStates();
- ['s','m','p'].forEach(p=>$('#'+p+'State').innerHTML=opt(locationData.states,'Select State'));
  applyAppearance();
  loadNotify();
  loadProfile();
- refreshStats()
+ refreshStats();
+ await loadCountries();
+ ['s','m','p'].forEach(prefix=>{
+  fillOptions($('#'+prefix+'Country'),countryList,'Select Country');
+ });
 }
 
 init();
 </script>
 </body>
-</html>initializeApp(firebaseConfig);
-getDatabase(app);
-/* CLICKHELPER LOCATION SYSTEM - UPDATE */
-
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-
-let locationData = {
-  countries: [],
-  states: [],
-  districts: [],
-  towns: [],
-  villages: []
-};
-
-/*
-  Country and State lists:
-  CountriesNow API is used for country/state lists.
-  India district / mandal / village data should be
-  connected to a verified official directory.
-*/
-
-const LOCATION_API = "https://countriesnow.space/api/v0.1";
-
-async function fetchJSON(url, options = {}) {
-  const response = await fetch(url, options);
-  if (!response.ok) throw new Error("Location data unavailable");
-  return response.json();
-}
-
-function notifyLocation(message) {
-  if (typeof notify === "function") {
-    notify(message);
-  } else {
-    alert(message);
-  }
-}
-
-function safeText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
-
-function makeOptions(items, placeholder) {
-  return `<option value="">${safeText(placeholder)}</option>` +
-    items.map(item => {
-      const value = typeof item === "string" ? item : item.name;
-      return `<option value="${safeText(value)}">${safeText(value)}</option>`;
-    }).join("");
-}
-
-/* Load all countries */
-
-async function loadCountries() {
-  try {
-    const result = await fetchJSON(
-      "https://restcountries.com/v3.1/all?fields=name,cca2"
-    );
-
-    locationData.countries = result
-      .map(item => ({
-        code: item.cca2,
-        name: item.name.common
-      }))
-      .sort((a, b) => a.name.localeCompare(b.name));
-
-  } catch (error) {
-    locationData.countries = [
-      { code: "IN", name: "India" }
-    ];
-    notifyLocation("Country list load కాలేదు. Internet check చేయండి.");
-  }
-}
-
-/* Load states for selected country */
-
-async function loadStates(countryName) {
-  const result = await fetchJSON(
-    `${LOCATION_API}/countries/states`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ country: countryName })
-    }
-  );
-
-  if (!result.data || !Array.isArray(result.data.states)) {
-    throw new Error("States unavailable");
-  }
-
-  return result.data.states
-    .map(item => item.name)
-    .sort((a, b) => a.localeCompare(b));
-}
-
-/*
-  India district / mandal / village directory:
-  Connect a verified LGD data source here.
-  Do not treat ordinary city results as official
-  district or mandal records.
-*/
-
-async function loadIndiaDistricts(stateName) {
-  if (!window.CLICKHELPER_INDIA_DIRECTORY ||
-      !window.CLICKHELPER_INDIA_DIRECTORY[stateName]) {
-    throw new Error(
-      "Verified India district directory not configured"
-    );
-  }
-
-  return Object.keys(
-    window.CLICKHELPER_INDIA_DIRECTORY[stateName]
-  ).sort();
-}
-
-async function loadIndiaTowns(stateName, districtName) {
-  const stateData =
-    window.CLICKHELPER_INDIA_DIRECTORY?.[stateName];
-
-  const districtData = stateData?.[districtName];
-
-  if (!districtData) {
-    throw new Error("Mandal directory not available");
-  }
-
-  return Object.keys(districtData).sort();
-}
-
-async function loadIndiaVillages(stateName, districtName, townName) {
-  const data =
-    window.CLICKHELPER_INDIA_DIRECTORY?.[stateName]
-      ?.[districtName]
-      ?.[townName];
-
-  return Array.isArray(data) ? data : [];
-}
-
-/* Location field design */
-
-function locMarkup(prefix) {
-  return `
-    <div class="field">
-      <label>Country *</label>
-      <select id="${prefix}Country">
-        <option value="">Select Country</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>State / Province *</label>
-      <select id="${prefix}State" disabled>
-        <option value="">Select State</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>District *</label>
-      <select id="${prefix}District" disabled>
-        <option value="">Select District</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>Town / Mandal *</label>
-      <select id="${prefix}Town" disabled>
-        <option value="">Select Town / Mandal</option>
-      </select>
-    </div>
-
-    <div class="field">
-      <label>Village (Optional)</label>
-      <select id="${prefix}Village" disabled>
-        <option value="">Select Village</option>
-        <option value="NONE">None</option>
-      </select>
-    </div>
-  `;
-}
-
-/* Reset dependent fields */
-
-function resetSelect(element, label) {
-  element.innerHTML =
-    `<option value="">${safeText(label)}</option>`;
-  element.disabled = true;
-}
-
-/* Setup location dropdowns */
-
-function setupLoc(prefix) {
-  const country = $("#" + prefix + "Country");
-  const state = $("#" + prefix + "State");
-  const district = $("#" + prefix + "District");
-  const town = $("#" + prefix + "Town");
-  const village = $("#" + prefix + "Village");
-
-  country.innerHTML = makeOptions(
-    locationData.countries,
-    "Select Country"
-  );
-
-  country.addEventListener("change", async () => {
-    resetSelect(state, "Loading States...");
-    resetSelect(district, "Select District");
-    resetSelect(town, "Select Town / Mandal");
-    resetSelect(village, "Select Village");
-
-    if (!country.value) return;
-
-    try {
-      const states = await loadStates(country.value);
-      state.innerHTML = makeOptions(states, "Select State");
-      state.disabled = false;
-    } catch (error) {
-      resetSelect(state, "States unavailable");
-      notifyLocation("States load కాలేదు.");
-    }
-  });
-
-  state.addEventListener("change", async () => {
-    resetSelect(district, "Loading Districts...");
-    resetSelect(town, "Select Town / Mandal");
-    resetSelect(village, "Select Village");
-
-    if (!state.value) return;
-
-    if (country.value !== "India") {
-      district.innerHTML =
-        '<option value="">District directory not configured</option>';
-      return;
-    }
-
-    try {
-      const districts = await loadIndiaDistricts(state.value);
-      district.innerHTML = makeOptions(
-        districts,
-        "Select District"
-      );
-      district.disabled = false;
-    } catch (error) {
-      resetSelect(district, "District data unavailable");
-      notifyLocation(
-        "India district directory ఇంకా కనెక్ట్ చేయలేదు."
-      );
-    }
-  });
-
-  district.addEventListener("change", async () => {
-    resetSelect(town, "Loading Towns / Mandals...");
-    resetSelect(village, "Select Village");
-
-    if (!district.value) return;
-
-    try {
-      const towns = await loadIndiaTowns(
-        state.value,
-        district.value
-      );
-
-      town.innerHTML = makeOptions(
-        towns,
-        "Select Town / Mandal"
-      );
-      town.disabled = false;
-    } catch (error) {
-      resetSelect(town, "Mandal data unavailable");
-      notifyLocation(
-        "ఈ జిల్లాకు మండలాల డేటా ఇంకా కనెక్ట్ చేయలేదు."
-      );
-    }
-  });
-
-  town.addEventListener("change", async () => {
-    resetSelect(village, "Loading Villages...");
-
-    if (!town.value) return;
-
-    try {
-      const villages = await loadIndiaVillages(
-        state.value,
-        district.value,
-        town.value
-      );
-
-      village.innerHTML =
-        makeOptions(villages, "Select Village") +
-        '<option value="NONE">None</option>';
-
-      village.disabled = false;
-
-    } catch (error) {
-      village.innerHTML =
-        '<option value="">Village data unavailable</option>' +
-        '<option value="NONE">None</option>';
-
-      village.disabled = false;
-    }
-  });
-}
-
-/* Read selected location */
-
-function readLoc(prefix) {
-  const value = id =>
-    $("#" + prefix + id)?.value || "";
-
-  const text = id =>
-    $("#" + prefix + id)?.selectedOptions[0]?.textContent || "";
-
-  return {
-    country: value("Country"),
-    state: value("State"),
-    district: value("District"),
-    town: value("Town"),
-    village: value("Village"),
-
-    stateName: text("State"),
-    districtName: text("District"),
-    townName: text("Town"),
-    villageName:
-      value("Village") === "NONE"
-        ? "None"
-        : text("Village")
-  };
-}
-
-/* Village is optional */
-
-function validLoc(location) {
-  return Boolean(
-    location.country &&
-    location.state &&
-    location.district &&
-    location.town
-  );
-}
-
-function locKey(location) {
-  return [
-    location.country,
-    location.state,
-    location.district,
-    location.town,
-    location.village || "NONE"
-  ].join("|");
-}
-
-function locLabel(location) {
-  return [
-    location.villageName,
-    location.townName,
-    location.districtName,
-    location.stateName,
-    location.country
-  ].filter(Boolean).join(", ");
-}
-
-/* Install fields in dashboard, marketplace and listing form */
-
-async function installLocations() {
-  const fields = [
-    ["searchLocationFields", "s"],
-    ["marketLocationFields", "m"],
-    ["postLocationFields", "p"]
-  ];
-
-  fields.forEach(([elementId, prefix]) => {
-    const element = $("#" + elementId);
-    if (element) {
-      element.innerHTML = locMarkup(prefix);
-    }
-  });
-
-  await loadCountries();
-
-  ["s", "m", "p"].forEach(setupLoc);
-}
-async function init() {
-  await installLocations();
-
-  applyAppearance();
-  loadNotify();
-  loadProfile();
-  refreshStats();
-}
-
-init();
+</html>

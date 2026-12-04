@@ -82,7 +82,7 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP OS BAR -->
+  <!-- TOP OS BAR: LIVE DATE & TIME + MULTI-COLOR ADJUST -->
   <header class="os-card border-b sticky top-0 z-50">
     <div class="max-w-3xl mx-auto px-3 py-2 flex items-center justify-between gap-2 text-[11px] font-bold">
       <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl os-soft">
@@ -93,14 +93,14 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <span class="text-[10px] sub-ink hidden sm:inline">Color</span>
+        <span class="text-[10px] sub-ink hidden sm:inline">Multi-Color</span>
         <input id="osColorPicker" type="color" value="#38bdf8" oninput="setOsColor(this.value)" title="Adjust App Color" class="w-6 h-6 rounded-lg cursor-pointer border-0 bg-transparent p-0">
       </div>
     </div>
     <div class="h-1 w-full color-bar opacity-85"></div>
   </header>
 
-  <!-- AUTH GATE -->
+  <!-- AUTH GATE: PAIRED MOBILE + 4-DIGIT PIN LOGIN (4 WRONG = 1 DAY BLOCK) & REGISTER -->
   <div id="authGate" class="flex-1 flex items-center justify-center p-4">
     <div class="os-card rounded-3xl max-w-md w-full p-6 shadow-xl">
       <div class="text-center mb-4">
@@ -185,7 +185,7 @@
   <!-- MAIN OS WORKSPACE -->
   <div id="mainOsApp" class="hidden flex-1 flex flex-col">
 
-    <!-- 1. EXPLORE -->
+    <!-- 1. EXPLORE (CLEAN OS) -->
     <section id="tabExplore" class="max-w-3xl w-full mx-auto px-4 pt-5 space-y-4">
       <div class="os-card rounded-3xl p-6 text-center space-y-2">
         <img src="./logo.png" onerror="this.src='https://ui-avatars.com/api/?name=CH&background=38bdf8&color=080b12&bold=true'" alt="ClickHelper" class="w-14 h-14 rounded-2xl object-cover mx-auto border border-sky-400/40">
@@ -194,10 +194,10 @@
       </div>
     </section>
 
-    <!-- 2. POST -->
+    <!-- 2. POST (HOW TO POST AN ORDER / SERVICE) -->
     <section id="tabPost" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-black">Create Post</h2>
+        <h2 class="text-base font-black">Create Post (Post Order / Service)</h2>
         <button type="button" onclick="togglePostSettingsBox()" class="px-3 py-1.5 rounded-xl os-soft text-[11px] font-extrabold accent-ink">
           <i class="fa-solid fa-gear mr-1"></i>Post Settings
         </button>
@@ -284,10 +284,10 @@
       </form>
     </section>
 
-    <!-- 3. REQUESTS -->
+    <!-- 3. REQUESTS (HOW TO REQUEST & ACCEPT ORDER) -->
     <section id="tabRequests" class="hidden max-w-3xl w-full mx-auto px-4 pt-4 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="text-base font-black">Requests</h2>
+        <h2 class="text-base font-black">Requests (Order Request & Accept)</h2>
         <button type="button" onclick="clearAllRequests()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Clear All</button>
       </div>
       <p class="text-[11px] sub-ink">ఇద్దరూ కన్ఫర్మ్ చేస్తేనే (`2/2 Both Confirmed`) ఆర్డర్ <strong>My Bookings</strong> లోకి వస్తుంది.</p>
@@ -368,6 +368,17 @@
         <div>
           <label class="block font-bold mb-1">Camera Used & Camera Details (Type Manually)</label>
           <textarea id="pCameraDetails" rows="2" placeholder="Type camera model, lenses & camera details manually..." class="os-input w-full rounded-xl px-3 py-2"></textarea>
+        </div>
+
+        <div class="p-3 rounded-2xl os-soft space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="font-bold">Instagram Link (Hidden Until Accepted)</label>
+            <label class="flex items-center gap-1.5 font-bold cursor-pointer">
+              <input id="pInstaHide" type="checkbox" checked class="w-4 h-4 accent-sky-400">
+              <span>Hide Link</span>
+            </label>
+          </div>
+          <input id="pInstaLink" type="url" placeholder="https://instagram.com/yourhandle" class="os-input w-full rounded-xl px-3 py-2">
         </div>
 
         <button type="submit" class="w-full py-2.5 rounded-2xl os-btn font-extrabold">Save Profile</button>
@@ -460,7 +471,7 @@
     </nav>
   </div>
 
-  <!-- GEO + OPTION 2 + CLOCK + COLOR + SOUND -->
+  <!-- INDIA 28 STATES + 8 UTs -> DISTRICTS -> TOWNS/MANDALS/GRAMALU + GLOBAL COUNTRIES -->
   <script>
     const INDIA_ALL_STATES_DISTRICTS_TOWNS = {
       "Andhra Pradesh": {
@@ -491,6 +502,28 @@
         "West Godavari": ["Bhimavaram Town", "Tadepalligudem", "Palakollu"],
         "YSR Kadapa": ["Kadapa City", "Proddatur", "Jammalamadugu"]
       },
+      "Arunachal Pradesh": { "Itanagar Capital Complex": ["Itanagar", "Naharlagun"], "Tawang": ["Tawang Town"], "West Kameng": ["Bomdila"] },
+      "Assam": { "Kamrup Metropolitan": ["Guwahati"], "Dibrugarh": ["Dibrugarh Town"], "Silchar (Cachar)": ["Silchar"] },
+      "Bihar": { "Patna": ["Patna City", "Danapur"], "Gaya": ["Gaya", "Bodh Gaya"], "Muzaffarpur": ["Muzaffarpur"] },
+      "Chhattisgarh": { "Raipur": ["Raipur City"], "Bilaspur": ["Bilaspur"], "Durg": ["Durg", "Bhilai"] },
+      "Goa": { "North Goa": ["Panaji", "Mapusa", "Calangute"], "South Goa": ["Margao", "Vasco da Gama"] },
+      "Gujarat": { "Ahmedabad": ["Ahmedabad City", "Sanand"], "Surat": ["Surat City", "Bardoli"], "Vadodara": ["Vadodara"], "Rajkot": ["Rajkot"] },
+      "Haryana": { "Gurugram": ["Gurugram City", "Sohna"], "Faridabad": ["Faridabad"], "Ambala": ["Ambala"] },
+      "Himachal Pradesh": { "Shimla": ["Shimla Town"], "Kangra": ["Dharamshala"], "Kullu": ["Manali", "Kullu"] },
+      "Jharkhand": { "Ranchi": ["Ranchi City"], "East Singhbhum": ["Jamshedpur"], "Dhanbad": ["Dhanbad"] },
+      "Karnataka": { "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"], "Mysuru": ["Mysuru City", "Nanjangud"], "Dakshina Kannada": ["Mangaluru"], "Hubballi-Dharwad": ["Hubballi", "Dharwad"] },
+      "Kerala": { "Ernakulam": ["Kochi City", "Aluva"], "Thiruvananthapuram": ["Thiruvananthapuram City", "Varkala"], "Kozhikode": ["Kozhikode"] },
+      "Madhya Pradesh": { "Bhopal": ["Bhopal City"], "Indore": ["Indore City"], "Jabalpur": ["Jabalpur"], "Gwalior": ["Gwalior"] },
+      "Maharashtra": { "Mumbai City": ["Mumbai City", "Bandra", "Andheri"], "Pune": ["Pune City", "Baramati"], "Nagpur": ["Nagpur"], "Nashik": ["Nashik"] },
+      "Manipur": { "Imphal West": ["Imphal"], "Thoubal": ["Thoubal"] },
+      "Meghalaya": { "East Khasi Hills": ["Shillong"], "West Garo Hills": ["Tura"] },
+      "Mizoram": { "Aizawl": ["Aizawl City"], "Lunglei": ["Lunglei"] },
+      "Nagaland": { "Kohima": ["Kohima"], "Dimapur": ["Dimapur"] },
+      "Odisha": { "Khordha": ["Bhubaneswar City"], "Cuttack": ["Cuttack"], "Ganjam": ["Brahmapur"] },
+      "Punjab": { "Amritsar": ["Amritsar City"], "Ludhiana": ["Ludhiana"], "Jalandhar": ["Jalandhar"] },
+      "Rajasthan": { "Jaipur": ["Jaipur City", "Amber"], "Jodhpur": ["Jodhpur"], "Udaipur": ["Udaipur"] },
+      "Sikkim": { "Gangtok": ["Gangtok City"], "Namchi": ["Namchi"] },
+      "Tamil Nadu": { "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"], "Coimbatore": ["Coimbatore City", "Pollachi"], "Madurai": ["Madurai City"], "Tiruchirappalli": ["Trichy"] },
       "Telangana": {
         "Hyderabad": ["Hyderabad City", "Secunderabad", "Kukatpally", "Gachibowli"],
         "Rangareddy": ["Shamshabad", "Ibrahimpatnam", "Chevella"],
@@ -501,27 +534,18 @@
         "Nizamabad": ["Nizamabad City", "Bodhan"],
         "Khammam": ["Khammam City", "Sathupalli"]
       },
-      "Karnataka": {
-        "Bengaluru Urban": ["Bengaluru City", "Whitefield", "Yelahanka"],
-        "Mysuru": ["Mysuru City", "Nanjangud"],
-        "Dakshina Kannada": ["Mangaluru"]
-      },
-      "Tamil Nadu": {
-        "Chennai": ["Chennai City", "T. Nagar", "Anna Nagar", "Velachery"],
-        "Coimbatore": ["Coimbatore City", "Pollachi"],
-        "Madurai": ["Madurai City"]
-      },
-      "Maharashtra": {
-        "Mumbai City": ["Mumbai City", "Bandra"],
-        "Pune": ["Pune City", "Baramati"]
-      },
-      "Kerala": {
-        "Ernakulam": ["Kochi City", "Aluva"],
-        "Thiruvananthapuram": ["Thiruvananthapuram City"]
-      },
-      "Delhi": {
-        "New Delhi": ["New Delhi", "Connaught Place", "Dwarka"]
-      }
+      "Tripura": { "West Tripura": ["Agartala"], "Gomati": ["Udaipur"] },
+      "Uttar Pradesh": { "Lucknow": ["Lucknow City"], "Varanasi": ["Varanasi City"], "Gautam Buddha Nagar": ["Noida", "Greater Noida"], "Agra": ["Agra"] },
+      "Uttarakhand": { "Dehradun": ["Dehradun", "Rishikesh", "Mussoorie"], "Haridwar": ["Haridwar"] },
+      "West Bengal": { "Kolkata": ["Kolkata City", "Salt Lake"], "Howrah": ["Howrah"], "Darjeeling": ["Darjeeling", "Siliguri"] },
+      "Andaman and Nicobar Islands": { "South Andaman": ["Port Blair"] },
+      "Chandigarh": { "Chandigarh": ["Chandigarh City"] },
+      "Dadra and Nagar Haveli and Daman and Diu": { "Daman": ["Daman"], "Silvassa": ["Silvassa"] },
+      "Delhi": { "New Delhi": ["New Delhi", "Connaught Place", "Dwarka"], "South Delhi": ["Saket", "Hauz Khas"] },
+      "Jammu and Kashmir": { "Srinagar": ["Srinagar City"], "Jammu": ["Jammu City"] },
+      "Ladakh": { "Leh": ["Leh Town"], "Kargil": ["Kargil"] },
+      "Lakshadweep": { "Lakshadweep": ["Kavaratti"] },
+      "Puducherry": { "Puducherry": ["Puducherry City"], "Karaikal": ["Karaikal"] }
     };
 
     const GLOBAL_GEO = {
@@ -660,7 +684,7 @@
     };
   </script>
 
-  <!-- FIREBASE SYNC -->
+  <!-- FIREBASE SYNC: POST -> REQUESTS -> BOTH-PARTY CONFIRM -> MY BOOKINGS -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -681,7 +705,7 @@
 
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_os_v18_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_os_v19_user')) || null;
     let dbUsers = [];
     let requestsList = [];
     let bookingsList = [];
@@ -693,8 +717,8 @@
     let postNotifyOn = localStorage.getItem('ch_post_notif_on') !== 'false';
 
     function cleanDigits(p) { return (p || '').replace(/[^0-9]/g, ''); }
-    function getLocks() { return JSON.parse(localStorage.getItem('ch_os_v18_locks') || '{}'); }
-    function saveLocks(m) { localStorage.setItem('ch_os_v18_locks', JSON.stringify(m)); }
+    function getLocks() { return JSON.parse(localStorage.getItem('ch_os_v19_locks') || '{}'); }
+    function saveLocks(m) { localStorage.setItem('ch_os_v19_locks', JSON.stringify(m)); }
 
     function triggerSlideNotification(msg) {
       if (soundEnabled && postNotifyOn) window.playOsSound(soundTone, soundVol);
@@ -737,7 +761,7 @@
       dbUsers = val ? Object.values(val).reverse() : [];
       if (currentUser && val && val[currentUser.id]) {
         currentUser = val[currentUser.id];
-        localStorage.setItem('ch_os_v18_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_os_v19_user', JSON.stringify(currentUser));
         syncExploreSummary();
       }
     });
@@ -820,7 +844,7 @@
       saveLocks(locks);
       errBox.classList.add('hidden');
       currentUser = found;
-      localStorage.setItem('ch_os_v18_user', JSON.stringify(found));
+      localStorage.setItem('ch_os_v19_user', JSON.stringify(found));
       enterMainOs();
     };
 
@@ -846,6 +870,8 @@
         state: document.getElementById('regState').value,
         district: document.getElementById('regDistrict').value,
         town: document.getElementById('regTown').value,
+        instaLink: '',
+        instaHidden: true,
         pin,
         available: true,
         isAdmin: dbUsers.length === 0,
@@ -853,7 +879,7 @@
       };
 
       currentUser = userObj;
-      localStorage.setItem('ch_os_v18_user', JSON.stringify(userObj));
+      localStorage.setItem('ch_os_v19_user', JSON.stringify(userObj));
       await set(ref(db, 'users/' + uid), userObj);
       enterMainOs();
       triggerSlideNotification(`Welcome ${nm}`);
@@ -877,7 +903,7 @@
 
     window.logoutUser = function() {
       currentUser = null;
-      localStorage.removeItem('ch_os_v18_user');
+      localStorage.removeItem('ch_os_v19_user');
       document.getElementById('loginPin').value = '';
       enterMainOs();
     };
@@ -1012,7 +1038,7 @@
             <div class="flex flex-wrap items-center gap-2 pt-1">
               ${!isBothConfirmed && !isRejected && !iAlreadyConfirmed ? `
                 <button type="button" onclick="confirmPartyRequest('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">
-                  Accept & Confirm
+                  Request / Accept & Confirm
                 </button>
               ` : ''}
 
@@ -1111,7 +1137,7 @@
       });
 
       if (!myBookings.length) {
-        box.innerHTML = `<div class="os-card rounded-2xl p-6 text-center sub-ink">No confirmed bookings yet.</div>`;
+        box.innerHTML = `<div class="os-card rounded-2xl p-6 text-center sub-ink">No confirmed bookings yet. ఇద్దరూ కన్ఫర్మ్ చేసిన తర్వాత ఇక్కడ కనిపిస్తాయి.</div>`;
         return;
       }
 
@@ -1151,6 +1177,8 @@
       document.getElementById('pMobile').value = currentUser.mobile || '';
       document.getElementById('pWhatsapp').value = currentUser.whatsapp || '';
       document.getElementById('pCameraDetails').value = currentUser.cameraDetails || '';
+      document.getElementById('pInstaLink').value = currentUser.instaLink || '';
+      document.getElementById('pInstaHide').checked = currentUser.instaHidden !== false;
 
       const cVal = currentUser.country || 'India';
       if (GLOBAL_GEO[cVal]) {
@@ -1187,7 +1215,7 @@
       rd.onload = async (ev) => {
         if (!currentUser) return;
         currentUser.photoUrl = ev.target.result;
-        localStorage.setItem('ch_os_v18_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_os_v19_user', JSON.stringify(currentUser));
         await update(ref(db, 'users/' + currentUser.id), { photoUrl: currentUser.photoUrl });
         initProfileForm();
         triggerSlideNotification('Photo Updated');
@@ -1198,7 +1226,7 @@
     window.toggleProfileAvail = async function() {
       if (!currentUser) return;
       currentUser.available = currentUser.available === false ? true : false;
-      localStorage.setItem('ch_os_v18_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_os_v19_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), { available: currentUser.available });
       initProfileForm();
       triggerSlideNotification(currentUser.available ? 'Status: Active' : 'Status: Inactive');
@@ -1215,10 +1243,12 @@
         state: document.getElementById('pState').value,
         district: document.getElementById('pDistrict').value,
         town: document.getElementById('pTown').value,
-        cameraDetails: document.getElementById('pCameraDetails').value.trim()
+        cameraDetails: document.getElementById('pCameraDetails').value.trim(),
+        instaLink: document.getElementById('pInstaLink').value.trim(),
+        instaHidden: document.getElementById('pInstaHide').checked
       };
       Object.assign(currentUser, patch);
-      localStorage.setItem('ch_os_v18_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_os_v19_user', JSON.stringify(currentUser));
       await update(ref(db, 'users/' + currentUser.id), patch);
       initProfileForm();
       syncExploreSummary();

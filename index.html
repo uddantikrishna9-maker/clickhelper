@@ -1107,13 +1107,13 @@
 
             <div class="flex flex-wrap items-center gap-2 pt-1">
               ${canWorkerAccept ? `
-                <button type="button" onclick="workerAcceptOrder('${r.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">
+                <button type="button" onclick="workerAcceptOrder('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">
                   Accept Order
                 </button>
               ` : ''}
 
               ${canPosterConfirm ? `
-                <button type="button" onclick="posterFinalConfirmOrder('${r.id}')" class="px-4 py-1.5 rounded-xl os-btn font-extrabold">
+                <button type="button" onclick="posterFinalConfirmOrder('${r.id}')" class="px-3.5 py-1.5 rounded-xl os-btn font-extrabold">
                   Confirm Order (Move to Bookings)
                 </button>
               ` : ''}
@@ -1184,7 +1184,6 @@
       triggerSlideNotification('Requests Cleared');
     };
 
-    // MY BOOKINGS: NO TOP TEXT — ONLY BOTH-CONFIRMED ORDERS AS NOTIFICATION-STYLE HIGHLIGHTED CARDS + CALL / WHATSAPP QUICK ACTIONS
     window.renderBookingsList = function() {
       const box = document.getElementById('myBookingsCardsList');
       if (!box) return;

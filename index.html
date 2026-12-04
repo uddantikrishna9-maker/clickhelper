@@ -65,7 +65,7 @@
       color: var(--accent-ink) !important;
     }
     .soft-btn:hover { filter: brightness(1.05); }
-    .active-item-border { border: 2px solid var(--accent-1) !important; }
+    .confirmed-glow { border: 2px solid var(--accent-1) !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -93,7 +93,7 @@
     </div>
   </div>
 
-  <!-- AUTH GATE: MOBILE + 4-DIGIT PIN LOGIN (4 WRONG = 1 DAY BLOCK) & REAL REGISTRATION -->
+  <!-- AUTH GATE: PAIRED MOBILE + 4-DIGIT PIN LOGIN (4 WRONG = 1 DAY BLOCK) & FULL PROFILE REGISTER -->
   <div id="authGate" class="flex-1 flex items-center justify-center p-4">
     <div class="soft-card rounded-3xl max-w-md w-full p-6 shadow-xl">
       <div class="text-center mb-4">
@@ -120,11 +120,11 @@
         <button type="submit" class="w-full py-3 rounded-2xl soft-btn font-extrabold text-sm">Login</button>
       </form>
 
-      <form id="registerForm" onsubmit="registerAccount(event)" class="hidden space-y-2.5 text-xs max-h-[68vh] overflow-y-auto pr-1">
+      <form id="registerForm" onsubmit="registerAccount(event)" class="hidden space-y-2.5 text-xs max-h-[70vh] overflow-y-auto pr-1">
         <div class="grid grid-cols-2 gap-2">
           <div>
             <label class="block font-bold mb-1">Full Name *</label>
-            <input id="regName" required type="text" autocomplete="off" placeholder="Your full name" class="w-full soft-input rounded-xl px-3 py-2">
+            <input id="regName" required type="text" autocomplete="off" placeholder="Full name" class="w-full soft-input rounded-xl px-3 py-2">
           </div>
           <div>
             <label class="block font-bold mb-1">4-Digit PIN *</label>
@@ -143,31 +143,34 @@
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold mb-1">Primary Role *</label>
-            <select id="regRole" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold">
-              <option value="Freelancer">Freelancer</option>
-              <option value="Helper">Helper</option>
-              <option value="Lighting Boy">Lighting Boy</option>
-              <option value="Rental & Shop Owner">Rental & Shop Owner</option>
-            </select>
+            <label class="block font-bold mb-1">Email ID</label>
+            <input id="regEmail" type="email" autocomplete="off" placeholder="email@example.com" class="w-full soft-input rounded-xl px-3 py-2">
           </div>
           <div>
-            <label class="block font-bold mb-1">Shop / Studio Name (Optional)</label>
-            <input id="regShop" type="text" autocomplete="off" placeholder="Shop name (if any)" class="w-full soft-input rounded-xl px-3 py-2">
+            <label class="block font-bold mb-1">Profession *</label>
+            <select id="regProfession" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold">
+              <option value="Photographer">Photographer</option>
+              <option value="Helper">Helper</option>
+              <option value="Lighting Boy">Lighting Boy</option>
+              <option value="Freelancer">Freelancer</option>
+              <option value="Lens Rental Provider">Lens Rental Provider</option>
+              <option value="Lens Seller">Lens Seller</option>
+              <option value="Accessories Shop Owner">Accessories Shop Owner</option>
+            </select>
           </div>
         </div>
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block font-bold mb-1">State *</label>
-            <select id="regState" onchange="cascadeRegDistricts()" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
             <label class="block font-bold mb-1">District *</label>
-            <select id="regDistrict" onchange="cascadeRegTowns()" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
+            <input id="regDistrict" required type="text" autocomplete="off" placeholder="District" class="w-full soft-input rounded-xl px-2.5 py-2">
           </div>
           <div>
-            <label class="block font-bold mb-1">Town / Gramam *</label>
-            <select id="regTown" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
+            <label class="block font-bold mb-1">Town *</label>
+            <input id="regTown" required type="text" autocomplete="off" placeholder="Town" class="w-full soft-input rounded-xl px-2.5 py-2">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Mandal *</label>
+            <input id="regMandal" required type="text" autocomplete="off" placeholder="Mandal" class="w-full soft-input rounded-xl px-2.5 py-2">
           </div>
         </div>
         <button type="submit" class="w-full py-3 rounded-2xl soft-btn font-extrabold text-sm">Create Real Account</button>
@@ -175,13 +178,13 @@
     </div>
   </div>
 
-  <!-- MAIN WORKSPACE (REAL USER POSTS & REQUESTS ONLY — NO FAKE DATA) -->
+  <!-- MAIN WORKSPACE -->
   <div id="mainApp" class="hidden flex-1 flex flex-col">
 
-    <!-- REMINDER BAR (24H & 4H FOR REAL BOOKINGS) -->
+    <!-- 24H & 4H REMINDERS FOR CONFIRMED BOOKINGS -->
     <div id="reminderBar" class="max-w-3xl w-full mx-auto px-4 pt-3 space-y-1.5"></div>
 
-    <!-- SCREEN 1: EXPLORE & SEARCH (B&H STYLE CAMERA/LENS/GEAR/CREW + TOWN & DATE + ≤25KM) -->
+    <!-- SCREEN 1: EXPLORE & A-Z CAMERAS/LENSES/CREW/SHOPS SEARCH -->
     <section id="screenExplore" class="max-w-3xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -191,14 +194,14 @@
             <div class="flex items-center gap-1.5 text-[11px] font-bold">
               <span id="hdrAvail" class="text-emerald-400">🟢 Available</span>
               <span class="sub-text">•</span>
-              <span id="hdrLoc" class="accent-text truncate"></span>
+              <span id="hdrProfession" class="accent-text truncate"></span>
             </div>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" onclick="triggerTestNotification()" class="px-2.5 py-1.5 rounded-xl soft-elevated text-[11px] font-extrabold accent-text">
-            <i class="fa-solid fa-bell mr-1"></i>Test Notif
+          <button type="button" onclick="testSoundOnly()" class="px-2.5 py-1.5 rounded-xl soft-elevated text-[11px] font-extrabold accent-text" title="Test Notification Sound">
+            <i class="fa-solid fa-bell mr-1"></i>Test Sound
           </button>
           <button type="button" onclick="openScreen('screenRequests')" class="px-2.5 py-1.5 rounded-xl soft-elevated text-[11px] font-extrabold">
             Req <span id="hdrReqBadge" class="px-1.5 py-0.5 rounded-full soft-btn text-[10px]">0</span>
@@ -206,263 +209,282 @@
         </div>
       </div>
 
-      <!-- B&H Style Search Bar + State/District/Town/Gramam + Date + ≤25km -->
-      <div class="soft-card rounded-3xl p-4 space-y-3 text-xs active-item-border">
+      <!-- A-Z Search Bar (10+ Years Cameras & Lenses: Sony PXW-Z150, Canon, Arri, Nikon, Fuji, RF, EF...) -->
+      <div class="soft-card rounded-3xl p-4 space-y-3 text-xs confirmed-glow">
         <div class="flex items-center justify-between">
-          <span class="font-extrabold accent-text"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>Search Cameras, Lenses, Gear, Crew & Shops</span>
-          <span class="text-[10px] sub-text font-bold">≤ 25 km Radius</span>
+          <span class="font-extrabold accent-text"><i class="fa-solid fa-magnifying-glass mr-1.5"></i>Search A–Z Cameras, Lenses, Crew & Shops</span>
+          <span class="text-[10px] sub-text font-bold">10+ Yrs Gear & Crew</span>
         </div>
 
-        <div class="relative">
-          <input id="bhSearchInput" type="text" oninput="handleBhSearchInput()" placeholder="Type Canon, RF, EF, Sony, Nikon, Fuji, PXW-Z150, Helper, Freelancer, Shop..." class="w-full soft-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
-          <div id="bhLiveSuggestions" class="hidden mt-1.5 flex flex-wrap gap-1.5"></div>
+        <div>
+          <input id="azSearchInput" type="text" oninput="renderSearchSuggestionsAndFeed()" placeholder="Search Sony PXW-Z150, 5D Mark III, Canon, Arri, Nikon, Fuji, RF, EF, Helper, Freelancer..." class="w-full soft-input rounded-xl px-3.5 py-2.5 text-xs font-semibold">
+          <div id="azModelSuggestions" class="mt-2 flex flex-wrap gap-1.5"></div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div>
-            <label class="block sub-text font-bold mb-1">State</label>
-            <select id="exState" onchange="cascadeExDistricts()" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
             <label class="block sub-text font-bold mb-1">District</label>
-            <select id="exDistrict" onchange="cascadeExTowns()" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
+            <input id="searchDistrict" type="text" oninput="renderRealFeed()" placeholder="e.g. Guntur" class="w-full soft-input rounded-xl px-2.5 py-2">
           </div>
           <div>
-            <label class="block sub-text font-bold mb-1">Town / Mandal / Gramam</label>
-            <select id="exTown" onchange="renderRealFeed()" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
+            <label class="block sub-text font-bold mb-1">Town / Mandal</label>
+            <input id="searchTown" type="text" oninput="renderRealFeed()" placeholder="e.g. Tenali" class="w-full soft-input rounded-xl px-2.5 py-2">
           </div>
           <div>
             <label class="block sub-text font-bold mb-1">Date</label>
-            <input id="exDate" type="date" onclick="openCal(this)" onfocus="openCal(this)" onchange="renderRealFeed()" class="w-full soft-input rounded-xl px-2 py-2 font-bold cursor-pointer">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div>
-            <label class="block sub-text font-bold mb-1">Change / Type Town or Gramam (e.g. Guntur)</label>
-            <input id="exCustomPlace" type="text" oninput="renderRealFeed()" placeholder="Type town or village name" class="w-full soft-input rounded-xl px-3 py-2">
+            <input id="searchDate" type="date" onclick="openCal(this)" onfocus="openCal(this)" onchange="renderRealFeed()" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold cursor-pointer">
           </div>
           <div>
-            <label class="block sub-text font-bold mb-1">Filter Type</label>
-            <select id="exTypeFilter" onchange="renderRealFeed()" class="w-full soft-input rounded-xl px-3 py-2 font-bold">
-              <option value="ALL">All Posts & Crew</option>
-              <option value="Camera">Cameras</option>
-              <option value="Lens">Lenses</option>
-              <option value="Lights & Accessories">Lights & Accessories</option>
-              <option value="Helper">Helpers</option>
-              <option value="Freelancer">Freelancers</option>
-              <option value="Lighting Boy">Lighting Boys</option>
-              <option value="Shop Accessory">Shop Accessories & Promo</option>
+            <label class="block sub-text font-bold mb-1">Category</label>
+            <select id="searchCatFilter" onchange="renderRealFeed()" class="w-full soft-input rounded-xl px-2 py-2 font-bold">
+              <option value="ALL">All</option>
+              <option value="Camera">Camera</option>
+              <option value="Lens">Lens</option>
+              <option value="Helper">Helper</option>
+              <option value="Freelancer">Freelancer</option>
+              <option value="Lighting Boys">Lighting Boys</option>
+              <option value="Accessories Shop">Accessories Shop</option>
             </select>
           </div>
         </div>
       </div>
 
-      <!-- Real Posts & Available Crew Within ≤25km -->
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-extrabold">Live Posts & Crew Within 25 km (<span id="realFeedCount">0</span>)</h2>
-        <button type="button" onclick="openScreen('screenPostCreate')" class="px-3 py-1.5 rounded-xl soft-btn text-[11px] font-extrabold">+ Create My Post</button>
+        <h2 class="text-sm font-extrabold">Live Posts & Requests (<span id="exploreCount">0</span>)</h2>
+        <button type="button" onclick="openScreen('screenPostCreate')" class="px-3 py-1.5 rounded-xl soft-btn text-[11px] font-extrabold">+ Create Post</button>
       </div>
 
-      <div id="realFeedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="exploreFeedGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
-    <!-- SCREEN 2: CREATE POST (B&H MODEL PICKER FOR CAMERA / LENS / LIGHTS & ACCESSORIES / HELPER / FREELANCER / SHOP PROMO) -->
+    <!-- SCREEN 2: CREATE POST WITH CLEAR GIVE / TAKE / OFFER / NEED DIRECTION FOR EVERY CATEGORY -->
     <section id="screenPostCreate" class="hidden max-w-3xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center gap-3">
         <button type="button" onclick="openScreen('screenExplore')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-        <h2 class="text-base font-extrabold">Create Post (Camera, Lens, Crew or Shop)</h2>
+        <h2 class="text-base font-extrabold">Create Post (Clear Give / Take / Offer / Need)</h2>
       </div>
 
-      <form onsubmit="publishUserPost(event)" class="soft-card rounded-3xl p-4 space-y-3 text-xs">
+      <form onsubmit="publishPostWithDirection(event)" class="soft-card rounded-3xl p-4 space-y-3 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-bold mb-1">Post Category *</label>
-            <select id="postCatSel" onchange="onPostCatChange()" class="w-full soft-input rounded-xl px-3 py-2.5 font-extrabold">
-              <option value="Camera">Camera (For Rent / Listing)</option>
-              <option value="Lens">Lens (For Rent / Listing)</option>
-              <option value="Lights & Accessories">Lights & Photo Accessories</option>
-              <option value="Helper">Helper (Available / Needed)</option>
-              <option value="Freelancer">Freelancer (Available / Needed)</option>
-              <option value="Lighting Boy">Lighting Boy (Available / Needed)</option>
-              <option value="Shop Accessory">Shop Accessory & Shop Promo</option>
+            <label class="block font-bold mb-1">1. Category *</label>
+            <select id="postCategorySelect" onchange="syncDirectionOptions()" class="w-full soft-input rounded-xl px-3 py-2.5 font-extrabold">
+              <option value="Camera">Camera</option>
+              <option value="Lens">Lens</option>
+              <option value="Helper">Helper</option>
+              <option value="Freelancer">Freelancer</option>
+              <option value="Lighting Boys">Lighting Boys</option>
+              <option value="Accessories Shop">Accessories Shop</option>
             </select>
           </div>
           <div>
-            <label class="block font-bold mb-1">Available / Event Date *</label>
-            <input id="postDateInput" required type="date" onclick="openCal(this)" onfocus="openCal(this)" class="w-full soft-input rounded-xl px-3 py-2.5 font-bold cursor-pointer">
+            <label class="block font-bold mb-1 text-emerald-400">2. What Do You Want? (Give / Take / Offer / Need) *</label>
+            <select id="postDirectionSelect" class="w-full soft-input rounded-xl px-3 py-2.5 font-extrabold"></select>
           </div>
-        </div>
-
-        <!-- B&H Style Model Lookup: Type Canon / RF / EF / Sony / Nikon / Fuji / PXW-Z150 -->
-        <div>
-          <label class="block font-bold mb-1">Model / Item Name (Type Brand like Canon, RF, EF, Sony, Nikon, Fuji) *</label>
-          <input id="postModelInput" required type="text" oninput="renderModelPickerSuggestions()" autocomplete="off" placeholder="Type Canon, RF, EF, Sony, PXW-Z150, Nikon, Fuji..." class="w-full soft-input rounded-xl px-3.5 py-2.5 font-semibold">
-          <div id="postModelSuggestions" class="mt-2 flex flex-wrap gap-1.5"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block font-bold mb-1">Rate / Price / Details</label>
-            <input id="postRateInput" type="text" autocomplete="off" placeholder="e.g. ₹2,200/Day or Available for Shoot" class="w-full soft-input rounded-xl px-3 py-2">
+            <label class="block font-bold mb-1">3. Brand / Type (Canon, Arri, Sony, Nikon, Fuji, RF, EF...) *</label>
+            <input id="postBrandInput" required type="text" oninput="renderPostModelChips()" autocomplete="off" placeholder="Type Canon, Arri, Sony, Nikon, Fuji, RF, EF..." class="w-full soft-input rounded-xl px-3 py-2">
           </div>
           <div>
-            <label class="block font-bold mb-1">Shop Name (For Shop Accessories & Promo)</label>
-            <input id="postShopInput" type="text" autocomplete="off" placeholder="Your shop name to promote" class="w-full soft-input rounded-xl px-3 py-2">
+            <label class="block font-bold mb-1">4. Model / Item Name *</label>
+            <input id="postModelInput" required type="text" oninput="renderPostModelChips()" autocomplete="off" placeholder="e.g. Sony PXW-Z150, EOS R5, Alexa Mini LF" class="w-full soft-input rounded-xl px-3 py-2 font-semibold">
+          </div>
+        </div>
+
+        <div id="postModelChips" class="flex flex-wrap gap-1.5"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Date *</label>
+            <input id="postDate" required type="date" onclick="openCal(this)" onfocus="openCal(this)" class="w-full soft-input rounded-xl px-2.5 py-2 font-bold cursor-pointer">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Rate / Price / Note</label>
+            <input id="postRate" type="text" autocomplete="off" placeholder="e.g. ₹2,200/Day or Need Helper" class="w-full soft-input rounded-xl px-2.5 py-2">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Shop Name (If Shop)</label>
+            <input id="postShopName" type="text" autocomplete="off" placeholder="Your accessories shop name" class="w-full soft-input rounded-xl px-2.5 py-2">
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block font-bold mb-1">State *</label>
-            <select id="postStateSel" onchange="cascadePostDistricts()" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
-          </div>
-          <div>
             <label class="block font-bold mb-1">District *</label>
-            <select id="postDistrictSel" onchange="cascadePostTowns()" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
+            <input id="postDistrict" required type="text" autocomplete="off" placeholder="District" class="w-full soft-input rounded-xl px-2.5 py-2">
           </div>
           <div>
-            <label class="block font-bold mb-1">Town / Gramam *</label>
-            <select id="postTownSel" class="w-full soft-input rounded-xl px-2 py-2 font-bold"></select>
+            <label class="block font-bold mb-1">Town *</label>
+            <input id="postTown" required type="text" autocomplete="off" placeholder="Town" class="w-full soft-input rounded-xl px-2.5 py-2">
           </div>
-        </div>
-
-        <div>
-          <label class="block font-bold mb-1">Custom Town / Village Name (Optional)</label>
-          <input id="postCustomTown" type="text" autocomplete="off" placeholder="Type specific town or village" class="w-full soft-input rounded-xl px-3 py-2">
+          <div>
+            <label class="block font-bold mb-1">Mandal *</label>
+            <input id="postMandal" required type="text" autocomplete="off" placeholder="Mandal" class="w-full soft-input rounded-xl px-2.5 py-2">
+          </div>
         </div>
 
         <button type="submit" class="w-full py-3 rounded-2xl soft-btn font-extrabold text-sm">
-          Publish My Post
+          Publish Post
         </button>
       </form>
     </section>
 
-    <!-- SCREEN 3: BOOKINGS SEARCH + BOOKED DATES (AUTO-DELETE COMPLETED) -->
-    <section id="screenBookings" class="hidden max-w-3xl w-full mx-auto px-4 pt-3 space-y-4">
-      <div class="flex items-center gap-3">
-        <button type="button" onclick="openScreen('viewExplore')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-        <h2 class="text-base font-extrabold">My Bookings & Booked Dates</h2>
-      </div>
-
-      <div class="relative">
-        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 accent-text text-xs"></i>
-        <input id="bkSearchInput" type="text" oninput="renderBookingsView()" placeholder="Search your bookings or dates..." class="w-full soft-input rounded-xl pl-9 pr-3 py-2 text-xs">
-      </div>
-
-      <div id="myBookingsList" class="space-y-2.5 text-xs"></div>
-    </section>
-
-    <!-- SCREEN 4: REAL REQUESTS & NOTIFICATIONS -->
+    <!-- SCREEN 3: REQUESTS (PENDING / ACCEPT / REJECT + X<->Y MUTUAL REQUESTS) -->
     <section id="screenRequests" class="hidden max-w-3xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <button type="button" onclick="openScreen('viewExplore')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-          <h2 class="text-base font-extrabold">Requests & Notifications</h2>
+          <button type="button" onclick="openScreen('screenExplore')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+          <h2 class="text-base font-extrabold">Requests (Send / Accept / Reject)</h2>
         </div>
-        <button type="button" onclick="clearMyRequests()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Clear</button>
+        <button type="button" onclick="clearAllRequests()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Clear All</button>
       </div>
 
-      <div id="myRequestsList" class="space-y-2.5 text-xs"></div>
+      <p class="text-[11px] sub-text">Requests & Accept/Reject stay here. Only <strong>Confirmed</strong> bookings move to <strong>Bookings</strong>.</p>
+      <div id="requestsCardsGrid" class="space-y-2.5 text-xs"></div>
     </section>
 
-    <!-- SCREEN 5: PROFILE (PHOTO CHANGE + UPDATE CAMERA/TOWN + WHATSAPP/INSTA SOUND + COLOR + PIN RESET) -->
+    <!-- SCREEN 4: CONFIRMED BOOKINGS ONLY + 2-3 MONTHS EVENT SCHEDULE FEED + 24H & 4H REMINDERS -->
+    <section id="screenBookings" class="hidden max-w-3xl w-full mx-auto px-4 pt-3 space-y-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="openScreen('viewExplore')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+        <h2 class="text-base font-extrabold">Confirmed Bookings & 2–3 Month Event Schedule</h2>
+      </div>
+
+      <!-- Feed Events / Programs Up to 2–3 Months Ahead -->
+      <form onsubmit="addEventScheduleItem(event)" class="soft-card rounded-3xl p-4 space-y-2.5 text-xs">
+        <div class="font-extrabold accent-text"><i class="fa-regular fa-calendar-plus mr-1.5"></i>Feed Event / Program Date (Up to 2–3 Months • 24h & 4h Alerts)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="evProgramTitle" required type="text" placeholder="Event / Program name" class="soft-input rounded-xl px-3 py-2">
+          <input id="evProgramDate" required type="date" onclick="openCal(this)" onfocus="openCal(this)" class="soft-input rounded-xl px-3 py-2 font-bold cursor-pointer">
+          <button type="submit" class="py-2 px-3 rounded-xl soft-btn font-extrabold">Feed Event</button>
+        </div>
+      </form>
+
+      <div id="confirmedBookingsGrid" class="space-y-2.5 text-xs"></div>
+    </section>
+
+    <!-- SCREEN 5: COMPLETE PROFILE (PHONE, WHATSAPP, EMAIL, DISTRICT, TOWN, MANDAL, PROFESSION) + SOUND ADJUST -->
     <section id="screenProfile" class="hidden max-w-3xl w-full mx-auto px-4 pt-3 space-y-4">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
           <button type="button" onclick="openScreen('viewExplore')" class="w-9 h-9 rounded-xl soft-elevated flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
-          <h2 class="text-base font-extrabold">My Profile & Sound Settings</h2>
+          <h2 class="text-base font-extrabold">My Complete Profile & Sound</h2>
         </div>
-        <button type="button" onclick="logoutAccount()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Logout</button>
+        <button type="button" onclick="logoutUser()" class="px-3 py-1.5 rounded-xl bg-red-500/15 text-red-400 text-[11px] font-extrabold">Logout</button>
       </div>
 
       <div class="soft-card rounded-3xl p-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
           <label class="relative cursor-pointer shrink-0">
-            <img id="profImg" src="" class="w-16 h-16 rounded-full object-cover border-2 border-blue-400">
-            <span id="profDot" class="absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
-            <input type="file" accept="image/*" onchange="changeProfPhoto(this)" class="hidden">
+            <img id="profPhoto" src="" class="w-16 h-16 rounded-full object-cover border-2 border-blue-400">
+            <span id="profAvailDot" class="absolute top-0 right-0 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-slate-900"></span>
+            <input type="file" accept="image/*" onchange="changeAvatar(this)" class="hidden">
           </label>
-          <div class="min-w-0 text-xs">
-            <h3 id="profName" class="text-base font-black truncate">User</h3>
-            <p id="profPhone" class="sub-text truncate"></p>
-            <p id="profLoc" class="accent-text font-bold truncate"></p>
+          <div class="min-w-0 text-xs space-y-0.5">
+            <h3 id="profSummaryName" class="text-base font-black truncate">User</h3>
+            <p id="profSummaryRole" class="accent-text font-bold truncate"></p>
+            <p id="profSummaryContact" class="sub-text truncate"></p>
+            <p id="profSummaryPlace" class="sub-text truncate"></p>
           </div>
         </div>
-        <button type="button" onclick="toggleAvail()" id="profAvailToggle" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold shrink-0">🟢 Available</button>
+        <button type="button" onclick="toggleSelfAvail()" id="btnSelfAvail" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-[11px] font-extrabold shrink-0">🟢 Available</button>
       </div>
 
-      <div class="soft-card rounded-3xl p-4 space-y-3 text-xs">
-        <div class="font-extrabold accent-text">Update Current Town / Village & Shop Name</div>
-        <form onsubmit="saveLocationAndShop(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input id="profTownEdit" required type="text" placeholder="Town / Gramam" class="soft-input rounded-xl px-3 py-2">
-          <input id="profShopEdit" type="text" placeholder="Shop name (optional)" class="soft-input rounded-xl px-3 py-2">
-          <button type="submit" class="py-2 rounded-xl soft-btn font-extrabold">Save Profile</button>
-        </form>
-
-        <!-- WhatsApp / Instagram Style Sound Picker & Volume -->
-        <div class="pt-2 border-t border-slate-500/20 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-bold">Notification Sound (WhatsApp / Insta Style)</span>
-            <label class="flex items-center gap-1.5 font-bold">
-              <input id="soundOnCheck" type="checkbox" checked onchange="saveAudioPrefs()" class="w-4 h-4 accent-blue-400">
-              <span>Enable</span>
-            </label>
-          </div>
-          <div class="flex gap-2">
-            <select id="soundToneSelect" onchange="saveAudioPrefs()" class="flex-1 soft-input rounded-xl px-3 py-2 font-bold">
-              <option value="whatsapp">WhatsApp Pop</option>
-              <option value="instagram">Instagram Ping</option>
-              <option value="chime">Soft Chime</option>
-              <option value="bell">Clear Bell</option>
-            </select>
-            <button type="button" onclick="triggerTestNotification()" class="px-3 py-2 rounded-xl soft-btn font-extrabold">Test Alert</button>
+      <form onsubmit="saveCompleteProfile(event)" class="soft-card rounded-3xl p-4 space-y-2.5 text-xs">
+        <div class="font-extrabold accent-text">Edit Every Profile Detail</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Full Name *</label>
+            <input id="edName" required type="text" class="soft-input w-full rounded-xl px-3 py-2">
           </div>
           <div>
-            <label class="block font-bold mb-1">Volume Adjust</label>
-            <input id="soundVolRange" type="range" min="0.1" max="1" step="0.1" value="0.5" onchange="saveAudioPrefs()" class="w-full accent-blue-400">
+            <label class="block font-bold mb-1">Email ID</label>
+            <input id="edEmail" type="email" class="soft-input w-full rounded-xl px-3 py-2">
           </div>
         </div>
-
-        <!-- Color Picker -->
-        <div class="pt-2 border-t border-slate-500/20">
-          <label class="block font-bold mb-1.5">Display Color</label>
-          <div class="grid grid-cols-4 gap-2">
-            <button type="button" onclick="setThemeCol('blue')" class="py-2 rounded-xl bg-blue-400 text-slate-950 font-extrabold">Blue</button>
-            <button type="button" onclick="setThemeCol('emerald')" class="py-2 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">Green</button>
-            <button type="button" onclick="setThemeCol('gold')" class="py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold">Gold</button>
-            <button type="button" onclick="setThemeCol('violet')" class="py-2 rounded-xl bg-purple-400 text-slate-950 font-extrabold">Violet</button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Phone Number *</label>
+            <input id="edPhone" required type="tel" class="soft-input w-full rounded-xl px-3 py-2">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">WhatsApp Number *</label>
+            <input id="edWhatsapp" required type="tel" class="soft-input w-full rounded-xl px-3 py-2">
           </div>
         </div>
-
-        <!-- PIN Reset Auto Logout -->
-        <form onsubmit="resetPinAutoLogout(event)" class="pt-2 border-t border-slate-500/20 space-y-2">
-          <div class="font-bold">PIN Reset (Auto Logout After Change)</div>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="oldPinReset" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Old PIN" class="soft-input rounded-xl px-3 py-2 text-center font-extrabold">
-            <input id="newPinReset" required type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="New PIN" class="soft-input rounded-xl px-3 py-2 text-center font-extrabold">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold mb-1">Profession *</label>
+            <select id="edProfession" class="soft-input w-full rounded-xl px-3 py-2 font-bold">
+              <option value="Photographer">Photographer</option>
+              <option value="Helper">Helper</option>
+              <option value="Lighting Boy">Lighting Boy</option>
+              <option value="Freelancer">Freelancer</option>
+              <option value="Lens Rental Provider">Lens Rental Provider</option>
+              <option value="Lens Seller">Lens Seller</option>
+              <option value="Accessories Shop Owner">Accessories Shop Owner</option>
+            </select>
           </div>
-          <button type="submit" class="w-full py-2 rounded-xl soft-elevated accent-text font-extrabold">Reset PIN & Logout</button>
-        </form>
+          <div>
+            <label class="block font-bold mb-1">Shop Name (If Accessories Shop)</label>
+            <input id="edShop" type="text" class="soft-input w-full rounded-xl px-3 py-2">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-bold mb-1">District *</label>
+            <input id="edDistrict" required type="text" class="soft-input w-full rounded-xl px-2.5 py-2">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Town *</label>
+            <input id="edTown" required type="text" class="soft-input w-full rounded-xl px-2.5 py-2">
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Mandal *</label>
+            <input id="edMandal" required type="text" class="soft-input w-full rounded-xl px-2.5 py-2">
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl soft-btn font-extrabold">Save Profile Details</button>
+      </form>
+
+      <!-- Sound Modification & Volume Balance -->
+      <div class="soft-card rounded-3xl p-4 space-y-2.5 text-xs">
+        <div class="font-extrabold accent-text">Notification Sound & Volume Modification</div>
+        <div class="flex gap-2">
+          <select id="modToneSelect" onchange="updateAudioConfig()" class="flex-1 soft-input rounded-xl px-3 py-2 font-bold">
+            <option value="whatsapp">WhatsApp Alert</option>
+            <option value="instagram">Instagram Ping</option>
+            <option value="chime">Soft Chime</option>
+            <option value="bell">Clear Bell</option>
+          </select>
+          <button type="button" onclick="testSoundOnly()" class="px-3 py-2 rounded-xl soft-btn font-extrabold">Test Sound</button>
+        </div>
+        <div>
+          <label class="block font-bold mb-1">Volume Level (Soft ↔ Loud)</label>
+          <input id="modVolRange" type="range" min="0.1" max="1" step="0.1" value="0.5" onchange="updateAudioConfig()" class="w-full accent-blue-400">
+        </div>
       </div>
     </section>
 
     <!-- BOTTOM NAV -->
     <nav class="fixed bottom-0 inset-x-0 z-40 soft-card border-t px-2 py-2">
       <div class="max-w-3xl mx-auto grid grid-cols-5 gap-1 text-[10px] font-bold">
-        <button type="button" onclick="openScreen('viewExplore')" id="bnExplore" class="py-1 rounded-xl flex flex-col items-center gap-0.5 accent-text">
+        <button type="button" onclick="openScreen('screenExplore')" id="navEx" class="py-1 rounded-xl flex flex-col items-center gap-0.5 accent-text">
           <i class="fa-solid fa-magnifying-glass text-sm"></i><span>Explore</span>
         </button>
-        <button type="button" onclick="openScreen('screenPostCreate')" id="bnPost" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
+        <button type="button" onclick="openScreen('screenPostCreate')" id="navPo" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
           <i class="fa-solid fa-plus-circle text-sm"></i><span>Post</span>
         </button>
-        <button type="button" onclick="openScreen('screenBookings')" id="bnBookings" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
+        <button type="button" onclick="openScreen('screenRequests')" id="navRe" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
+          <i class="fa-solid fa-inbox text-sm"></i><span>Requests</span>
+        </button>
+        <button type="button" onclick="openScreen('screenBookings')" id="navBo" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
           <i class="fa-regular fa-calendar-check text-sm"></i><span>Bookings</span>
         </button>
-        <button type="button" onclick="openScreen('screenRequests')" id="bnRequests" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
-          <i class="fa-solid fa-bell text-sm"></i><span>Requests</span>
-        </button>
-        <button type="button" onclick="openScreen('screenProfile')" id="bnProfile" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
+        <button type="button" onclick="openScreen('screenProfile')" id="navPr" class="py-1 rounded-xl flex flex-col items-center gap-0.5 sub-text">
           <i class="fa-regular fa-user text-sm"></i><span>Profile</span>
         </button>
       </div>
@@ -470,179 +492,92 @@
   </div>
 
   <!-- Toast -->
-  <div id="toastBox" class="fixed bottom-20 right-4 z-50 hidden soft-btn px-4 py-2 rounded-xl shadow-xl text-xs font-extrabold">
+  <div id="toastBanner" class="fixed bottom-20 right-4 z-50 hidden soft-btn px-4 py-2 rounded-xl shadow-xl text-xs font-extrabold">
     <span id="toastTxt">Done</span>
   </div>
 
-  <!-- INDIA GEO + B&H CAMERA/LENS/ACCESSORY MODELS + ≤25KM + SOUND + THEME -->
+  <!-- A-Z 10+ YEARS CAMERA & LENS CATALOG + DIRECTION OPTIONS + SOUND ENGINE -->
   <script>
-    const INDIA_GEO_DATA = {
-      "Andhra Pradesh": {
-        "Guntur": { "Tenali": [16.2428, 80.6425], "Guntur": [16.3067, 80.4365], "Mangalagiri": [16.4307, 80.5512], "Ponnur": [16.0680, 80.5568] },
-        "Krishna": { "Machilipatnam": [16.1875, 81.1389], "Gudivada": [16.4345, 80.9942], "Penamaluru": [16.4620, 80.7280], "Avanigadda": [16.0217, 80.9195] },
-        "NTR": { "Vijayawada": [16.5062, 80.6480], "Nandigama": [16.7700, 80.2850], "Jaggayyapeta": [16.8930, 80.0980] },
-        "Bapatla": { "Bapatla": [15.9044, 80.4678], "Chirala": [15.8238, 80.3522], "Repalle": [16.0210, 80.8480] },
-        "Visakhapatnam": { "Visakhapatnam": [17.6868, 83.2185], "Gajuwaka": [17.7026, 83.2041], "Bheemili": [17.8907, 83.4525] },
-        "East Godavari": { "Rajahmundry": [17.0005, 81.8040], "Kovvur": [17.0150, 81.7270] },
-        "West Godavari": { "Bhimavaram": [16.5449, 81.5212], "Tadepalligudem": [16.8140, 81.5260] },
-        "Tirupati": { "Tirupati": [13.6288, 79.4192], "Srikalahasti": [13.7490, 79.7010] }
-      },
-      "Telangana": {
-        "Hyderabad": { "Hyderabad": [17.3850, 78.4867], "Secunderabad": [17.4399, 78.4983], "Kukatpally": [17.4849, 78.4138] },
-        "Warangal": { "Warangal": [17.9689, 79.5941], "Hanamkonda": [18.0072, 79.5584] },
-        "Karimnagar": { "Karimnagar": [18.4386, 79.1288], "Huzurabad": [18.1980, 79.4030] }
-      },
-      "Karnataka": {
-        "Bengaluru Urban": { "Bengaluru": [12.9716, 77.5946], "Whitefield": [12.9698, 77.7499] },
-        "Mysuru": { "Mysuru": [12.2958, 76.6394] }
-      },
-      "Tamil Nadu": {
-        "Chennai": { "Chennai": [13.0827, 80.2707], "T. Nagar": [13.0418, 80.2341] },
-        "Coimbatore": { "Coimbatore": [11.0168, 76.9558] }
-      },
-      "Maharashtra": {
-        "Mumbai City": { "Mumbai": [19.0760, 72.8777] },
-        "Pune": { "Pune": [18.5204, 73.8567] }
-      },
-      "Kerala": { "Ernakulam": { "Kochi": [9.9312, 76.2673] } },
-      "Delhi": { "New Delhi": { "New Delhi": [28.6139, 77.2090] } }
+    const A_TO_Z_CAMERA_LENS_MODELS = [
+      // Sony (10+ yrs & current)
+      "Sony PXW-Z150 4K XDCAM", "Sony PXW-FS5 / FS5 II", "Sony PXW-FX9", "Sony FX3 Cinema Camera", "Sony FX6 Cinema Camera",
+      "Sony HXR-NX100", "Sony HXR-MC2500", "Sony A7 III", "Sony A7 IV", "Sony A7R V", "Sony A1",
+      "Sony FE 24-70mm f/2.8 GM II", "Sony FE 50mm f/1.2 GM", "Sony FE 70-200mm f/2.8 GM OSS II",
+      // Canon (10+ yrs & current)
+      "Canon EOS 5D Mark III", "Canon EOS 5D Mark IV", "Canon EOS 6D Mark II", "Canon EOS R5", "Canon EOS R6 Mark II",
+      "Canon EOS C100 Mark II", "Canon EOS C200", "Canon EOS C300 Mark II", "Canon EOS C70",
+      "Canon RF 24-70mm f/2.8L IS USM", "Canon RF 28-70mm f/2L USM", "Canon RF 50mm f/1.2L USM", "Canon RF 85mm f/1.2L USM",
+      "Canon EF 24-70mm f/2.8L II USM", "Canon EF 70-200mm f/2.8L IS III USM", "Canon EF 50mm f/1.2L USM",
+      // Arri
+      "ARRI Alexa Mini", "ARRI Alexa Mini LF", "ARRI Alexa LF", "ARRI Amira", "ARRI Alexa 35",
+      // Nikon
+      "Nikon D750", "Nikon D850", "Nikon Z6 II", "Nikon Z7 II", "Nikon Z8", "Nikon Z9",
+      "Nikon NIKKOR Z 24-70mm f/2.8 S", "Nikon AF-S 70-200mm f/2.8E FL ED VR",
+      // Fujifilm
+      "Fujifilm X-T3", "Fujifilm X-T4", "Fujifilm X-T5", "Fujifilm X-H2S", "Fujifilm GFX 100 II",
+      "Fujifilm XF 16-55mm f/2.8 R LM WR", "Fujifilm XF 50-140mm f/2.8 R LM OIS WR",
+      // Lighting & Accessories
+      "Godox AD600 Pro II", "Godox V1 Pro", "Aputure 600d Pro", "DJI RS 4 Pro Gimbal", "Hollyland Lark M2"
+    ];
+
+    const CATEGORY_DIRECTIONS = {
+      "Camera": ["Give on Rent (నేను రెంట్ కి ఇస్తున్నా)", "Take on Rent (నాకు రెంట్ కి కావాలి)"],
+      "Lens": ["Give on Rent (నేను లెన్స్ రెంట్ కి ఇస్తున్నా)", "Take on Rent (నాకు లెన్స్ రెంట్ కి కావాలి)"],
+      "Helper": ["Need a Helper (నాకు హెల్పర్ కావాలి)", "Go as Helper (నేను హెల్పర్ గా వెళ్తాను)"],
+      "Freelancer": ["Need a Freelancer (నాకు ఫ్రీలాన్సర్ కావాలి)", "Go as Freelancer (నేను ఫ్రీలాన్సర్ గా వెళ్తాను)"],
+      "Lighting Boys": ["Need Lighting Boys (నాకు లైటింగ్ బాయ్స్ కావాలి)", "Go as Lighting Boy (నేను లైటింగ్ బాయ్స్ గా వెళ్తాను)"],
+      "Accessories Shop": ["Find Accessories Shop (నాకు షాప్ కావాలి)", "List My Accessories Shop (నా షాప్ లిస్ట్ చేస్తున్నా)"]
     };
 
-    // B&H style model directory for quick search & post selection (Sony PXW-Z150, Canon, RF, EF, Nikon, Fuji, Accessories)
-    const BH_MODEL_CATALOG = {
-      Camera: [
-        "Sony PXW-Z150 4K XDCAM",
-        "Sony FX3 Cinema Camera",
-        "Sony FX6 Full-Frame Cinema",
-        "Sony A7 IV Mirrorless",
-        "Canon EOS R5 Mirrorless",
-        "Canon EOS R6 Mark II",
-        "Canon EOS C70 Cinema",
-        "Nikon Z8 Mirrorless",
-        "Nikon Z6 III Mirrorless",
-        "Fujifilm X-H2S Mirrorless",
-        "Fujifilm GFX 100 II Medium Format"
-      ],
-      Lens: [
-        "Canon RF 24-70mm f/2.8L IS USM",
-        "Canon RF 28-70mm f/2L USM",
-        "Canon RF 50mm f/1.2L USM",
-        "Canon RF 85mm f/1.2L USM",
-        "Canon EF 24-70mm f/2.8L II USM",
-        "Canon EF 70-200mm f/2.8L IS III USM",
-        "Sony FE 24-70mm f/2.8 GM II",
-        "Sony FE 50mm f/1.2 GM",
-        "Nikon NIKKOR Z 24-70mm f/2.8 S",
-        "Fujifilm XF 16-55mm f/2.8 R LM WR"
-      ],
-      "Lights & Accessories": [
-        "Godox AD600 Pro II Strobe",
-        "Aputure 600d Pro COB Light",
-        "DJI RS 4 Pro Gimbal",
-        "Hollyland Lark M2 Wireless Mic",
-        "CFexpress Type B / SD UHS-II Card & Reader",
-        "V-Mount Battery & D-Tap Charger"
-      ],
-      "Shop Accessory": [
-        "Camera Bag / Backpack",
-        "Tripod & Fluid Head",
-        "ND / Polarizer Filter Kit",
-        "LED Video Light & Softbox"
-      ]
+    window.syncDirectionOptions = function() {
+      const cat = document.getElementById('postCategorySelect').value;
+      const sel = document.getElementById('postDirectionSelect');
+      const opts = CATEGORY_DIRECTIONS[cat] || [];
+      sel.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+      if (window.renderPostModelChips) window.renderPostModelChips();
     };
 
-    window.getModelSuggestionsByQuery = function(category, typed) {
-      const q = (typed || '').trim().toLowerCase();
-      const pool = BH_MODEL_CATALOG[category] || [
-        ...BH_MODEL_CATALOG.Camera,
-        ...BH_MODEL_CATALOG.Lens,
-        ...BH_MODEL_CATALOG["Lights & Accessories"]
-      ];
-      if (!q) return pool.slice(0, 6);
-      return pool.filter(m => m.toLowerCase().includes(q));
-    };
-
-    function bindGeo(stId, dtId, twId, cb) {
-      const stEl = document.getElementById(stId);
-      stEl.innerHTML = Object.keys(INDIA_GEO_DATA).map(s => `<option value="${s}">${s}</option>`).join('');
-      const upDt = () => {
-        const dMap = INDIA_GEO_DATA[stEl.value] || {};
-        const dtEl = document.getElementById(dtId);
-        dtEl.innerHTML = Object.keys(dMap).map(d => `<option value="${d}">${d}</option>`).join('');
-        upTw();
-      };
-      const upTw = () => {
-        const dMap = INDIA_GEO_DATA[stEl.value] || {};
-        const towns = Object.keys(dMap[document.getElementById(dtId).value] || {});
-        document.getElementById(twId).innerHTML = towns.map(t => `<option value="${t}">${t}</option>`).join('');
-        if (cb) cb();
-      };
-      upDt();
-      return { upDt, upTw };
-    }
-
-    const gReg = bindGeo('regState', 'regDistrict', 'regTown', null);
-    window.cascadeRegDistricts = gReg.upDt;
-    window.cascadeRegTowns = gReg.upTw;
-
-    const gEx = bindGeo('exState', 'exDistrict', 'exTown', () => { if (window.renderRealFeed) window.renderRealFeed(); });
-    window.cascadeExDistricts = gEx.upDt;
-    window.cascadeExTowns = gEx.upTw;
-
-    const gPost = bindGeo('postStateSel', 'postDistrictSel', 'postTownSel', null);
-    window.cascadePostDistricts = gPost.upDt;
-    window.cascadePostTowns = gPost.upTw;
-
-    window.getCoordsForLocation = function(st, dt, tw) {
-      const sObj = INDIA_GEO_DATA[st] || INDIA_GEO_DATA["Andhra Pradesh"];
-      const dObj = sObj[dt] || Object.values(sObj)[0] || {};
-      return dObj[tw] || Object.values(dObj)[0] || [16.2428, 80.6425];
-    };
-
-    window.calcKmDistance = function(lat1, lon1, lat2, lon2) {
-      const rad = (x) => (x * Math.PI) / 180;
-      const R = 6371;
-      const dLat = rad(lat2 - lat1);
-      const dLon = rad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return +(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(1);
+    window.findMatchingModels = function(queryStr) {
+      const q = (queryStr || '').trim().toLowerCase();
+      if (!q) return A_TO_Z_CAMERA_LENS_MODELS.slice(0, 8);
+      return A_TO_Z_CAMERA_LENS_MODELS.filter(m => m.toLowerCase().includes(q));
     };
 
     window.openCal = function(el) {
       try { if (typeof el.showPicker === 'function') el.showPicker(); } catch (e) {}
     };
 
-    function updateClock() {
+    function tickClock() {
       const now = new Date();
       document.getElementById('liveDateStr').textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
       document.getElementById('liveTimeStr').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
     }
-    updateClock();
-    setInterval(updateClock, 1000);
+    tickClock();
+    setInterval(tickClock, 1000);
 
-    let dnMode = localStorage.getItem('ch_real_dn') || 'auto';
-    let themeCol = localStorage.getItem('ch_real_col') || 'blue';
-    const colOrder = ['blue', 'emerald', 'gold', 'violet'];
-    const colLabels = { blue: 'Blue', emerald: 'Green', gold: 'Gold', violet: 'Violet' };
+    let dnPref = localStorage.getItem('ch_p_dn') || 'auto';
+    let colPref = localStorage.getItem('ch_p_col') || 'blue';
+    const colList = ['blue', 'emerald', 'gold', 'violet'];
+    const colNames = { blue: 'Blue', emerald: 'Green', gold: 'Gold', violet: 'Violet' };
 
-    function applyAppearance() {
+    function applyTheme() {
       const hr = new Date().getHours();
-      const day = dnMode === 'day' || (dnMode === 'auto' && hr >= 6 && hr < 18);
+      const day = dnPref === 'day' || (dnPref === 'auto' && hr >= 6 && hr < 18);
       document.body.classList.toggle('soft-day', day);
-      document.getElementById('dnLabel').textContent = dnMode === 'auto' ? (day ? 'Auto Day' : 'Auto Night') : (day ? 'Day' : 'Night');
+      document.getElementById('dnLabel').textContent = dnPref === 'auto' ? (day ? 'Auto Day' : 'Auto Night') : (day ? 'Day' : 'Night');
       document.getElementById('dnIcon').className = day ? 'fa-solid fa-sun accent-text' : 'fa-solid fa-moon accent-text';
       document.getElementById('metaThemeColor').content = day ? '#f4f7fc' : '#0e1320';
 
-      colOrder.forEach(c => document.body.classList.remove('pal-' + c));
-      if (themeCol !== 'blue') document.body.classList.add('pal-' + themeCol);
-      document.getElementById('themeLabel').textContent = colLabels[themeCol] || 'Blue';
+      colList.forEach(c => document.body.classList.remove('pal-' + c));
+      if (colPref !== 'blue') document.body.classList.add('pal-' + colPref);
+      document.getElementById('themeLabel').textContent = colNames[colPref] || 'Blue';
     }
-    window.toggleDayNight = () => { dnMode = dnMode === 'auto' ? 'day' : (dnMode === 'day' ? 'night' : 'auto'); localStorage.setItem('ch_real_dn', dnMode); applyAppearance(); };
-    window.setThemeCol = (c) => { themeCol = c; localStorage.setItem('ch_real_col', c); applyAppearance(); };
-    window.cycleTheme = () => window.setThemeCol(colOrder[(colOrder.indexOf(themeCol) + 1) % colOrder.length]);
-    applyAppearance();
+    window.toggleDayNight = () => { dnPref = dnPref === 'auto' ? 'day' : (dnPref === 'day' ? 'night' : 'auto'); localStorage.setItem('ch_p_dn', dnPref); applyTheme(); };
+    window.setThemeCol = (c) => { colPref = c; localStorage.setItem('ch_p_col', c); applyTheme(); };
+    window.cycleTheme = () => window.setThemeCol(colList[(colList.indexOf(colPref) + 1) % colList.length]);
+    applyTheme();
 
-    window.playToneByStyle = function(style = 'whatsapp', vol = 0.5) {
+    window.playCustomSound = function(tone = 'whatsapp', vol = 0.5) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         const ctx = new AudioCtx();
@@ -651,8 +586,8 @@
         osc.connect(gain);
         gain.connect(ctx.destination);
         const freqs = { whatsapp: 784, instagram: 987, chime: 659, bell: 880 };
-        osc.type = style === 'instagram' ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(freqs[style] || 784, ctx.currentTime);
+        osc.type = tone === 'instagram' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freqs[tone] || 784, ctx.currentTime);
         gain.gain.setValueAtTime(Math.min(1, Math.max(0.05, Number(vol) || 0.5)) * 0.25, ctx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
         osc.start();
@@ -661,7 +596,7 @@
     };
   </script>
 
-  <!-- REAL USER POSTS, REQUESTS & BOOKINGS ONLY (ZERO FAKE DATA) -->
+  <!-- REAL USER DATA ONLY + CONFIRMED BOOKINGS + 2-3 MONTH EVENTS + MUTUAL X<->Y REQUESTS -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
@@ -681,54 +616,51 @@
     const db = getDatabase(app);
 
     const ONE_DAY_MS = 24 * 60 * 60 * 1000;
-    const RADIUS_LIMIT_KM = 25;
 
-    let currentUser = JSON.parse(localStorage.getItem('ch_real_user')) || null;
+    let currentUser = JSON.parse(localStorage.getItem('ch_real_v11_user')) || null;
     let dbUsers = [];
-    let realPosts = [];
-    let realRequests = [];
-    let realBookings = JSON.parse(localStorage.getItem('ch_real_bookings') || '[]');
+    let postsArr = [];
+    let requestsArr = [];
+    let confirmedBookings = JSON.parse(localStorage.getItem('ch_real_v11_bookings') || '[]');
 
-    let audioStyle = localStorage.getItem('ch_real_audio_style') || 'whatsapp';
-    let audioEnabled = localStorage.getItem('ch_real_audio_on') !== 'false';
-    let audioVol = Number(localStorage.getItem('ch_real_audio_vol') || '0.5');
+    let audioTone = localStorage.getItem('ch_real_v11_tone') || 'whatsapp';
+    let audioLevel = Number(localStorage.getItem('ch_real_v11_vol') || '0.5');
 
     function cleanDigits(p) { return (p || '').replace(/[^0-9]/g, ''); }
-    function getLocks() { return JSON.parse(localStorage.getItem('ch_real_locks') || '{}'); }
-    function saveLocks(m) { localStorage.setItem('ch_real_locks', JSON.stringify(m)); }
+    function getPinLocks() { return JSON.parse(localStorage.getItem('ch_real_v11_locks') || '{}'); }
+    function savePinLocks(m) { localStorage.setItem('ch_real_v11_locks', JSON.stringify(m)); }
 
-    function showAlertToast(msg) {
-      if (audioEnabled) window.playToneByStyle(audioStyle, audioVol);
-      const b = document.getElementById('toastBox');
+    function showToast(msg) {
+      window.playCustomSound(audioTone, audioLevel);
+      const b = document.getElementById('toastBanner');
       document.getElementById('toastTxt').textContent = msg;
       b.classList.remove('hidden');
-      setTimeout(() => b.classList.add('hidden'), 2300);
+      setTimeout(() => b.classList.add('hidden'), 2200);
     }
 
-    // Test Notification button (does NOT create any fake request or fake user)
-    window.triggerTestNotification = function() {
-      showAlertToast('Test Notification: Sound & alert active');
+    // Test Sound button only tests sound (does not create fake requests or fake users)
+    window.testSoundOnly = function() {
+      showToast(`Sound Test (${audioTone})`);
     };
 
-    // Auto-delete completed bookings once event date has passed
-    function cleanExpiredBookings() {
+    function purgePastBookings() {
       const todayIso = new Date().toISOString().split('T')[0];
-      const before = realBookings.length;
-      realBookings = realBookings.filter(b => !b.eventDate || b.eventDate >= todayIso);
-      if (realBookings.length !== before) {
-        localStorage.setItem('ch_real_bookings', JSON.stringify(realBookings));
+      const beforeLen = confirmedBookings.length;
+      confirmedBookings = confirmedBookings.filter(b => !b.eventDate || b.eventDate >= todayIso);
+      if (confirmedBookings.length !== beforeLen) {
+        localStorage.setItem('ch_real_v11_bookings', JSON.stringify(confirmedBookings));
       }
     }
 
-    function renderReminders() {
-      cleanExpiredBookings();
+    function render24hAnd4hReminders() {
+      purgePastBookings();
       const now = Date.now();
       const notes = [];
-      realBookings.forEach(b => {
+      confirmedBookings.forEach(b => {
         if (!b.eventDate) return;
-        const hrsLeft = (new Date(b.eventDate + 'T09:00:00').getTime() - now) / 3600000;
-        if (hrsLeft > 0 && hrsLeft <= 4) notes.push(`⏰ 4 Hours Before Event: <strong>${b.title}</strong> (${b.eventDate})`);
-        else if (hrsLeft > 4 && hrsLeft <= 24) notes.push(`🔔 24 Hours Before Event: <strong>${b.title}</strong> (${b.eventDate})`);
+        const hrs = (new Date(b.eventDate + 'T09:00:00').getTime() - now) / 3600000;
+        if (hrs > 0 && hrs <= 4) notes.push(`⏰ 4 Hours Before Event: <strong>${b.title}</strong> (${b.eventDate})`);
+        else if (hrs > 4 && hrs <= 24) notes.push(`🔔 24 Hours Before Event: <strong>${b.title}</strong> (${b.eventDate})`);
       });
       document.getElementById('reminderBar').innerHTML = notes.map(n =>
         `<div class="soft-elevated rounded-2xl px-3.5 py-2 text-[11px] font-bold">${n}</div>`
@@ -740,29 +672,29 @@
       dbUsers = val ? Object.values(val).reverse() : [];
       if (currentUser && val && val[currentUser.id]) {
         currentUser = val[currentUser.id];
-        localStorage.setItem('ch_real_user', JSON.stringify(currentUser));
-        syncHeaderUser();
+        localStorage.setItem('ch_real_v11_user', JSON.stringify(currentUser));
+        syncTopHeader();
       }
       if (!document.getElementById('screenExplore').classList.contains('hidden')) renderRealFeed();
     });
 
     onValue(ref(db, 'posts'), (snap) => {
       const val = snap.val();
-      realPosts = val ? Object.values(val).reverse() : [];
+      postsArr = val ? Object.values(val).reverse() : [];
       if (!document.getElementById('screenExplore').classList.contains('hidden')) renderRealFeed();
     });
 
     onValue(ref(db, 'requests'), (snap) => {
       const val = snap.val();
-      realRequests = val ? Object.values(val).reverse() : [];
-      updateReqBadge();
+      requestsArr = val ? Object.values(val).reverse() : [];
+      syncRequestCount();
       if (!document.getElementById('screenRequests').classList.contains('hidden')) renderRequestsView();
     });
 
-    function updateReqBadge() {
+    function syncRequestCount() {
       if (!currentUser) return;
       const myPh = cleanDigits(currentUser.phone);
-      const mine = realRequests.filter(r => cleanDigits(r.senderPhone) === myPh || cleanDigits(r.receiverPhone) === myPh);
+      const mine = requestsArr.filter(r => cleanDigits(r.fromPhone) === myPh || cleanDigits(r.toPhone) === myPh);
       document.getElementById('hdrReqBadge').textContent = mine.length;
     }
 
@@ -789,7 +721,7 @@
       const errBox = document.getElementById('loginErrBox');
       const now = Date.now();
 
-      const locks = getLocks();
+      const locks = getPinLocks();
       const rec = locks[ph] || { wrong: 0, until: 0 };
       if (rec.until && now < rec.until) {
         errBox.textContent = 'Account blocked for 1 day due to 4 wrong PIN attempts.';
@@ -816,11 +748,11 @@
           rec.until = now + ONE_DAY_MS;
           rec.wrong = 0;
           locks[ph] = rec;
-          saveLocks(locks);
+          savePinLocks(locks);
           errBox.textContent = 'Wrong PIN! 4 wrong attempts — Account blocked for 1 day.';
         } else {
           locks[ph] = rec;
-          saveLocks(locks);
+          savePinLocks(locks);
           errBox.textContent = `Wrong PIN! Attempt ${rec.wrong} of 4.`;
         }
         errBox.classList.remove('hidden');
@@ -828,11 +760,11 @@
       }
 
       delete locks[ph];
-      saveLocks(locks);
+      savePinLocks(locks);
       errBox.classList.add('hidden');
       currentUser = found;
-      localStorage.setItem('ch_real_user', JSON.stringify(found));
-      enterMainApp();
+      localStorage.setItem('ch_real_v11_user', JSON.stringify(found));
+      enterMainWorkspace();
     };
 
     window.registerAccount = async function(e) {
@@ -843,11 +775,7 @@
       if (!/^[0-9]{4}$/.test(pin)) { alert('4-digit PIN required.'); return; }
 
       const dup = dbUsers.find(u => cleanDigits(u.phone) === ph);
-      if (dup) {
-        alert('Mobile already registered. Please Login.');
-        switchAuth('login');
-        return;
-      }
+      if (dup) { alert('Mobile already registered. Please Login.'); switchAuth('login'); return; }
 
       const nm = document.getElementById('regName').value.trim();
       const uid = 'u_' + Date.now();
@@ -856,24 +784,24 @@
         name: nm,
         phone: ph,
         whatsapp: wa,
+        email: document.getElementById('regEmail').value.trim(),
+        profession: document.getElementById('regProfession').value,
+        district: document.getElementById('regDistrict').value.trim(),
+        town: document.getElementById('regTown').value.trim(),
+        mandal: document.getElementById('regMandal').value.trim(),
         pin,
-        role: document.getElementById('regRole').value,
-        shopName: document.getElementById('regShop').value.trim(),
-        state: document.getElementById('regState').value,
-        district: document.getElementById('regDistrict').value,
-        town: document.getElementById('regTown').value,
         available: true,
         photoUrl: `https://ui-avatars.com/api/?name=${encodeURIComponent(nm)}&background=60a5fa&color=090d16&bold=true`
       };
 
       currentUser = userObj;
-      localStorage.setItem('ch_real_user', JSON.stringify(userObj));
+      localStorage.setItem('ch_real_v11_user', JSON.stringify(userObj));
       await set(ref(db, 'users/' + uid), userObj);
-      enterMainApp();
-      showAlertToast(`Welcome ${nm}!`);
+      enterMainWorkspace();
+      showToast(`Registered ${nm}`);
     };
 
-    function enterMainApp() {
+    function enterMainWorkspace() {
       if (!currentUser) {
         document.getElementById('authGate').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('hidden');
@@ -881,171 +809,139 @@
       }
       document.getElementById('authGate').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
-      document.getElementById('soundToneSelect').value = audioStyle;
-      document.getElementById('soundOnCheck').checked = audioEnabled;
-      document.getElementById('soundVolRange').value = String(audioVol);
-      syncHeaderUser();
-      updateReqBadge();
-      renderReminders();
+      document.getElementById('modToneSelect').value = audioTone;
+      document.getElementById('modVolRange').value = String(audioLevel);
+      syncTopHeader();
+      syncRequestCount();
+      render24hAnd4hReminders();
       openScreen('screenExplore');
     }
 
-    window.logoutAccount = function() {
+    window.logoutUser = function() {
       currentUser = null;
-      localStorage.removeItem('ch_real_user');
+      localStorage.removeItem('ch_real_v11_user');
       document.getElementById('loginPin').value = '';
-      enterMainApp();
+      enterMainWorkspace();
     };
 
-    function syncHeaderUser() {
+    function syncTopHeader() {
       if (!currentUser) return;
       document.getElementById('hdrAvatar').src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=60a5fa&color=090d16&bold=true';
       document.getElementById('hdrName').textContent = currentUser.name;
-      document.getElementById('hdrLoc').textContent = `${currentUser.town}, ${currentUser.district}`;
+      document.getElementById('hdrProfession').textContent = `${currentUser.profession || ''} • ${currentUser.town || ''}`;
       const av = currentUser.available !== false;
       document.getElementById('hdrAvail').textContent = av ? '🟢 Available' : '🔴 Not Available';
       document.getElementById('hdrAvail').className = av ? 'text-emerald-400' : 'text-red-400';
     }
 
-    const SCREENS = ['screenExplore', 'screenPostCreate', 'screenBookings', 'screenRequests', 'screenProfile'];
+    const SCREENS = ['screenExplore', 'screenPostCreate', 'screenRequests', 'screenBookings', 'screenProfile'];
     window.openScreen = function(id) {
-      renderReminders();
+      render24hAnd4hReminders();
       SCREENS.forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
-      const map = { screenExplore: 'bnExplore', screenPostCreate: 'bnPost', screenBookings: 'bnBookings', screenRequests: 'bnRequests', screenProfile: 'bnProfile' };
-      Object.entries(map).forEach(([scr, bId]) => {
+      const navMap = { screenExplore: 'navEx', screenPostCreate: 'navPo', screenRequests: 'navRe', screenBookings: 'navBo', screenProfile: 'navPr' };
+      Object.entries(navMap).forEach(([scr, bId]) => {
         const b = document.getElementById(bId);
         b.classList.toggle('accent-text', scr === id);
         b.classList.toggle('sub-text', scr !== id);
       });
 
       if (id === 'screenExplore') renderRealFeed();
-      if (id === 'screenPostCreate') initPostForm();
-      if (id === 'screenBookings') renderBookingsView();
+      if (id === 'screenPostCreate') setupCreatePostForm();
       if (id === 'screenRequests') renderRequestsView();
-      if (id === 'screenProfile') renderProfileView();
+      if (id === 'screenBookings') renderConfirmedBookingsView();
+      if (id === 'screenProfile') renderProfileForm();
     };
 
-    // B&H STYLE SEARCH SUGGESTIONS + REAL USER POSTS WITHIN ≤ 25 KM
-    window.handleBhSearchInput = function() {
-      const typed = document.getElementById('bhSearchInput').value.trim();
-      const sugBox = document.getElementById('bhLiveSuggestions');
+    // A-Z SEARCH & REAL POSTS FEED
+    window.renderSearchSuggestionsAndFeed = function() {
+      const typed = document.getElementById('azSearchInput').value.trim();
+      const box = document.getElementById('azModelSuggestions');
       if (!typed) {
-        sugBox.classList.add('hidden');
+        box.innerHTML = '';
         renderRealFeed();
         return;
       }
-      const matches = window.getModelSuggestionsByQuery(null, typed).slice(0, 5);
-      if (matches.length) {
-        sugBox.classList.remove('hidden');
-        sugBox.innerHTML = matches.map(m =>
-          `<button type="button" onclick="pickSearchSuggestion('${m.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full soft-elevated text-[11px] font-bold accent-text">${m}</button>`
-        ).join('');
-      } else {
-        sugBox.classList.add('hidden');
-      }
+      const matches = window.findMatchingModels(typed).slice(0, 6);
+      box.innerHTML = matches.map(m =>
+        `<button type="button" onclick="applySearchChip('${m.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full soft-elevated text-[11px] font-bold accent-text">${m}</button>`
+      ).join('');
       renderRealFeed();
     };
 
-    window.pickSearchSuggestion = function(txt) {
-      document.getElementById('bhSearchInput').value = txt;
+    window.applySearchChip = function(m) {
+      document.getElementById('azSearchInput').value = m;
       renderRealFeed();
     };
 
     window.renderRealFeed = function() {
-      const q = (document.getElementById('bhSearchInput').value || '').trim().toLowerCase();
-      const stVal = document.getElementById('exState').value;
-      const dtVal = document.getElementById('exDate').value;
-      const customPlace = (document.getElementById('exCustomPlace').value || '').trim().toLowerCase();
-      const typeFilt = document.getElementById('exTypeFilter').value;
+      const q = (document.getElementById('azSearchInput').value || '').trim().toLowerCase();
+      const distF = (document.getElementById('searchDistrict').value || '').trim().toLowerCase();
+      const townF = (document.getElementById('searchTown').value || '').trim().toLowerCase();
+      const dateF = document.getElementById('searchDate').value;
+      const catF = document.getElementById('searchCatFilter').value;
 
-      const [cLat, cLng] = window.getCoordsForLocation(stVal, document.getElementById('exDistrict').value, document.getElementById('exTown').value);
+      const filtered = postsArr.filter(p => {
+        if (catF !== 'ALL' && p.category !== catF) return false;
+        if (dateF && p.eventDate && p.eventDate !== dateF) return false;
+        if (distF && !(p.district || '').toLowerCase().includes(distF)) return false;
+        if (townF && !`${p.town || ''} ${p.mandal || ''}`.toLowerCase().includes(townF)) return false;
+        if (q) {
+          const hay = `${p.modelName} ${p.brand} ${p.direction} ${p.category} ${p.authorName} ${p.shopName || ''} ${p.town} ${p.district} ${p.mandal}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
 
-      // Only real published posts by registered users
-      const filtered = realPosts
-        .map(p => {
-          const dist = window.calcKmDistance(cLat, cLng, p.lat || cLat, p.lng || cLng);
-          return { ...p, distKm: dist };
-        })
-        .filter(p => {
-          if (p.distKm > RADIUS_LIMIT_KM) return false;
-          if (typeFilt !== 'ALL' && p.category !== typeFilt) return false;
-          if (dtVal && p.eventDate && p.eventDate !== dtVal) return false;
-          if (customPlace) {
-            const locMatch = (p.town || '').toLowerCase().includes(customPlace) || (p.district || '').toLowerCase().includes(customPlace);
-            if (!locMatch && !q) return false;
-          }
-          if (q) {
-            const hay = `${p.modelName} ${p.category} ${p.authorName} ${p.shopName || ''} ${p.town} ${p.district} ${p.state}`.toLowerCase();
-            return hay.includes(q);
-          }
-          return true;
-        });
-
-      document.getElementById('realFeedCount').textContent = filtered.length;
-      document.getElementById('realFeedGrid').innerHTML = filtered.length
+      document.getElementById('exploreCount').textContent = filtered.length;
+      document.getElementById('exploreFeedGrid').innerHTML = filtered.length
         ? filtered.map(p => `
-            <div class="soft-card rounded-3xl p-4 space-y-2 text-xs active-item-border">
+            <div class="soft-card rounded-3xl p-4 space-y-2 text-xs confirmed-glow">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-extrabold text-sm">${p.modelName}</span>
                 <span class="px-2 py-0.5 rounded-full soft-elevated accent-text text-[10px] font-extrabold">${p.category}</span>
               </div>
-              ${p.shopName ? `<p class="font-bold text-emerald-400"><i class="fa-solid fa-store mr-1"></i>Shop: ${p.shopName}</p>` : ''}
+              <p class="font-extrabold text-emerald-400">${p.direction || ''}</p>
+              ${p.shopName ? `<p class="font-bold">Shop: ${p.shopName}</p>` : ''}
               <p class="sub-text"><strong>By:</strong> ${p.authorName} • <strong>Date:</strong> ${p.eventDate || '-'}</p>
-              <p class="sub-text"><strong>Area:</strong> ${p.town}, ${p.district}, ${p.state} (${p.distKm} km)</p>
+              <p class="sub-text"><strong>Location:</strong> ${p.town || '-'}, ${p.mandal || '-'}, ${p.district || '-'}</p>
               ${p.rate ? `<p class="font-extrabold accent-text">${p.rate}</p>` : ''}
-              <div class="grid grid-cols-2 gap-2 pt-1.5">
-                <button type="button" onclick="bookRealPost('${p.id}')" class="py-2 rounded-xl soft-elevated font-extrabold">Book / Select</button>
-                <button type="button" onclick="sendRealRequest('${p.id}')" class="py-2 rounded-xl soft-btn font-extrabold">Send Request</button>
-              </div>
+              <button type="button" onclick="sendPostRequest('${p.id}')" class="w-full py-2 rounded-xl soft-btn font-extrabold mt-1">
+                Send Request
+              </button>
             </div>
           `).join('')
-        : `<div class="col-span-full soft-card rounded-2xl p-6 text-center text-xs sub-text">No real posts matching yet. Tap "+ Create My Post" to publish your camera, lens, helper/freelancer availability, or shop item.</div>`;
+        : `<div class="col-span-full soft-card rounded-2xl p-6 text-center text-xs sub-text">No real posts yet. Tap "+ Create Post" to publish your Camera, Lens, Helper/Freelancer/Lighting post or Shop.</div>`;
     };
 
-    // CREATE POST WITH B&H MODEL PICKER
-    function initPostForm() {
-      if (!document.getElementById('postDateInput').value) {
-        document.getElementById('postDateInput').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+    function setupCreatePostForm() {
+      window.syncDirectionOptions();
+      if (!document.getElementById('postDate').value) {
+        document.getElementById('postDate').value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
       }
-      if (currentUser && currentUser.shopName) {
-        document.getElementById('postShopInput').value = currentUser.shopName;
+      if (currentUser) {
+        document.getElementById('postDistrict').value = currentUser.district || '';
+        document.getElementById('postTown').value = currentUser.town || '';
+        document.getElementById('postMandal').value = currentUser.mandal || '';
+        if (currentUser.shopName) document.getElementById('postShopName').value = currentUser.shopName;
       }
-      window.renderModelPickerSuggestions();
+      window.renderPostModelChips();
     }
 
-    window.onPostCatChange = function() {
-      document.getElementById('postModelInput').value = '';
-      window.renderModelPickerSuggestions();
-    };
-
-    window.renderModelPickerSuggestions = function() {
-      const cat = document.getElementById('postCatSel').value;
-      const typed = document.getElementById('postModelInput').value;
-      const items = window.getModelSuggestionsByQuery(cat, typed);
-      document.getElementById('postModelSuggestions').innerHTML = items.map(m =>
-        `<button type="button" onclick="selectModelForPost('${m.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full soft-elevated text-[11px] font-bold accent-text">${m}</button>`
+    window.renderPostModelChips = function() {
+      const typed = `${document.getElementById('postBrandInput').value} ${document.getElementById('postModelInput').value}`.trim();
+      const list = window.findMatchingModels(typed).slice(0, 8);
+      document.getElementById('postModelChips').innerHTML = list.map(m =>
+        `<button type="button" onclick="selectPostModel('${m.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-full soft-elevated text-[11px] font-bold accent-text">${m}</button>`
       ).join('');
     };
 
-    window.selectModelForPost = function(modelName) {
-      document.getElementById('postModelInput').value = modelName;
+    window.selectPostModel = function(modelStr) {
+      document.getElementById('postModelInput').value = modelStr;
     };
 
-    window.publishUserPost = async function(e) {
+    window.publishPostWithDirection = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
-
-      const cat = document.getElementById('postCatSel').value;
-      const modelName = document.getElementById('postModelInput').value.trim();
-      const evDate = document.getElementById('postDateInput').value;
-      const rate = document.getElementById('postRateInput').value.trim();
-      const shopName = document.getElementById('postShopInput').value.trim();
-      const state = document.getElementById('postStateSel').value;
-      const district = document.getElementById('postDistrictSel').value;
-      const townSel = document.getElementById('postTownSel').value;
-      const customTown = document.getElementById('postCustomTown').value.trim();
-      const finalTown = customTown || townSel;
-      const [lat, lng] = window.getCoordsForLocation(state, district, townSel);
 
       const pid = 'p_' + Date.now();
       const postObj = {
@@ -1054,174 +950,236 @@
         authorName: currentUser.name,
         authorPhone: currentUser.phone,
         authorWhatsapp: currentUser.whatsapp || currentUser.phone,
-        category: cat,
-        modelName,
-        eventDate: evDate,
-        rate,
-        shopName,
-        state,
-        district,
-        town: finalTown,
-        lat,
-        lng
+        category: document.getElementById('postCategorySelect').value,
+        direction: document.getElementById('postDirectionSelect').value,
+        brand: document.getElementById('postBrandInput').value.trim(),
+        modelName: document.getElementById('postModelInput').value.trim(),
+        eventDate: document.getElementById('postDate').value,
+        rate: document.getElementById('postRate').value.trim(),
+        shopName: document.getElementById('postShopName').value.trim(),
+        district: document.getElementById('postDistrict').value.trim(),
+        town: document.getElementById('postTown').value.trim(),
+        mandal: document.getElementById('postMandal').value.trim()
       };
 
       await set(ref(db, 'posts/' + pid), postObj);
-      showAlertToast('Your post is live!');
+      showToast('Post Published!');
       openScreen('screenExplore');
     };
 
-    window.bookRealPost = function(postId) {
-      const p = realPosts.find(x => x.id === postId);
-      if (!p) return;
-      realBookings.unshift({
-        id: 'bk_' + Date.now(),
-        title: `${p.modelName} (${p.category})`,
-        eventDate: p.eventDate || new Date(Date.now() + 86400000).toISOString().split('T')[0],
-        rate: p.rate || 'Booked'
-      });
-      localStorage.setItem('ch_real_bookings', JSON.stringify(realBookings));
-      renderReminders();
-      showAlertToast('Booking Added!');
-      openScreen('screenBookings');
-    };
-
-    window.sendRealRequest = async function(postId) {
-      const p = realPosts.find(x => x.id === postId);
+    // REQUESTS (PENDING / ACCEPT / REJECT) — ONLY CONFIRMED MOVES TO BOOKINGS
+    window.sendPostRequest = async function(postId) {
+      const p = postsArr.find(x => x.id === postId);
       if (!p || !currentUser) return;
+
       const rid = 'rq_' + Date.now();
       const reqObj = {
         id: rid,
-        senderName: currentUser.name,
-        senderPhone: currentUser.phone,
-        senderWhatsapp: currentUser.whatsapp || currentUser.phone,
-        senderAddress: `${currentUser.town}, ${currentUser.district}, ${currentUser.state}`,
-        receiverName: p.authorName,
-        receiverPhone: p.authorPhone,
-        receiverWhatsapp: p.authorWhatsapp,
-        receiverAddress: `${p.town}, ${p.district}, ${p.state}`,
-        itemTitle: `${p.modelName} (${p.category})`,
+        fromName: currentUser.name,
+        fromPhone: currentUser.phone,
+        toName: p.authorName,
+        toPhone: p.authorPhone,
+        title: `${p.modelName} (${p.direction})`,
         eventDate: p.eventDate || '',
+        location: `${p.town}, ${p.mandal}, ${p.district}`,
         status: 'Pending'
       };
-      await set(ref(db, 'requests/' + rid), reqObj);
-      showAlertToast('Real Request Sent!');
-      openScreen('screenRequests');
-    };
 
-    window.renderBookingsView = function() {
-      cleanExpiredBookings();
-      const q = (document.getElementById('bkSearchInput').value || '').trim().toLowerCase();
-      const list = realBookings.filter(b => !q || (b.title || '').toLowerCase().includes(q) || (b.eventDate || '').toLowerCase().includes(q));
-      document.getElementById('myBookingsList').innerHTML = list.length
-        ? list.map(b => `
-            <div class="soft-card rounded-2xl p-3.5 flex items-center justify-between active-item-border">
-              <div>
-                <div class="font-extrabold text-sm">${b.title}</div>
-                <div class="accent-text font-bold">Date: ${b.eventDate} • ${b.rate}</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full soft-btn text-[10px] font-extrabold">Active</span>
-            </div>
-          `).join('')
-        : `<div class="soft-card rounded-2xl p-6 text-center sub-text">No active bookings. Completed bookings auto-delete.</div>`;
+      await set(ref(db, 'requests/' + rid), reqObj);
+      showToast(`Request sent to ${p.authorName}`);
+      openScreen('screenRequests');
     };
 
     window.renderRequestsView = function() {
       if (!currentUser) return;
       const myPh = cleanDigits(currentUser.phone);
-      const mine = realRequests.filter(r => cleanDigits(r.senderPhone) === myPh || cleanDigits(r.receiverPhone) === myPh);
-      document.getElementById('myRequestsList').innerHTML = mine.length
-        ? mine.map(r => {
-            const canAccept = cleanDigits(r.receiverPhone) === myPh && r.status === 'Pending';
+      const list = requestsArr.filter(r => cleanDigits(r.fromPhone) === myPh || cleanDigits(r.toPhone) === myPh);
+
+      document.getElementById('requestsCardsGrid').innerHTML = list.length
+        ? list.map(r => {
+            const isReceiver = cleanDigits(r.toPhone) === myPh && r.status === 'Pending';
+            const canConfirmToBooking = r.status === 'Accepted';
             return `
-              <div class="soft-card rounded-2xl p-3.5 space-y-1.5">
-                <div class="flex justify-between"><span class="font-extrabold text-sm">${r.itemTitle}</span><span class="accent-text font-bold">${r.status}</span></div>
-                <p class="sub-text"><strong>Sender:</strong> ${r.senderName} (${r.senderPhone}) • ${r.senderAddress}</p>
-                <p class="sub-text"><strong>Receiver:</strong> ${r.receiverName} (${r.receiverPhone}) • ${r.receiverAddress}</p>
-                <p class="sub-text"><strong>Date:</strong> ${r.eventDate || '-'}</p>
-                ${canAccept ? `<button type="button" onclick="acceptRealReq('${r.id}')" class="mt-1 px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">Accept</button>` : ''}
+              <div class="soft-card rounded-3xl p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-sm">${r.title}</span>
+                  <span class="px-2.5 py-0.5 rounded-full soft-elevated accent-text text-[10px] font-extrabold">${r.status}</span>
+                </div>
+                <p class="sub-text"><strong>From:</strong> ${r.fromName} (${r.fromPhone}) → <strong>To:</strong> ${r.toName} (${r.toPhone})</p>
+                <p class="sub-text"><strong>Date & Place:</strong> ${r.eventDate || '-'} • ${r.location}</p>
+                <div class="flex flex-wrap gap-2 pt-1">
+                  ${isReceiver ? `<button type="button" onclick="setRequestDecision('${r.id}', 'Accepted')" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-extrabold">Accept</button>` : ''}
+                  ${isReceiver ? `<button type="button" onclick="setRequestDecision('${r.id}', 'Rejected')" class="px-3.5 py-1.5 rounded-xl bg-red-500 text-white font-extrabold">Reject</button>` : ''}
+                  ${canConfirmToBooking ? `<button type="button" onclick="confirmBookingFromRequest('${r.id}')" class="px-3.5 py-1.5 rounded-xl soft-btn font-extrabold">Confirm Booking</button>` : ''}
+                </div>
               </div>
             `;
           }).join('')
         : `<div class="soft-card rounded-2xl p-6 text-center sub-text">No requests yet.</div>`;
     };
 
-    window.acceptRealReq = async function(rid) {
-      await update(ref(db, 'requests/' + rid), { status: 'Accepted' });
-      showAlertToast('Request Accepted!');
+    window.setRequestDecision = async function(rid, decision) {
+      await update(ref(db, 'requests/' + rid), { status: decision });
+      showToast(`Request ${decision}`);
     };
 
-    window.clearMyRequests = function() {
-      realRequests = [];
-      localStorage.setItem('ch_real_requests', '[]');
-      updateReqBadge();
+    window.confirmBookingFromRequest = async function(rid) {
+      const reqItem = requestsArr.find(x => x.id === rid);
+      if (!reqItem) return;
+      await update(ref(db, 'requests/' + rid), { status: 'Confirmed' });
+
+      confirmedBookings.unshift({
+        id: 'bk_' + Date.now(),
+        title: reqItem.title,
+        eventDate: reqItem.eventDate || new Date(Date.now() + 86400000).toISOString().split('T')[0],
+        place: reqItem.location
+      });
+      localStorage.setItem('ch_real_v11_bookings', JSON.stringify(confirmedBookings));
+      render24hAnd4hReminders();
+      showToast('Confirmed & Added to Bookings!');
+      openScreen('screenBookings');
+    };
+
+    window.clearAllRequests = function() {
+      requestsArr = [];
+      localStorage.setItem('ch_real_v11_requests', '[]');
+      syncRequestCount();
       renderRequestsView();
     };
 
-    window.renderProfileView = function() {
+    // CONFIRMED BOOKINGS + 2-3 MONTH EVENT SCHEDULE FEED + 24H & 4H REMINDERS
+    window.addEventListener('DOMContentLoaded', () => {
+      const evDt = document.getElementById('evProgramDate');
+      if (evDt) {
+        const today = new Date().toISOString().split('T')[0];
+        const threeMonthsLater = new Date(Date.now() + 92 * 86400000).toISOString().split('T')[0];
+        evDt.min = today;
+        evDt.max = threeMonthsLater;
+        evDt.value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      }
+    });
+
+    window.addEventListener('load', () => {
+      const evDt = document.getElementById('evProgramDate');
+      if (evDt) {
+        const today = new Date().toISOString().split('T')[0];
+        const threeMonthsLater = new Date(Date.now() + 92 * 86400000).toISOString().split('T')[0];
+        evDt.min = today;
+        evDt.max = threeMonthsLater;
+        evDt.value = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      }
+    });
+
+    window.addEventScheduleItem = function(e) {
+      e.preventDefault();
+      const title = document.getElementById('evProgramTitle').value.trim();
+      const eventDate = document.getElementById('evProgramDate').value;
+      confirmedBookings.unshift({ id: 'ev_' + Date.now(), title, eventDate, place: currentUser ? `${currentUser.town}, ${currentUser.district}` : '' });
+      localStorage.setItem('ch_real_v11_bookings', JSON.stringify(confirmedBookings));
+      document.getElementById('evProgramTitle').value = '';
+      render24hAnd4hReminders();
+      renderConfirmedBookingsView();
+      showToast('Event Scheduled (24h & 4h alerts active)');
+    };
+
+    window.renderConfirmedBookingsView = function() {
+      purgePastBookings();
+      const q = (document.getElementById('bkSearchInput').value || '').trim().toLowerCase();
+      const list = confirmedBookings.filter(b => !q || (b.title || '').toLowerCase().includes(q) || (b.eventDate || '').toLowerCase().includes(q));
+
+      document.getElementById('confirmedBookingsGrid').innerHTML = list.length
+        ? list.map(b => `
+            <div class="soft-card rounded-2xl p-3.5 flex items-center justify-between confirmed-glow">
+              <div>
+                <div class="font-extrabold text-sm">${b.title}</div>
+                <div class="accent-text font-bold">Date: ${b.eventDate} ${b.place ? '• ' + b.place : ''}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full soft-btn text-[10px] font-extrabold">Confirmed</span>
+            </div>
+          `).join('')
+        : `<div class="soft-card rounded-2xl p-6 text-center sub-text">No confirmed bookings yet. Confirm an accepted request or feed a 2–3 month event above.</div>`;
+    };
+
+    // FULL PROFILE & SOUND MODIFICATION
+    window.renderProfileForm = function() {
       if (!currentUser) return;
-      document.getElementById('profImg').src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=60a5fa&color=090d16&bold=true';
-      document.getElementById('profName').textContent = currentUser.name;
-      document.getElementById('profPhone').textContent = `Phone: ${currentUser.phone} | WhatsApp: ${currentUser.whatsapp || currentUser.phone}`;
-      document.getElementById('profLoc').textContent = `${currentUser.town}, ${currentUser.district}, ${currentUser.state}${currentUser.shopName ? ' • ' + currentUser.shopName : ''}`;
-      document.getElementById('profTownEdit').value = currentUser.town || '';
-      document.getElementById('profShopEdit').value = currentUser.shopName || '';
+      document.getElementById('profPhoto').src = currentUser.photoUrl || 'https://ui-avatars.com/api/?name=CH&background=60a5fa&color=090d16&bold=true';
+      document.getElementById('profSummaryName').textContent = currentUser.name;
+      document.getElementById('profSummaryRole').textContent = `${currentUser.profession || ''}${currentUser.shopName ? ' • ' + currentUser.shopName : ''}`;
+      document.getElementById('profSummaryContact').textContent = `Phone: ${currentUser.phone} | WhatsApp: ${currentUser.whatsapp || currentUser.phone} | Email: ${currentUser.email || '-'}`;
+      document.getElementById('profSummaryPlace').textContent = `District: ${currentUser.district || '-'} • Town: ${currentUser.town || '-'} • Mandal: ${currentUser.mandal || '-'}`;
+
+      document.getElementById('edName').value = currentUser.name || '';
+      document.getElementById('edEmail').value = currentUser.email || '';
+      document.getElementById('edPhone').value = currentUser.phone || '';
+      document.getElementById('edWhatsapp').value = currentUser.whatsapp || '';
+      document.getElementById('edProfession').value = currentUser.profession || 'Photographer';
+      document.getElementById('edShop').value = currentUser.shopName || '';
+      document.getElementById('edDistrict').value = currentUser.district || '';
+      document.getElementById('edTown').value = currentUser.town || '';
+      document.getElementById('edMandal').value = currentUser.mandal || '';
+
       const av = currentUser.available !== false;
-      document.getElementById('profDot').className = `absolute top-0 right-0 w-3.5 h-3.5 rounded-full ${av ? 'bg-emerald-400' : 'bg-red-500'} border-2 border-slate-900`;
-      const btn = document.getElementById('profAvailToggle');
+      document.getElementById('profAvailDot').className = `absolute top-0 right-0 w-3.5 h-3.5 rounded-full ${av ? 'bg-emerald-400' : 'bg-red-500'} border-2 border-slate-900`;
+      const btn = document.getElementById('btnSelfAvail');
       btn.textContent = av ? '🟢 Available' : '🔴 Not Available';
       btn.className = `px-3 py-1.5 rounded-xl text-[11px] font-extrabold shrink-0 ${av ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`;
     };
 
-    window.changeProfPhoto = function(inp) {
+    window.changeAvatar = function(inp) {
       const f = inp.files[0];
       if (!f) return;
       const rd = new FileReader();
       rd.onload = async (ev) => {
         if (!currentUser) return;
         currentUser.photoUrl = ev.target.result;
-        localStorage.setItem('ch_real_user', JSON.stringify(currentUser));
+        localStorage.setItem('ch_real_v11_user', JSON.stringify(currentUser));
         try { await update(ref(db, 'users/' + currentUser.id), { photoUrl: currentUser.photoUrl }); } catch (e) {}
-        renderProfileView();
-        syncHeaderUser();
-        showAlertToast('Photo Updated!');
+        renderProfileForm();
+        syncTopHeader();
+        showToast('Photo Updated!');
       };
       rd.readAsDataURL(f);
     };
 
-    window.toggleAvail = async function() {
+    window.toggleSelfAvail = async function() {
       if (!currentUser) return;
       currentUser.available = currentUser.available === false ? true : false;
-      localStorage.setItem('ch_real_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_real_v11_user', JSON.stringify(currentUser));
       try { await update(ref(db, 'users/' + currentUser.id), { available: currentUser.available }); } catch (e) {}
-      renderProfileView();
-      syncHeaderUser();
-      showAlertToast(currentUser.available ? 'Available' : 'Not Available');
+      renderProfileForm();
+      syncTopHeader();
+      showToast(currentUser.available ? 'Available' : 'Not Available');
     };
 
-    window.saveLocationAndShop = async function(e) {
+    window.saveCompleteProfile = async function(e) {
       e.preventDefault();
       if (!currentUser) return;
       const patch = {
-        town: document.getElementById('profTownEdit').value.trim(),
-        shopName: document.getElementById('profShopEdit').value.trim()
+        name: document.getElementById('edName').value.trim(),
+        email: document.getElementById('edEmail').value.trim(),
+        phone: cleanDigits(document.getElementById('edPhone').value),
+        whatsapp: cleanDigits(document.getElementById('edWhatsapp').value),
+        profession: document.getElementById('edProfession').value,
+        shopName: document.getElementById('edShop').value.trim(),
+        district: document.getElementById('edDistrict').value.trim(),
+        town: document.getElementById('edTown').value.trim(),
+        mandal: document.getElementById('edMandal').value.trim()
       };
       Object.assign(currentUser, patch);
-      localStorage.setItem('ch_real_user', JSON.stringify(currentUser));
+      localStorage.setItem('ch_real_v11_user', JSON.stringify(currentUser));
       try { await update(ref(db, 'users/' + currentUser.id), patch); } catch (e) {}
-      renderProfileView();
-      syncHeaderUser();
-      showAlertToast('Profile Saved!');
+      renderProfileForm();
+      syncTopHeader();
+      showToast('Profile Saved!');
     };
 
-    window.saveAudioPrefs = function() {
-      audioStyle = document.getElementById('soundToneSelect').value;
-      audioEnabled = document.getElementById('soundOnCheck').checked;
-      audioVol = Number(document.getElementById('soundVolRange').value || 0.5);
-      localStorage.setItem('ch_real_audio_style', audioStyle);
-      localStorage.setItem('ch_real_audio_on', String(audioEnabled));
-      localStorage.setItem('ch_real_audio_vol', String(audioVol));
-      if (audioEnabled) window.playToneByStyle(audioStyle, audioVol);
+    window.updateAudioConfig = function() {
+      audioTone = document.getElementById('modToneSelect').value;
+      audioLevel = Number(document.getElementById('modVolRange').value || 0.5);
+      localStorage.setItem('ch_real_v11_tone', audioTone);
+      localStorage.setItem('ch_real_v11_vol', String(audioLevel));
+      window.playCustomSound(audioTone, audioLevel);
     };
 
     window.resetPinAutoLogout = async function(e) {
@@ -1234,10 +1192,10 @@
       currentUser.pin = newP;
       try { await update(ref(db, 'users/' + currentUser.id), { pin: newP }); } catch (e) {}
       alert('PIN updated! Logging out — login with Mobile & New PIN.');
-      logoutAccount();
+      logoutUser();
     };
 
-    enterMainApp();
+    enterMainWorkspace();
   </script>
 </body>
 </html>

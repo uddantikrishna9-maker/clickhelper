@@ -1,219 +1,499 @@
 
 <!DOCTYPE html>
-<html lang="te">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ClickHelper 2.0</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClickHelper Professional</title>
 <style>
+:root{--bg:#f4f6fa;--panel:#fff;--ink:#172033;--muted:#718096;--primary:#6548e8;--line:#e6e9f0;--green:#16a085}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#0e1320;color:#fff}
-header{padding:18px;background:#151e30;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:23px;font-weight:bold;color:#55d6be}
-button{border:0;border-radius:9px;padding:11px 15px;background:#55d6be;color:#07151a;font-weight:bold;cursor:pointer}
-nav{display:flex;gap:8px;overflow:auto;padding:12px;background:#151e30}
-nav button{white-space:nowrap}
-.container{padding:16px;max-width:1000px;margin:auto}
-h2{margin-top:25px}
-input,select,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #34445e;border-radius:9px;background:#182338;color:white}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.card{background:#19253a;border:1px solid #34445e;border-radius:13px;padding:14px}
-.card img{width:100%;height:145px;object-fit:cover;border-radius:9px;background:#26344b}
-.price{color:#55d6be;font-size:19px;font-weight:bold}
-.tag{color:#aabbd3;font-size:13px}
-.hidden{display:none}
-footer{text-align:center;padding:25px;color:#91a2ba}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app-header{height:68px;background:#171d32;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:10}
+.brand{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.brand span{color:#a99aff}
+.header-user{display:flex;align-items:center;gap:10px;font-size:14px}
+.avatar{width:36px;height:36px;border-radius:50%;background:#7560df;display:grid;place-items:center;color:white;font-weight:bold;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.layout{display:flex;min-height:calc(100vh - 68px)}
+.sidebar{width:225px;background:#202943;padding:22px 12px;color:#dce3f5;flex-shrink:0}
+.side-label{font-size:11px;color:#8794b2;padding:8px 12px;text-transform:uppercase;letter-spacing:1px}
+.nav-btn{width:100%;padding:13px 14px;border:0;background:transparent;color:#dce3f5;text-align:left;border-radius:9px;margin:3px 0;font-size:14px}
+.nav-btn.active,.nav-btn:hover{background:#3b3d69;color:white}
+.main{flex:1;min-width:0;padding:28px;max-width:1450px;margin:auto;width:100%}
+.page{display:none}.page.active{display:block}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+h1{font-size:25px;margin:0 0 7px}
+.subtitle{color:var(--muted);font-size:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;margin-bottom:18px;box-shadow:0 3px 14px #17203308}
+.panel h3{margin:0 0 16px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
+.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:18px}
+.stat strong{font-size:25px;display:block;margin-top:8px}
+.stat small{color:var(--muted)}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{font-size:13px;font-weight:650;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;border:1px solid #dce1eb;border-radius:9px;padding:12px;background:white;color:#172033;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px #6548e81c}
+textarea{min-height:85px;resize:vertical}
+.btn{border:0;border-radius:9px;padding:11px 16px;background:var(--primary);color:white;font-weight:700}
+.btn.secondary{background:#eef0f7;color:#39445c}
+.btn.green{background:var(--green)}
+.btn.danger{background:#fff0f0;color:#c0392b}
+.btn.small{padding:8px 11px;font-size:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+.profile-top{display:flex;align-items:center;gap:18px;margin-bottom:20px}
+.profile-photo{height:88px;width:88px;border-radius:50%;background:#eee9ff;overflow:hidden;display:grid;place-items:center;color:var(--primary);font-size:30px}
+.profile-photo img{width:100%;height:100%;object-fit:cover}
+.equipment-card{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.equipment-card img{width:100%;height:155px;object-fit:cover;background:#edf0f5}
+.equipment-info{padding:14px}
+.equipment-info h3{margin:0 0 7px}
+.muted{color:var(--muted);font-size:13px}
+.price{color:var(--green);font-size:19px;font-weight:800;margin:10px 0}
+.pill{display:inline-block;padding:5px 9px;background:#f0edff;color:#5b43c9;border-radius:20px;font-size:11px;font-weight:700}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.notice{background:#fff8e6;border:1px solid #f5df9d;padding:12px;border-radius:9px;color:#765a13;font-size:13px;margin:12px 0}
+.success{color:#14866f;font-size:13px}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}
+.search-row input{flex:1;min-width:180px}
+@media(max-width:760px){
+ .layout{display:block}.sidebar{width:100%;display:flex;overflow:auto;padding:7px}
+ .side-label{display:none}.nav-btn{white-space:nowrap;width:auto;margin:0 3px;padding:11px}
+ .main{padding:16px}.field-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}.app-header{padding:0 14px}
+}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="logo">📸 ClickHelper</div>
-  <div id="userLabel">Guest</div>
+<header class="app-header">
+ <div class="brand">Click<span>Helper</span></div>
+ <div class="header-user">
+  <span id="headerName">My Account</span>
+  <div class="avatar" id="headerAvatar">CH</div>
+ </div>
 </header>
 
-<nav>
-<button onclick="showPage('home')">Home</button>
-<button onclick="showPage('rent')">Rent Equipment</button>
-<button onclick="showPage('add')">Post Equipment</button>
-<button onclick="showPage('bookings')">Bookings</button>
-<button onclick="showPage('profile')">Profile</button>
-</nav>
+<div class="layout">
+<aside class="sidebar">
+ <div class="side-label">Workspace</div>
+ <button class="nav-btn active" data-page="home">⌂ &nbsp; Dashboard</button>
+ <button class="nav-btn" data-page="rent">▣ &nbsp; Rent Equipment</button>
+ <button class="nav-btn" data-page="post">＋ &nbsp; Post Equipment</button>
+ <button class="nav-btn" data-page="bookings">▤ &nbsp; Bookings</button>
+ <div class="side-label">Account</div>
+ <button class="nav-btn" data-page="profile">◉ &nbsp; My Profile</button>
+</aside>
 
-<div class="container">
+<main class="main">
 
-<section id="home">
-<h2>Photography Rental Marketplace</h2>
-<p>కెమెరాలు, లెన్స్‌లు, లైట్స్ మరియు ఫోటోగ్రఫీ పరికరాలు అద్దెకు తీసుకోండి.</p>
-<input id="search" placeholder="Search camera, lens, lights..." oninput="renderItems()">
-<select id="categoryFilter" onchange="renderItems()">
-<option value="">All Categories</option>
-<option>Camera</option><option>Lens</option>
-<option>Video Light</option><option>Photo Light</option>
-<option>Accessories</option><option>Drone</option>
-</select>
-<div class="grid" id="items"></div>
+<!-- DASHBOARD -->
+<section class="page active" id="home">
+ <div class="page-heading">
+  <div><h1>Dashboard</h1><div class="subtitle">Welcome to your ClickHelper workspace</div></div>
+  <button class="btn" onclick="go('post')">＋ Add Equipment</button>
+ </div>
+ <div class="stats">
+  <div class="stat"><small>Listed Equipment</small><strong id="statItems">0</strong></div>
+  <div class="stat"><small>My Bookings</small><strong id="statBookings">0</strong></div>
+  <div class="stat"><small>Pending Requests</small><strong id="statPending">0</strong></div>
+ </div>
+ <div class="panel">
+  <h3>Find Photography Equipment</h3>
+  <div class="search-row">
+   <input id="homeSearch" placeholder="Search camera, lens, lights..." oninput="renderProducts()">
+   <button class="btn" onclick="go('rent')">Explore Rentals</button>
+  </div>
+  <div class="grid" id="homeProducts"></div>
+ </div>
 </section>
 
-<section id="rent" class="hidden">
-<h2>Available Equipment</h2>
-<div class="grid" id="rentItems"></div>
+<!-- RENTAL -->
+<section class="page" id="rent">
+ <div class="page-heading">
+  <div><h1>Rent Equipment</h1><div class="subtitle">Find equipment available for your next shoot</div></div>
+ </div>
+ <div class="panel">
+  <div class="search-row">
+   <input id="rentSearch" placeholder="Search equipment..." oninput="renderProducts()">
+   <select id="rentCategory" onchange="renderProducts()" style="max-width:200px">
+    <option value="">All Categories</option>
+    <option>Camera</option><option>Lens</option><option>Video Light</option>
+    <option>Photo Light</option><option>Accessories</option><option>Drone</option><option>Audio</option>
+   </select>
+  </div>
+  <div class="grid" id="rentProducts"></div>
+ </div>
 </section>
 
-<section id="add" class="hidden">
-<h2>Post Your Equipment</h2>
-<input id="owner" placeholder="Your Name">
-<input id="equipment" placeholder="Equipment Name">
-<select id="category">
-<option>Camera</option><option>Lens</option>
-<option>Video Light</option><option>Photo Light</option>
-<option>Accessories</option><option>Drone</option>
-</select>
-<input id="rentPrice" type="number" placeholder="Rent per day ₹">
-<input id="deposit" type="number" placeholder="Security deposit ₹">
-<input id="location" placeholder="Your Town / Location">
-<input id="phone" placeholder="Mobile Number">
-<input id="photo" type="file" accept="image/*">
-<textarea id="description" placeholder="Equipment details and condition"></textarea>
-<button onclick="addItem()">Publish Equipment</button>
+<!-- POST -->
+<section class="page" id="post">
+ <div class="page-heading">
+  <div><h1>Post Equipment</h1><div class="subtitle">List your camera gear for rental</div></div>
+ </div>
+ <div class="panel">
+  <h3>Equipment Information</h3>
+  <div class="field-grid">
+   <div class="field"><label>Equipment Name *</label><input id="pName" placeholder="Example: Sony A7 IV"></div>
+   <div class="field"><label>Category *</label>
+    <select id="pCategory">
+     <option>Camera</option><option>Lens</option><option>Video Light</option>
+     <option>Photo Light</option><option>Accessories</option><option>Drone</option><option>Audio</option>
+    </select>
+   </div>
+   <div class="field"><label>Brand</label><input id="pBrand" placeholder="Sony / Canon / Nikon"></div>
+   <div class="field"><label>Model</label><input id="pModel" placeholder="Model name"></div>
+   <div class="field"><label>Rent per day (₹) *</label><input id="pPrice" type="number" min="1" placeholder="1500"></div>
+   <div class="field"><label>Security Deposit (₹)</label><input id="pDeposit" type="number" min="0" placeholder="5000"></div>
+   <div class="field"><label>Availability From</label><input id="pFrom" type="date"></div>
+   <div class="field"><label>Availability To</label><input id="pTo" type="date"></div>
+   <div class="field full"><label>Equipment Photos</label><input id="pPhoto" type="file" accept="image/*"></div>
+   <div class="field full"><label>Description / Condition</label><textarea id="pDescription" placeholder="Describe equipment condition, included accessories..."></textarea></div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Pickup Location</h3>
+  <div class="field-grid">
+   <div class="field"><label>State / Union Territory</label><select id="pState" onchange="loadDistricts('p')"><option value="">Select State</option></select></div>
+   <div class="field"><label>District</label><select id="pDistrict" onchange="loadTowns('p')" disabled><option value="">Select District</option></select></div>
+   <div class="field"><label>Town / City</label><select id="pTown" onchange="loadVillages('p')" disabled><option value="">Select Town</option></select></div>
+   <div class="field"><label>Village</label><select id="pVillage" disabled><option value="">Select Village</option></select></div>
+   <div class="field"><label>PIN Code</label><input id="pPin" inputmode="numeric" maxlength="6" placeholder="6 digit PIN"></div>
+   <div class="field"><label>Pickup Address</label><input id="pAddress" placeholder="Street / Area / Landmark"></div>
+  </div>
+  <div class="actions"><button class="btn" onclick="publishEquipment()">Publish Listing</button><button class="btn secondary" onclick="clearPost()">Clear</button></div>
+ </div>
 </section>
 
-<section id="bookings" class="hidden">
-<h2>My Booking Requests</h2>
-<div id="bookingList"></div>
+<!-- BOOKINGS -->
+<section class="page" id="bookings">
+ <div class="page-heading"><div><h1>My Bookings</h1><div class="subtitle">Track your equipment booking requests</div></div></div>
+ <div id="bookingList"></div>
 </section>
 
-<section id="profile" class="hidden">
-<h2>My Profile</h2>
-<input id="profileName" placeholder="Your Name">
-<input id="profilePhone" placeholder="Mobile Number">
-<input id="profileTown" placeholder="Town">
-<button onclick="saveProfile()">Save Profile</button>
-<p id="profileMessage"></p>
+<!-- PROFILE -->
+<section class="page" id="profile">
+ <div class="page-heading">
+  <div><h1>My Professional Profile</h1><div class="subtitle">Manage your personal and photography business details</div></div>
+  <button class="btn" id="editProfileBtn" onclick="toggleProfileEdit()">Edit Profile</button>
+ </div>
+
+ <div class="panel">
+  <div class="profile-top">
+   <div class="profile-photo" id="profilePhotoPreview">CH</div>
+   <div><h2 id="profileDisplayName" style="margin:0 0 6px">Your Profile</h2><div class="muted" id="profileDisplayRole">Photography Community Member</div></div>
+  </div>
+  <div id="profilePhotoEdit" class="field" style="display:none;margin-bottom:16px">
+   <label>Profile Photo</label><input id="profilePhoto" type="file" accept="image/*" onchange="previewProfilePhoto()">
+  </div>
+ </div>
+
+ <form id="profileForm" onsubmit="saveProfile(event)">
+ <fieldset id="profileFields" disabled style="border:0;padding:0;margin:0">
+  <div class="panel">
+   <h3>Personal Information</h3>
+   <div class="field-grid">
+    <div class="field"><label>Full Name *</label><input id="fName" placeholder="Enter your full name"></div>
+    <div class="field"><label>Mobile Number *</label><input id="fMobile" type="tel" maxlength="10" placeholder="10 digit mobile number"></div>
+    <div class="field"><label>Email Address</label><input id="fEmail" type="email" placeholder="name@example.com"></div>
+    <div class="field"><label>Date of Birth</label><input id="fDob" type="date"></div>
+    <div class="field"><label>Gender</label><select id="fGender"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option><option>Prefer not to say</option></select></div>
+    <div class="field"><label>Profile Type</label><select id="fRole"><option>Photographer</option><option>Videographer</option><option>Photography Studio</option><option>Equipment Owner</option><option>Rental Shop</option><option>Freelancer</option><option>Photography Assistant</option><option>Customer</option></select></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Business / Photography Details</h3>
+   <div class="field-grid">
+    <div class="field"><label>Business / Studio Name</label><input id="fBusiness" placeholder="Studio or business name"></div>
+    <div class="field"><label>Experience</label><select id="fExperience"><option value="">Select experience</option><option>Beginner</option><option>1–2 Years</option><option>3–5 Years</option><option>5–10 Years</option><option>10+ Years</option></select></div>
+    <div class="field"><label>Photography Services</label><select id="fService"><option value="">Select service</option><option>Wedding Photography</option><option>Pre-Wedding</option><option>Candid Photography</option><option>Portrait Photography</option><option>Events</option><option>Video Production</option><option>Equipment Rental</option><option>Multiple Services</option></select></div>
+    <div class="field"><label>Website / Portfolio</label><input id="fWebsite" placeholder="https://..."></div>
+    <div class="field"><label>WhatsApp Number</label><input id="fWhatsapp" type="tel" maxlength="10" placeholder="WhatsApp number"></div>
+    <div class="field"><label>Instagram Profile</label><input id="fInstagram" placeholder="@username or profile URL"></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Location Details</h3>
+   <div class="field-grid">
+    <div class="field"><label>Country</label><input value="India" disabled></div>
+    <div class="field"><label>State / Union Territory</label><select id="fState" onchange="loadDistricts('f')"><option value="">Select State</option></select></div>
+    <div class="field"><label>District</label><select id="fDistrict" onchange="loadTowns('f')" disabled><option value="">Select District</option></select></div>
+    <div class="field"><label>Town / City</label><select id="fTown" onchange="loadVillages('f')" disabled><option value="">Select Town</option></select></div>
+    <div class="field"><label>Village</label><select id="fVillage" disabled><option value="">Select Village</option></select></div>
+    <div class="field"><label>PIN Code</label><input id="fPin" maxlength="6" inputmode="numeric" placeholder="6 digit PIN"></div>
+    <div class="field full"><label>Full Address</label><textarea id="fAddress" placeholder="Door number, street, area, landmark"></textarea></div>
+   </div>
+  </div>
+
+  <div class="panel">
+   <h3>Account Preferences</h3>
+   <div class="field-grid">
+    <div class="field"><label>Preferred Language</label><select id="fLanguage"><option>Telugu</option><option>English</option><option>Hindi</option><option>Tamil</option><option>Kannada</option><option>Malayalam</option><option>Other</option></select></div>
+    <div class="field"><label>Notification Preference</label><select id="fNotify"><option>All Notifications</option><option>Booking Notifications Only</option><option>WhatsApp Only</option><option>Off</option></select></div>
+   </div>
+  </div>
+ </fieldset>
+ <div class="actions" id="profileActions" style="display:none">
+  <button class="btn" type="submit">Save Profile</button>
+  <button class="btn secondary" type="button" onclick="cancelProfileEdit()">Cancel</button>
+ </div>
+ </form>
+ <div class="notice">ఈ టెస్ట్ వెర్షన్‌లో ప్రొఫైల్ వివరాలు ఈ పరికరంలోని బ్రౌజర్‌లో మాత్రమే సేవ్ అవుతాయి. నిజమైన OTP, cloud sync, identity verification ఇంకా కలపలేదు.</div>
 </section>
 
+</main>
 </div>
 
-<footer>ClickHelper 2.0 • Photography Rental Community</footer>
-
 <script>
-const sampleItems=[
-{name:"Sony Camera",category:"Camera",price:1500,deposit:5000,location:"Tenali",owner:"Demo Owner",phone:"",description:"Camera rental per day",image:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600"},
-{name:"Camera Lens",category:"Lens",price:700,deposit:2000,location:"Guntur",owner:"Demo Owner",phone:"",description:"Professional lens rental",image:"https://images.unsplash.com/photo-1510127034890-1e5899e9f2a2?w=600"},
-{name:"Video Light",category:"Video Light",price:500,deposit:1500,location:"Tenali",owner:"Demo Owner",phone:"",description:"LED video light",image:"https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?w=600"},
-{name:"Photo Light Kit",category:"Photo Light",price:800,deposit:2500,location:"Vijayawada",owner:"Demo Owner",phone:"",description:"Studio lighting kit",image:"https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=600"}
+const API="https://lgd-json-api.vercel.app/api";
+const INDIA_STATES=[
+"Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh",
+"Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka",
+"Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram",
+"Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu",
+"Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal",
+"Andaman and Nicobar Islands","Chandigarh","Dadra and Nagar Haveli and Daman and Diu",
+"Delhi","Jammu and Kashmir","Ladakh","Lakshadweep","Puducherry"
 ];
 
-let products=JSON.parse(localStorage.getItem("ch_products")||"null")||sampleItems;
-let bookings=JSON.parse(localStorage.getItem("ch_bookings")||"[]");
+let products=JSON.parse(localStorage.getItem("ch2_products")||"[]");
+let bookings=JSON.parse(localStorage.getItem("ch2_bookings")||"[]");
+let profile=JSON.parse(localStorage.getItem("ch2_profile")||"{}");
+let profileImage=localStorage.getItem("ch2_profile_image")||"";
+let newProductImage="";
 
-function save(){
- localStorage.setItem("ch_products",JSON.stringify(products));
- localStorage.setItem("ch_bookings",JSON.stringify(bookings));
+function saveAll(){
+ localStorage.setItem("ch2_products",JSON.stringify(products));
+ localStorage.setItem("ch2_bookings",JSON.stringify(bookings));
+}
+function go(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="bookings")renderBookings();
+ if(id==="profile")showProfile();
+ if(id==="home"||id==="rent")renderProducts();
+ window.scrollTo(0,0);
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));
+
+function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function setOptions(id,items,placeholder){
+ const el=document.getElementById(id);
+ el.innerHTML='<option value="">'+safe(placeholder)+'</option>';
+ items.forEach(x=>{
+  const opt=document.createElement("option");
+  opt.value=x.value;opt.textContent=x.label;el.appendChild(opt);
+ });
+}
+function optionData(list){
+ return (list||[]).map(x=>({
+  value:String(x.code??x.id??x.lgdCode??x.name?.en??x.name??""),
+  label:String(x.name?.en??x.name??x.title??x.districtName??x.stateName??"")
+ })).filter(x=>x.value&&x.label);
+}
+async function fetchList(path){
+ const response=await fetch(API+path);
+ if(!response.ok)throw new Error("Location service unavailable");
+ const json=await response.json();
+ return json.data||json.results||json.items||json.states||json.districts||json.cities||json.villages||json;
+}
+function setLoading(id,label){
+ const el=document.getElementById(id);
+ el.disabled=true;el.innerHTML='<option value="">'+label+'</option>';
+}
+async function initStates(){
+ ["f","p"].forEach(prefix=>{
+  setOptions(prefix+"State",INDIA_STATES.map(s=>({value:s,label:s})),"Select State / UT");
+ });
+}
+async function loadDistricts(prefix){
+ const state=document.getElementById(prefix+"State").value;
+ setOptions(prefix+"District",[],"Select District");
+ setOptions(prefix+"Town",[],"Select Town / City");
+ setOptions(prefix+"Village",[],"Select Village");
+ document.getElementById(prefix+"District").disabled=true;
+ document.getElementById(prefix+"Town").disabled=true;
+ document.getElementById(prefix+"Village").disabled=true;
+ if(!state)return;
+ setLoading(prefix+"District","Loading districts...");
+ try{
+  const list=await fetchList("/districts?state="+encodeURIComponent(state)+"&limit=100");
+  const opts=optionData(list);
+  setOptions(prefix+"District",opts,"Select District");
+  document.getElementById(prefix+"District").disabled=false;
+ }catch(e){setOptions(prefix+"District",[],"District data unavailable");alert("District list load కాలేదు. Internet connection check చేయండి.");}
+}
+async function loadTowns(prefix){
+ const district=document.getElementById(prefix+"District").value;
+ setOptions(prefix+"Town",[],"Select Town / City");
+ setOptions(prefix+"Village",[],"Select Village");
+ document.getElementById(prefix+"Town").disabled=true;
+ document.getElementById(prefix+"Village").disabled=true;
+ if(!district)return;
+ setLoading(prefix+"Town","Loading towns...");
+ try{
+  const list=await fetchList("/cities?district="+encodeURIComponent(district)+"&limit=100");
+  setOptions(prefix+"Town",optionData(list),"Select Town / City");
+  document.getElementById(prefix+"Town").disabled=false;
+ }catch(e){setOptions(prefix+"Town",[],"Town list unavailable");}
+}
+async function loadVillages(prefix){
+ const town=document.getElementById(prefix+"Town").value;
+ setOptions(prefix+"Village",[],"Select Village");
+ document.getElementById(prefix+"Village").disabled=true;
+ if(!town)return;
+ setLoading(prefix+"Village","Loading villages...");
+ try{
+  const list=await fetchList("/villages?city="+encodeURIComponent(town)+"&limit=100");
+  setOptions(prefix+"Village",optionData(list),"Select Village");
+  document.getElementById(prefix+"Village").disabled=false;
+ }catch(e){setOptions(prefix+"Village",[],"Village data unavailable");}
 }
 
-function showPage(page){
- document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
- document.getElementById(page).classList.remove("hidden");
- if(page==="rent")renderRent();
- if(page==="bookings")renderBookings();
+function renderProducts(){
+ const q=((document.getElementById("homeSearch")?.value||"")+" "+(document.getElementById("rentSearch")?.value||"")).toLowerCase();
+ const cat=document.getElementById("rentCategory")?.value||"";
+ const filtered=products.map((p,i)=>({...p,index:i})).filter(p=>
+  (!cat||p.category===cat)&&
+  (!q||[p.name,p.category,p.brand,p.model,p.location].join(" ").toLowerCase().includes(q))
+ );
+ const html=filtered.map(p=>`
+ <article class="equipment-card">
+  <img src="${safe(p.image||"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600")}" alt="Equipment">
+  <div class="equipment-info">
+   <span class="pill">${safe(p.category)}</span>
+   <h3>${safe(p.name)}</h3>
+   <div class="muted">${safe(p.brand)} ${safe(p.model)}</div>
+   <div class="muted">⌖ ${safe(p.location||"Location not specified")}</div>
+   <div class="price">₹${Number(p.price).toLocaleString("en-IN")} / day</div>
+   <div class="muted">Deposit: ₹${Number(p.deposit||0).toLocaleString("en-IN")}</div>
+   <div class="muted">Owner: ${safe(p.owner||"Equipment Owner")}</div>
+   <div class="actions"><button class="btn small" onclick="bookItem(${p.index})">Request Booking</button></div>
+  </div>
+ </article>`).join("")||'<div class="empty">No equipment listings found.</div>';
+ document.getElementById("homeProducts").innerHTML=html;
+ document.getElementById("rentProducts").innerHTML=html;
+ document.getElementById("statItems").textContent=products.length;
+ document.getElementById("statBookings").textContent=bookings.length;
+ document.getElementById("statPending").textContent=bookings.filter(b=>b.status==="Pending").length;
 }
 
-function cardHTML(item,index){
- return `<div class="card">
- <img src="${escapeHTML(item.image||"")}" alt="Equipment">
- <h3>${escapeHTML(item.name)}</h3>
- <div class="tag">${escapeHTML(item.category)} • ${escapeHTML(item.location)}</div>
- <p>${escapeHTML(item.description||"")}</p>
- <div class="price">₹${Number(item.price).toLocaleString("en-IN")} / day</div>
- <p class="tag">Deposit: ₹${Number(item.deposit).toLocaleString("en-IN")}</p>
- <p class="tag">Owner: ${escapeHTML(item.owner)}</p>
- <button onclick="bookItem(${index})">Request Booking</button>
- </div>`;
+function clearPost(){
+ ["pName","pBrand","pModel","pPrice","pDeposit","pFrom","pTo","pDescription","pPin","pAddress"].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("pPhoto").value="";
+ newProductImage="";
 }
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function renderItems(){
- const q=document.getElementById("search").value.toLowerCase();
- const cat=document.getElementById("categoryFilter").value;
- document.getElementById("items").innerHTML=products.map((p,i)=>({p,i}))
- .filter(x=>(!cat||x.p.category===cat)&&
- (x.p.name.toLowerCase().includes(q)||x.p.category.toLowerCase().includes(q)||x.p.location.toLowerCase().includes(q)))
- .map(x=>cardHTML(x.p,x.i)).join("")||"<p>No equipment found.</p>";
-}
-function renderRent(){
- document.getElementById("rentItems").innerHTML=products.map(cardHTML).join("");
-}
-function addItem(){
- const name=document.getElementById("equipment").value.trim();
- const price=Number(document.getElementById("rentPrice").value);
- const phone=document.getElementById("phone").value.trim();
- if(!name||!price||price<1||!phone){alert("Equipment name, rent and mobile number enter చేయండి");return}
- const file=document.getElementById("photo").files[0];
- const create=image=>{
+function publishEquipment(){
+ const name=pName.value.trim(),price=Number(pPrice.value);
+ if(!name||!price||price<=0){alert("Equipment name మరియు rent తప్పనిసరి.");return;}
+ if(pFrom.value&&pTo.value&&pTo.value<pFrom.value){alert("Availability dates సరిగా ఎంచుకోండి.");return;}
+ const save=image=>{
   products.unshift({
-   name,category:document.getElementById("category").value,
-   price,deposit:Number(document.getElementById("deposit").value)||0,
-   location:document.getElementById("location").value||"Not specified",
-   owner:document.getElementById("owner").value||"Owner",
-   phone,description:document.getElementById("description").value,
-   image:image||"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=600"
+   name,category:pCategory.value,brand:pBrand.value,model:pModel.value,
+   price,deposit:Number(pDeposit.value)||0,from:pFrom.value,to:pTo.value,
+   description:pDescription.value,image,
+   owner:profile.name||"Equipment Owner",
+   location:[pVillage.value,pTown.options[pTown.selectedIndex]?.text,pDistrict.options[pDistrict.selectedIndex]?.text,pState.value].filter(Boolean).join(", "),
+   phone:profile.mobile||"",
+   address:pAddress.value,pin:pPin.value,status:"Available"
   });
-  save();renderItems();alert("Equipment published!");
-  showPage("home");
+  saveAll();clearPost();renderProducts();alert("Equipment listing saved on this device.");go("home");
  };
+ const file=pPhoto.files[0];
  if(file){
-  const reader=new FileReader();
-  reader.onload=()=>create(reader.result);
-  reader.readAsDataURL(file);
- }else create("");
+  if(file.size>2*1024*1024){alert("Please select an image under 2 MB.");return;}
+  const reader=new FileReader();reader.onload=()=>save(reader.result);reader.readAsDataURL(file);
+ }else save("");
 }
 function bookItem(index){
  const item=products[index];
- const date=prompt("Booking date (YYYY-MM-DD):");
+ const date=prompt("Booking date (YYYY-MM-DD)");
  if(!date)return;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){alert("Correct date enter చేయండి");return}
- const days=Number(prompt("How many days?"));
- if(!Number.isInteger(days)||days<1){alert("Valid days enter చేయండి");return}
- bookings.unshift({
-  name:item.name,owner:item.owner,phone:item.phone,
-  date,days,total:item.price*days,deposit:item.deposit,
-  status:"Pending"
- });
- save();alert("Booking request saved. Owner confirmation ఇంకా అవసరం.");
+ const days=Number(prompt("Number of rental days"));
+ if(!Number.isInteger(days)||days<1){alert("Valid number of days enter చేయండి.");return;}
+ bookings.unshift({name:item.name,owner:item.owner,date,days,total:item.price*days,deposit:item.deposit||0,status:"Pending"});
+ saveAll();renderProducts();alert("Booking request saved. Owner confirmation is still required.");
 }
 function renderBookings(){
- document.getElementById("bookingList").innerHTML=bookings.map((b,i)=>`
- <div class="card">
- <h3>${escapeHTML(b.name)}</h3>
- <p>Date: ${escapeHTML(b.date)} • ${b.days} days</p>
- <p>Rent: ₹${b.total} | Deposit: ₹${b.deposit}</p>
- <p>Status: ${escapeHTML(b.status)}</p>
- </div>`).join("")||"<p>No bookings yet.</p>";
+ bookingList.innerHTML=bookings.map((b,i)=>`
+ <div class="panel">
+  <h3>${safe(b.name)}</h3><div class="muted">Owner: ${safe(b.owner)}</div>
+  <p>Booking Date: ${safe(b.date)} &nbsp; | &nbsp; Days: ${b.days}</p>
+  <p>Rental: ₹${b.total} &nbsp; | &nbsp; Deposit: ₹${b.deposit}</p>
+  <span class="pill">${safe(b.status)}</span>
+ </div>`).join("")||'<div class="panel empty">You have no bookings yet.</div>';
 }
-function saveProfile(){
- const profile={
- name:document.getElementById("profileName").value,
- phone:document.getElementById("profilePhone").value,
- town:document.getElementById("profileTown").value
- };
- localStorage.setItem("ch_profile",JSON.stringify(profile));
- document.getElementById("userLabel").textContent=profile.name||"Guest";
- document.getElementById("profileMessage").textContent="Profile saved on this device.";
+
+const profileFields=["Name","Mobile","Email","Dob","Gender","Role","Business","Experience","Service","Website","Whatsapp","Instagram","Pin","Address","Language","Notify"];
+function profileValues(){
+ const o={};
+ profileFields.forEach(k=>o[k.toLowerCase()]=document.getElementById("f"+k).value);
+ o.state=fState.value;o.district=fDistrict.options[fDistrict.selectedIndex]?.text||"";
+ o.town=fTown.options[fTown.selectedIndex]?.text||"";
+ o.village=fVillage.options[fVillage.selectedIndex]?.text||"";
+ return o;
 }
-function loadProfile(){
- const p=JSON.parse(localStorage.getItem("ch_profile")||"{}");
- profileName.value=p.name||"";
- profilePhone.value=p.phone||"";
- profileTown.value=p.town||"";
- userLabel.textContent=p.name||"Guest";
+function showProfile(){
+ profileFields.forEach(k=>document.getElementById("f"+k).value=profile[k.toLowerCase()]||"");
+ fState.value=profile.state||"";
+ if(profile.state&&!fDistrict.options.length>1){} 
+ document.getElementById("profileDisplayName").textContent=profile.name||"Your Professional Profile";
+ document.getElementById("profileDisplayRole").textContent=profile.role||"Photography Community Member";
+ updateAvatar();
 }
-renderItems();loadProfile();
+function updateAvatar(){
+ const name=profile.name||"ClickHelper User";
+ headerName.textContent=name;
+ const initial=name.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase();
+ headerAvatar.innerHTML=profileImage?'<img src="'+profileImage+'" alt="Profile">':safe(initial);
+ profilePhotoPreview.innerHTML=profileImage?'<img src="'+profileImage+'" alt="Profile">':safe(initial);
+}
+function toggleProfileEdit(){
+ profileFieldsElement(true);
+ profilePhotoEdit.style.display="block";profileActions.style.display="flex";
+ editProfileBtn.style.display="none";
+}
+function profileFieldsElement(enabled){
+ document.getElementById("profileFields").disabled=!enabled;
+}
+function cancelProfileEdit(){
+ profileFieldsElement(false);profilePhotoEdit.style.display="none";
+ profileActions.style.display="none";editProfileBtn.style.display="inline-block";showProfile();
+}
+function previewProfilePhoto(){
+ const file=profilePhoto.files[0];if(!file)return;
+ if(file.size>2*1024*1024){alert("Profile photo must be under 2 MB.");profilePhoto.value="";return;}
+ const r=new FileReader();r.onload=()=>{profileImage=r.result;updateAvatar();};r.readAsDataURL(file);
+}
+function saveProfile(event){
+ event.preventDefault();
+ const data=profileValues();
+ if(!data.name.trim()||!data.mobile.trim()){alert("Full name and mobile number enter చేయండి.");return;}
+ if(!/^[6-9]\d{9}$/.test(data.mobile)){alert("Valid 10 digit Indian mobile number enter చేయండి.");return;}
+ profile=data;
+ localStorage.setItem("ch2_profile",JSON.stringify(profile));
+ localStorage.setItem("ch2_profile_image",profileImage);
+ profileFieldsElement(false);profilePhotoEdit.style.display="none";
+ profileActions.style.display="none";editProfileBtn.style.display="inline-block";
+ showProfile();alert("Profile saved on this device.");
+}
+async function init(){
+ await initStates();
+ showProfile();
+ renderProducts();
+ if(!profile.name)toggleProfileEdit();
+}
+init();
 </script>
 </body>
 </html>

@@ -494,6 +494,422 @@ async function init(){
  if(!profile.name)toggleProfileEdit();
 }
 init();
+</script> 
+<div id="splashScreen">
+  <img src="./logo.png" alt="ClickHelper Logo"
+       onerror="this.style.display='none'">
+  <h1>ClickHelper</h1>
+  <p>Photography Rental & Crew Marketplace</p>
+</div>
+
+<style>
+#splashScreen{
+ position:fixed;inset:0;z-index:9999;
+ background:#171d32;color:white;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+}
+#splashScreen img{
+ width:150px;height:150px;object-fit:contain;
+ margin-bottom:18px;
+}
+#splashScreen h1{font-size:30px;margin:8px}
+#splashScreen p{color:#aaa;font-size:13px}
+</style>
+
+<script>
+window.addEventListener("load",()=>{
+ setTimeout(()=>{
+  const splash=document.getElementById("splashScreen");
+  if(splash)splash.style.display="none";
+ },1800);
+});
 </script>
+
+<button class="nav-btn" data-page="requests">
+  ⇄ &nbsp; Rental Requests
+</button>
+
 </body>
-</html>
+</html> 
+
+<div class="grid">
+
+ <div class="panel">
+  <h3>🔎 I Need Equipment</h3>
+  <p class="muted">నాకు కెమెరా, లెన్స్, లైట్స్ లేదా హెల్పర్ కావాలి.</p>
+  <button class="btn" onclick="go('requests')">
+   Post My Requirement
+  </button>
+ </div>
+
+ <div class="panel">
+  <h3>📸 I Have Equipment</h3>
+  <p class="muted">నా దగ్గర ఉన్న పరికరాలను రెంట్‌కు ఇవ్వాలి.</p>
+  <button class="btn green" onclick="go('post')">
+   Post My Equipment
+  </button>
+ </div>
+
+</div>
+
+<section class="page" id="requests">
+
+ <div class="page-heading">
+  <div>
+   <h1>Rental Requests</h1>
+   <div class="subtitle">Find local equipment owners and rental requirements</div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>What do you need?</h3>
+
+  <div class="field-grid">
+
+   <div class="field">
+    <label>Requirement Type</label>
+    <select id="rCategory">
+     <option>Camera</option>
+     <option>Lens</option>
+     <option>Video Light</option>
+     <option>Photo Light</option>
+     <option>Accessories</option>
+     <option>Drone</option>
+     <option>Audio</option>
+     <option>Helper</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>Equipment / Helper Details</label>
+    <input id="rName" placeholder="Example: Sony A7 IV / Lighting Assistant">
+   </div>
+
+   <div class="field">
+    <label>Rental Start Date</label>
+    <input type="date" id="rFrom">
+   </div>
+
+   <div class="field">
+    <label>Rental Return Date</label>
+    <input type="date" id="rTo">
+   </div>
+
+   <div class="field full">
+    <label>Country</label>
+    <select id="rCountry">
+     <option value="India">India</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>State</label>
+    <select id="rState" onchange="loadDistricts('r')">
+     <option value="">Select State</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>District</label>
+    <select id="rDistrict" onchange="loadTowns('r')" disabled>
+     <option value="">Select District</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>Town / City</label>
+    <select id="rTown" onchange="loadVillages('r')" disabled>
+     <option value="">Select Town</option>
+    </select>
+   </div>
+
+   <div class="field">
+    <label>Village</label>
+    <select id="rVillage" disabled>
+     <option value="">Select Village</option>
+    </select>
+   </div>
+
+   <div class="field full">
+    <label>Additional Requirements</label>
+    <textarea id="rDescription"
+      placeholder="Describe your requirement..."></textarea>
+   </div>
+
+  </div>
+
+  <div class="actions">
+   <button class="btn" onclick="postRequirement()">
+    Submit Rental Request
+   </button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>Matching Equipment in Your Area</h3>
+  <div id="matchingResults">
+   <div class="empty">Post a requirement to find matching offers.</div>
+  </div>
+ </div>
+
+ <div class="panel">
+  <h3>My Rental Requirements</h3>
+  <div id="myRequirements"></div>
+ </div>
+
+</section>
+
+async function initStates(){
+ ["f","p","r"].forEach(prefix=>{
+  setOptions(
+   prefix+"State",
+   INDIA_STATES.map(s=>({value:s,label:s})),
+   "Select State / UT"
+  );
+ });
+}
+
+const locationKey = [
+ pCountry?.value || "India",
+ pState.value,
+ pDistrict.value,
+ pTown.value,
+ pVillage.value
+].join("|");
+
+products.unshift({
+ name,
+ category:pCategory.value,
+ brand:pBrand.value,
+ model:pModel.value,
+ price,
+ deposit:Number(pDeposit.value)||0,
+ from:pFrom.value,
+ to:pTo.value,
+ description:pDescription.value,
+ image,
+ owner:profile.name||"Equipment Owner",
+ locationKey,
+ location:[
+  pVillage.options[pVillage.selectedIndex]?.text,
+  pTown.options[pTown.selectedIndex]?.text,
+  pDistrict.options[pDistrict.selectedIndex]?.text,
+  pState.value
+ ].filter(Boolean).join(", "),
+ phone:profile.mobile||"",
+ address:pAddress.value,
+ pin:pPin.value,
+ status:"Available"
+});
+
+<div class="field">
+ <label>Country</label>
+ <select id="pCountry">
+  <option value="India">India</option>
+ </select>
+</div>
+
+let rentalRequests=JSON.parse(
+ localStorage.getItem("ch2_requests")||"[]"
+);
+
+function saveRequests(){
+ localStorage.setItem(
+  "ch2_requests",
+  JSON.stringify(rentalRequests)
+ );
+}
+
+function postRequirement(){
+
+ const category=document.getElementById("rCategory").value;
+ const name=document.getElementById("rName").value.trim();
+ const from=document.getElementById("rFrom").value;
+ const to=document.getElementById("rTo").value;
+
+ const state=document.getElementById("rState").value;
+ const district=document.getElementById("rDistrict").value;
+ const town=document.getElementById("rTown").value;
+ const village=document.getElementById("rVillage").value;
+
+ if(!name||!from||!to||!state||!district||!town||!village){
+  alert("అన్ని వివరాలు మరియు పూర్తి లొకేషన్ సెలెక్ట్ చేయండి.");
+  return;
+ }
+
+ if(to<from){
+  alert("Return date సరిగా ఎంచుకోండి.");
+  return;
+ }
+
+ const request={
+  id:"REQ"+Date.now(),
+  category,
+  name,
+  from,
+  to,
+  country:rCountry.value,
+  state,
+  district,
+  town,
+  village,
+  locationKey:[
+   rCountry.value,state,district,town,village
+  ].join("|"),
+  description:rDescription.value,
+  status:"Searching",
+  createdAt:new Date().toISOString()
+ };
+
+ rentalRequests.unshift(request);
+ saveRequests();
+
+ renderMyRequirements();
+ renderMatches(request);
+
+ alert("మీ Rental Request పోస్ట్ అయింది!");
+}
+
+function renderMatches(request){
+
+ const results=products.map((p,index)=>({...p,index})).filter(p=>{
+
+  const sameLocation=p.locationKey===request.locationKey;
+  const sameCategory=p.category===request.category;
+
+  const startAvailable=!p.from||p.from<=request.from;
+  const endAvailable=!p.to||p.to>=request.to;
+
+  return sameLocation&&sameCategory&&
+         startAvailable&&endAvailable&&
+         p.status==="Available";
+ });
+
+ const container=document.getElementById("matchingResults");
+
+ if(!results.length){
+  container.innerHTML=
+   '<div class="empty">ఈ ప్రాంతంలో ప్రస్తుతం సరిపోలే Offers లేవు. కొత్త Offers వచ్చినప్పుడు మళ్లీ చూడండి.</div>';
+  return;
+ }
+
+ container.innerHTML=results.map(p=>`
+  <div class="panel">
+   <h3>${safe(p.name)}</h3>
+   <p class="muted">${safe(p.category)} • ${safe(p.location)}</p>
+   <div class="price">₹${Number(p.price).toLocaleString("en-IN")} / day</div>
+   <p>Owner: ${safe(p.owner)}</p>
+   <p>Security Deposit: ₹${Number(p.deposit||0).toLocaleString("en-IN")}</p>
+   <button class="btn small" onclick="sendRentalBooking(${p.index},'${request.id}')">
+    Send Booking Request
+   </button>
+  </div>
+ `).join("");
+}
+
+function sendRentalBooking(productIndex,requestId){
+
+ const product=products[productIndex];
+ const request=rentalRequests.find(r=>r.id===requestId);
+
+ if(!request||!product||product.locationKey!==request.locationKey){
+  alert("Location matching failed.");
+  return;
+ }
+
+ const booking={
+  id:"BOOK"+Date.now(),
+  name:product.name,
+  owner:product.owner,
+  productIndex,
+  requestId,
+  locationKey:request.locationKey,
+  location:product.location,
+  from:request.from,
+  to:request.to,
+  total:product.price*
+   (Math.round((new Date(request.to)-new Date(request.from))/86400000)+1),
+  deposit:product.deposit||0,
+  status:"Pending",
+  returnStatus:"Not Returned"
+ };
+
+ bookings.unshift(booking);
+ saveAll();
+ alert("Booking Request పంపించబడింది. Owner confirmation అవసరం.");
+ renderBookings();
+}
+
+function renderMyRequirements(){
+
+ const el=document.getElementById("myRequirements");
+
+ el.innerHTML=rentalRequests.map(r=>`
+  <div class="panel">
+   <h3>${safe(r.name)}</h3>
+   <p>${safe(r.category)}</p>
+   <p class="muted">${safe(r.village)}, ${safe(r.town)}, ${safe(r.district)}, ${safe(r.state)}</p>
+   <p>From: ${safe(r.from)} | Return: ${safe(r.to)}</p>
+   <span class="pill">${safe(r.status)}</span>
+   <button class="btn small" onclick="renderMatchesById('${r.id}')">
+    Find Matching Offers
+   </button>
+  </div>
+ `).join("")||'<div class="empty">No requests posted yet.</div>';
+}
+
+function renderMatchesById(id){
+ const request=rentalRequests.find(r=>r.id===id);
+ if(request)renderMatches(request);
+}
+
+function renderBookings(){
+
+ const el=document.getElementById("bookingList");
+
+ el.innerHTML=bookings.map((b,i)=>`
+  <div class="panel">
+   <h3>${safe(b.name)}</h3>
+   <p>Location: ${safe(b.location)}</p>
+   <p>Rental: ${safe(b.from)} to ${safe(b.to)}</p>
+   <p>Total: ₹${b.total} | Deposit: ₹${b.deposit}</p>
+   <span class="pill">${safe(b.status)}</span>
+   ${
+    b.status==="Pending"?
+    `<div class="actions">
+      <button class="btn green small" onclick="ownerDecision(${i},'Accepted')">Accept</button>
+      <button class="btn danger small" onclick="ownerDecision(${i},'Rejected')">Reject</button>
+     </div>`:""
+   }
+   ${
+    b.status==="Accepted"?
+    `<div class="actions">
+      <button class="btn small" onclick="returnEquipment(${i})">Mark Returned</button>
+     </div>`:""
+   }
+   <p class="muted">Return Status: ${safe(b.returnStatus||"Not Returned")}</p>
+  </div>
+ `).join("")||'<div class="empty">No bookings yet.</div>';
+}
+
+function ownerDecision(index,status){
+ bookings[index].status=status;
+ saveAll();
+ renderBookings();
+ alert("Booking status updated: "+status);
+}
+
+function returnEquipment(index){
+ if(!confirm("Equipment అదే pickup locationలో తిరిగి ఇచ్చారా?"))return;
+ bookings[index].returnStatus="Returned";
+ bookings[index].returnedAt=new Date().toISOString();
+ saveAll();
+ renderBookings();
+ alert("Return status updated.");
+}
+
+if(id==="requests"){
+ renderMyRequirements();
+}
+
